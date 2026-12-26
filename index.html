@@ -189,6 +189,7 @@ body.light .tool:hover{color:var(--ink);background:#ffffffaa}
 .tool[data-mode=probe] .ic{--c1:#c77dff;--c2:#7b2cbf}
 .tool[data-mode=delete] .ic{--c1:#ff6b6b;--c2:#c92a2a}
 #tElec .ic{--c1:#2bd4b4;--c2:#0b7a6e}
+#tLive .ic{--c1:#ff6b9a;--c2:#c2255c}
 #tCad .ic{--c1:#ff8a4c;--c2:#d9480f}
 #tPlc .ic{--c1:#22b8cf;--c2:#0b6e8a}
 #tProj .ic{--c1:#ffd43b;--c2:#e67700}
@@ -287,6 +288,7 @@ body[data-side=top] #rgrip::after,body[data-side=bottom] #rgrip::after{width:44p
   <button class="tool" data-mode="probe" title="Measure voltage"><span class="ic"><svg viewBox="0 0 24 24"><path d="M14 4l6 6-9 9H5v-6z"/><path d="M5 19l-2 2"/></svg></span>Probe</button>
   <button class="tool" data-mode="delete" title="Delete"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span>Delete</button>
   <i class="sep"></i><b class="grp">LABS &amp; FILES</b>
+  <button class="tool" id="tLive" title="Live monitoring of a real machine (ESP32 / PLC)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span>Live</button>
   <button class="tool" id="tElec" title="Electronics lab: breadboard, parts and Arduino"><span class="ic"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></span>Electronics</button>
   <button class="tool" id="tCad" title="2D drawing (AutoCAD-style) and 3D parts (SolidWorks-style)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 21 21 3M3 21h6M3 21v-6"/><circle cx="15" cy="9" r="3"/><path d="M14 4l6 6"/></svg></span>CAD</button>
   <button class="tool" id="tPlc" title="PLC programming"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9v6M11 9v6M15 12h4M15 9h2M15 15h2"/></svg></span>PLC</button>
@@ -318,6 +320,7 @@ body[data-side=top] #rgrip::after,body[data-side=bottom] #rgrip::after{width:44p
  <div class="lpl">Side panel width <span id="layPwV"></span></div><input type="range" id="layPw" min="240" max="900" step="10">
  <p class="lpn">Tip: you can also drag the edge of the toolbar or the panel. Double-click an edge to reset it.</p>
  <button id="layReset" style="width:100%">Reset layout</button></div>
+<div id="liveOv" style="position:fixed;inset:0;z-index:8;display:none;background:var(--bg)"><iframe id="liveFr" title="Live" style="border:0;width:100%;height:100%"></iframe></div>
 <div id="elecOv" style="position:fixed;inset:0;z-index:8;display:none;background:var(--bg)"><iframe id="elecFr" title="Electronics" style="border:0;width:100%;height:100%"></iframe></div>
 <div id="cadOv" style="position:fixed;inset:0;z-index:8;display:none;background:var(--bg)"><iframe id="cadFr" title="CAD" style="border:0;width:100%;height:100%"></iframe></div>
 <div id="auth"><form id="authForm" novalidate>
@@ -564,12 +567,12 @@ function airPrevR(key){return S&&S.air?(S.air.P.get(S.air.u.find(key))||0):0}
 const airPrev=(c,k)=>airPrevR(tk(c.id,k));
 
 /* ---------- model ---------- */
-let cadState=null,elecState=null;
-const snap=()=>JSON.stringify({cad:cadState||undefined,elec:elecState||undefined,comps:comps.map(c=>({id:c.id,type:c.type,x:c.x,y:c.y,tag:c.tag,props:c.props,sc:c.sc&&c.sc!==1?c.sc:undefined})),wires:wires.map(w=>({a:w.a,b:w.b,color:w.color,size:w.size,dy:w.dy||0,pts:w.pts&&w.pts.length?w.pts:undefined}))});
+let cadState=null,elecState=null,liveState=null;
+const snap=()=>JSON.stringify({cad:cadState||undefined,elec:elecState||undefined,live:liveState||undefined,comps:comps.map(c=>({id:c.id,type:c.type,x:c.x,y:c.y,tag:c.tag,props:c.props,sc:c.sc&&c.sc!==1?c.sc:undefined})),wires:wires.map(w=>({a:w.a,b:w.b,color:w.color,size:w.size,dy:w.dy||0,pts:w.pts&&w.pts.length?w.pts:undefined}))});
 function pushUndo(){undoStack.push(snap());if(undoStack.length>60)undoStack.shift()}
 function save(){try{localStorage.setItem('panellab_v1',snap())}catch(e){}queueCloud()}
 function defProg(c){const io=plcIO(c);return[{br:[[{a:io.ins[0]?io.ins[0][0]:'M0',n:0}]],out:{t:'OUT',a:io.outs[0]?io.outs[0][0]:'M0',p:5}}]}
-function load(d,fit){const map={};cadState=d.cad||null;elecState=d.elec||null;comps=(d.comps||[]).filter(c=>DEF[c.type]).map(c=>{const id=nextId++;map[c.id]=id;return{id,type:c.type,x:+c.x||0,y:+c.y||0,sc:+c.sc||1,tag:c.tag||DEF[c.type].tag,props:Object.assign(JSON.parse(JSON.stringify(DEF[c.type].p)),c.props||{}),st:{}}});
+function load(d,fit){const map={};cadState=d.cad||null;elecState=d.elec||null;liveState=d.live||null;comps=(d.comps||[]).filter(c=>DEF[c.type]).map(c=>{const id=nextId++;map[c.id]=id;return{id,type:c.type,x:+c.x||0,y:+c.y||0,sc:+c.sc||1,tag:c.tag||DEF[c.type].tag,props:Object.assign(JSON.parse(JSON.stringify(DEF[c.type].p)),c.props||{}),st:{}}});
  comps.forEach(c=>{if(isPLC(c)&&!Array.isArray(c.props.prog))c.props.prog=defProg(c)});
  wires=(d.wires||[]).filter(w=>map[w.a[0]]&&map[w.b[0]]).map(w=>({id:nextId++,a:[map[w.a[0]],w.a[1]],b:[map[w.b[0]],w.b[1]],color:WC[w.color]?w.color:'red',size:AMP[w.size]?w.size:'1.5',dy:+w.dy||0,pts:Array.isArray(w.pts)&&w.pts.length?w.pts.map(q=>[+q[0],+q[1]]):null}));
  sel=null;pend=null;probeA=null;probeTxt='';save();if(fit)fitView();render();renderProps()}
@@ -1528,6 +1531,8 @@ $('libQ').oninput=renderLib;renderLib();
 $('wSize').innerHTML=Object.keys(AMP).map(k=>`<option value="${k}" ${k==='1.5'?'selected':''}>${k}mm² ${AMP[k]}A</option>`).join('');
 $('wCol').innerHTML=Object.keys(WC).filter(k=>k!=='air'&&k!=='pipe').map(k=>`<option value="${k}">${WC[k][0]}</option>`).join('');
 $('run').onclick=()=>setRun(!running);$('projUsers').onclick=openUsers;
+window.PL_LIVE={get:()=>liveState,set:st=>{liveState=st;save()},close:()=>{$('liveOv').style.display='none';$('liveFr').src='about:blank';render()},name:()=>curProj?curProj.name:'Untitled project',theme:()=>document.body.classList.contains('light')?'light':'dark'};
+$('tLive').onclick=()=>{$('liveFr').src='live.html?v='+Date.now();$('liveOv').style.display='block'};
 window.PL_ELEC={get:()=>elecState,set:st=>{elecState=st;save()},close:()=>{$('elecOv').style.display='none';$('elecFr').src='about:blank';render()},name:()=>curProj?curProj.name:'Untitled project',theme:()=>document.body.classList.contains('light')?'light':'dark'};
 $('tElec').onclick=()=>{if(running)setRun(false);$('elecFr').src='electronics.html?v='+Date.now();$('elecOv').style.display='block'};
 window.PL_CAD={get:()=>cadState,set:st=>{cadState=st;save()},close:()=>{$('cadOv').style.display='none';render()},name:()=>curProj?curProj.name:'Untitled project',theme:()=>document.body.classList.contains('light')?'light':'dark'};

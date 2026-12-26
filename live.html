@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Panel Lab · Live</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eceff3,#0b1018);--panel:light-dark(#fff,#111823);--panel2:light-dark(#f3f5f8,#18212f);--line:light-dark(#d5dbe3,#263243);--ink:light-dark(#18212d,#e6edf6);--muted:light-dark(#5d6a7b,#8b9bb0);--acc:#1f6feb;--ok:#2b8a3e;--bad:#e03131;--warn:#f08c00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:var(--panel2);border:1px solid var(--line);border-radius:9px;min-height:34px;padding:5px 12px;cursor:pointer;white-space:nowrap}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.acc{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important;font-weight:700}
+#app{display:flex;flex-direction:column;min-height:100dvh}
+header{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap;position:sticky;top:0;z-index:5}
+.logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#ff6b9a,#d6336c);display:grid;place-items:center;flex:none}
+.logo svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2.2}
+.ttl{line-height:1.15;margin-right:auto}.ttl b{display:block;font-size:15px}.ttl span{font-size:12px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);font-size:12.5px;font-weight:600}
+.pill i{width:9px;height:9px;border-radius:50%;background:#adb5bd;display:inline-block}
+.pill.ok i{background:#2bd47a;box-shadow:0 0 0 3px #2bd47a33}.pill.bad i{background:var(--bad)}.pill.wait i{background:var(--warn)}
+#demo.on{background:#f08c00;border-color:#f08c00;color:#fff;font-weight:700}
+.tabs{display:flex;gap:4px;padding:8px 12px 0;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{border:0;border-radius:9px 9px 0 0;background:none;font-weight:600;color:var(--muted)}.tabs button.on{background:var(--bg);color:var(--ink)}
+main{flex:1;padding:14px;max-width:1300px;width:100%;margin:0 auto}
+.pane{display:none}.pane.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer;position:relative;overflow:hidden;transition:transform .12s,box-shadow .12s}
+.tile:hover{transform:translateY(-1px);box-shadow:0 6px 18px #0002}
+.tile.sel{outline:2px solid var(--acc)}
+.tile.alarm{border-color:var(--bad);box-shadow:0 0 0 3px #e0313133;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px #e0313122}}
+.tile .nm{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.03em;text-transform:uppercase;display:flex;justify-content:space-between;gap:6px}
+.tile .v{font:800 30px/1.1 Inter,sans-serif;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.tile .v small{font-size:15px;font-weight:600;color:var(--muted);margin-left:3px}
+.tile .sub{font-size:11.5px;color:var(--muted)}
+.tile svg.sp{position:absolute;left:0;right:0;bottom:0;width:100%;height:38px;opacity:.55}
+.lamp{display:inline-flex;align-items:center;gap:8px;font:800 24px/1.1 Inter;margin:8px 0 2px}
+.lamp b{width:26px;height:26px;border-radius:50%;background:#868e96;box-shadow:inset 0 -3px 0 #0003}
+.lamp.on b{background:radial-gradient(circle at 35% 35%,#8cffb5,#20c45f);box-shadow:0 0 14px #2bd47a99}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:14px}
+.card h3{margin:0 0 10px;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fld{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
+.fld input,.fld select{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:15px;width:150px;color:var(--ink)}
+#chart{width:100%;height:240px;display:block}
+.empty{text-align:center;padding:40px 16px;color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:16px}
+.empty b{display:block;font-size:17px;color:var(--ink);margin-bottom:6px}
+pre.code{font:12.5px/1.45 "JetBrains Mono",monospace;background:#0b1018;color:#d7e3f4;border-radius:12px;padding:12px;overflow:auto;max-height:60vh;white-space:pre}
+.steps{counter-reset:s;padding:0;margin:0;list-style:none}
+.steps>li{counter-increment:s;position:relative;padding:0 0 18px 44px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:-2px;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;display:grid;place-items:center}
+.steps h4{margin:0 0 6px;font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}th{color:var(--muted);font-weight:600}
+.warnbox{background:#fff4e6;color:#8a3b00;border:1px solid #ffc078;border-radius:12px;padding:10px 12px;font-size:13px}
+:root[data-theme=dark] .warnbox{background:#3b2410;color:#ffc078;border-color:#7a4a1c}
+.log{font:12.5px/1.6 "JetBrains Mono",monospace;max-height:60vh;overflow:auto}
+.log div{border-bottom:1px solid var(--line);padding:3px 0}.log .al{color:var(--bad);font-weight:700}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f6feb;color:#fff;padding:9px 15px;border-radius:10px;font-weight:600;display:none;z-index:9;max-width:90vw}
+.key{font:700 15px "JetBrains Mono",monospace;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;letter-spacing:.05em}
+.note{font-size:12.5px;color:var(--muted)}
+@media(max-width:600px){.grid{grid-template-columns:1fr 1fr}.tile .v{font-size:24px}.ttl span{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="app">
+<header>
+ <button id="back" style="display:none">← Panel Lab</button>
+ <div class="logo"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div>
+ <div class="ttl"><b>Panel Lab · Live</b><span>Real machine data in real time</span></div>
+ <span class="pill" id="pCloud"><i></i><span>Cloud</span></span>
+ <span class="pill" id="pDev"><i></i><span>Device</span></span>
+ <button id="demo" title="Simulate an ESP32 so you can try the Live page now">Demo device</button>
+</header>
+<nav class="tabs"><button data-t="dash" class="on">Dashboard</button><button data-t="setup">ESP32 setup</button><button data-t="log">Event log</button></nav>
+<main>
+ <section class="pane on" id="t-dash">
+  <div id="tiles" class="grid"></div>
+  <div class="card" id="detail" style="display:none">
+   <div class="row" style="justify-content:space-between"><h3 id="dName" style="margin:0">—</h3><div class="row"><select id="dSpan"><option value="60">Last 1 min</option><option value="300" selected>Last 5 min</option><option value="1800">Last 30 min</option></select></div></div>
+   <svg id="chart" viewBox="0 0 800 240" preserveAspectRatio="none"></svg>
+   <div class="row" style="margin-top:10px">
+    <label class="fld">Display name<input id="dLabel"></label>
+    <label class="fld">Unit<input id="dUnit" style="width:80px"></label>
+    <label class="fld" id="fHi">Alarm if above<input id="dHi" type="number" step="any" placeholder="none"></label>
+    <label class="fld" id="fLo">Alarm if below<input id="dLo" type="number" step="any" placeholder="none"></label>
+    <label class="fld" id="fDig">Alarm when<select id="dDig"><option value="">never</option><option value="1">ON</option><option value="0">OFF</option></select></label>
+   </div>
+   <p class="note" id="dStats"></p>
+  </div>
+  <div class="row" style="margin-top:14px"><button id="alerts">🔔 Enable phone / browser alerts</button><button id="mute">Sound: on</button><span class="note" id="last"></span></div>
+ </section>
+
+ <section class="pane" id="t-setup">
+  <div class="card"><h3>Your device key</h3><div class="row"><span class="key" id="keyTxt"></span><button id="keyNew">New key</button><button id="keyEdit">Type a key</button></div>
+   <p class="note">The ESP32 and this page talk through the key. Everyone with the key can see the data, so keep it private.</p></div>
+  <div class="card"><ol class="steps">
+   <li><h4>Parts</h4><table><tr><th>Part</th><th>Why</th></tr>
+    <tr><td>ESP32 DevKit V1 (30 or 38 pins) + USB cable</td><td>Reads the signals and sends them over Wi-Fi</td></tr>
+    <tr><td>DS18B20 temperature sensor + 4.7 kΩ resistor</td><td>Temperature (panel / motor)</td></tr>
+    <tr><td>Push button</td><td>Test digital input</td></tr>
+    <tr><td>Contactor auxiliary contact (NO 13-14), or any dry contact</td><td>Contactor ON / OFF</td></tr>
+    <tr><td>Breadboard + jumper wires</td><td>Test wiring on the desk</td></tr></table></li>
+   <li><h4>Wiring</h4>
+    <div class="warnbox">⚠ Never connect 220 V or 24 V directly to the ESP32. Use only a <b>potential-free (dry) auxiliary contact</b> of the contactor — the ESP32 gives the 3.3 V itself. For 24 V PLC signals use an optocoupler or relay module.</div>
+    <svg viewBox="0 0 640 300" style="width:100%;max-width:700px;display:block;margin:12px 0" id="wiring"></svg>
+    <table><tr><th>ESP32 pin</th><th>Connect to</th></tr>
+     <tr><td><b>GPIO 25</b></td><td>Contactor aux contact 13 → 14 → <b>GND</b></td></tr>
+     <tr><td><b>GPIO 26</b></td><td>Push button → <b>GND</b></td></tr>
+     <tr><td><b>GPIO 4</b></td><td>DS18B20 DATA (yellow) + 4.7 kΩ to <b>3.3 V</b></td></tr>
+     <tr><td><b>3.3 V</b></td><td>DS18B20 VCC (red)</td></tr>
+     <tr><td><b>GND</b></td><td>DS18B20 GND (black), button, aux contact</td></tr></table></li>
+   <li><h4>Arduino IDE</h4><p class="note">Install Arduino IDE 2 → <b>Boards Manager</b>: “esp32 by Espressif” → <b>Library Manager</b>: “PubSubClient” (Nick O’Leary), “OneWire”, “DallasTemperature”. Choose board “ESP32 Dev Module”.</p></li>
+   <li><h4>The code</h4>
+    <div class="row"><label class="fld">Wi-Fi name<input id="wSsid" placeholder="your Wi-Fi"></label><label class="fld">Wi-Fi password<input id="wPass" type="password" placeholder="password"></label></div>
+    <p class="note">Your Wi-Fi details only go into the code text on this screen — they are not sent anywhere.</p>
+    <div class="row" style="margin:8px 0"><button id="cCopy" class="acc">Copy code</button><button id="cDl">Download .ino</button></div>
+    <pre class="code" id="code"></pre></li>
+   <li><h4>Upload and test</h4><p class="note">Connect the ESP32 by USB → Upload → open <b>Serial Monitor at 115200</b>. You should see “WiFi OK”, “MQTT OK” and a line of data every second. Then open the <b>Dashboard</b> tab: the tiles appear by themselves. Press the button and watch S1 change.</p></li>
+  </ol></div>
+ </section>
+
+ <section class="pane" id="t-log"><div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Events</h3><div class="row"><button id="csv">Download CSV</button><button id="logClr">Clear</button></div></div><div class="log" id="log"></div></div></section>
+</main>
+</div>
+<div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5/dist/mqtt.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2600)};
+const PL=(()=>{try{return parent!==window&&parent.PL_LIVE?parent.PL_LIVE:null}catch(e){return null}})();
+const BROKER='wss://broker.hivemq.com:8884/mqtt',HOST='broker.hivemq.com';
+const rk=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
+let cfg={key:rk(),sig:{},mute:false};
+{const d=PL?PL.get():(()=>{try{return JSON.parse(localStorage.getItem('pl_live'))}catch(e){return null}})();if(d&&d.key)cfg=Object.assign(cfg,d)}
+const save=()=>{const d=JSON.parse(JSON.stringify(cfg));if(PL)try{PL.set(d)}catch(e){}try{localStorage.setItem('pl_live',JSON.stringify(d))}catch(e){}};save();
+if(PL){$('back').style.display='';$('back').onclick=()=>{try{client&&client.end(true)}catch(e){}PL.close()};try{document.documentElement.dataset.theme=PL.theme()}catch(e){}}
+
+/* ------------------------------ data ------------------------------ */
+const hist={},cur={},alarmOn={};let lastMsg=0,sel=null,devOnline=null,logRows=[];
+const UNIT=n=>/temp|tmp|°/i.test(n)?'°C':/rssi/i.test(n)?'dBm':/^(i|cur|amp)/i.test(n)?'A':/^(v|volt|u)\b|volt/i.test(n)?'V':/hum/i.test(n)?'%':/press|bar/i.test(n)?'bar':/uptime/i.test(n)?'s':/rpm/i.test(n)?'rpm':/power|^p\b|kw/i.test(n)?'kW':'';
+const sc=n=>cfg.sig[n]||(cfg.sig[n]={label:'',unit:UNIT(n),hi:null,lo:null,dig:''});
+const isDig=n=>{const h=hist[n]||[];return h.length>0&&h.every(p=>p[1]===0||p[1]===1)&&!/temp|rssi|uptime|cur|volt/i.test(n)};
+function log(m,al){const t=new Date();logRows.push([t,m,!!al]);if(logRows.length>2000)logRows.shift();const L=$('log'),d=document.createElement('div');if(al)d.className='al';d.textContent=t.toLocaleTimeString()+'  '+m;L.prepend(d);while(L.childNodes.length>500)L.removeChild(L.lastChild)}
+function ingest(obj){const now=Date.now();lastMsg=now;
+ for(const[k,v0]of Object.entries(obj)){const v=typeof v0==='boolean'?+v0:+v0;if(!isFinite(v))continue;const h=hist[k]||(hist[k]=[]);const prev=cur[k];h.push([now,v]);while(h.length&&h[0][0]<now-1800e3)h.shift();cur[k]=v;sc(k);
+  if(prev!==undefined&&isDig(k)&&prev!==v)log(`${lbl(k)} → ${v?'ON':'OFF'}`);if(prev===undefined)log(`New signal: ${k} = ${v}`);checkAlarm(k)}
+ render()}
+const lbl=n=>sc(n).label||n;
+function checkAlarm(n){const s=sc(n),v=cur[n];let a=false;if(isDig(n)){if(s.dig!==''&&s.dig!=null&&+s.dig===v)a=true}else{if(s.hi!=null&&s.hi!==''&&v>+s.hi)a=true;if(s.lo!=null&&s.lo!==''&&v<+s.lo)a=true}
+ if(a&&!alarmOn[n]){const m=`ALARM ${lbl(n)} = ${fmt(n,v)}`;log(m,true);beep();notify(m)}if(!a&&alarmOn[n])log(`${lbl(n)} back to normal (${fmt(n,v)})`);alarmOn[n]=a}
+const fmt=(n,v)=>isDig(n)?(v?'ON':'OFF'):(Number.isInteger(v)?String(v):Math.abs(v)>=100?v.toFixed(0):Math.abs(v)>=10?v.toFixed(1):v.toFixed(2))+(sc(n).unit?' '+sc(n).unit:'');
+let actx=null;function beep(){if(cfg.mute)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.value=0.15;o.connect(g);g.connect(actx.destination);o.start();g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+0.6);o.stop(actx.currentTime+0.6)}catch(e){}}
+function notify(m){try{if('Notification'in window&&Notification.permission==='granted')new Notification('Panel Lab · Live',{body:m})}catch(e){}}
+
+/* ------------------------------ render ------------------------------ */
+function spark(n){const h=hist[n]||[];if(h.length<2)return'';const t1=h[h.length-1][0],t0=t1-120e3,pts=h.filter(p=>p[0]>=t0);if(pts.length<2)return'';const vs=pts.map(p=>p[1]),mn=Math.min(...vs),mx=Math.max(...vs),r=mx-mn||1;
+ return`<svg class="sp" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="${pts.map(p=>((p[0]-t0)/120e3*100).toFixed(1)+','+(28-(p[1]-mn)/r*24).toFixed(1)).join(' ')}" fill="none" stroke="#3d8bff" stroke-width="1.4" vector-effect="non-scaling-stroke"/></svg>`}
+function render(){const names=Object.keys(cur);const T=$('tiles');
+ if(!names.length){T.innerHTML=`<div class="empty" style="grid-column:1/-1"><b>Waiting for data…</b>Upload the ESP32 code from the <b>ESP32 setup</b> tab, or press <b>Demo device</b> to try it now.<br><br>Device key: <span class="key">${esc(cfg.key)}</span></div>`;}
+ else T.innerHTML=names.map(n=>{const v=cur[n],d=isDig(n),s=sc(n),age=Math.round((Date.now()-(hist[n].at(-1)[0]))/1000);return`<div class="tile${alarmOn[n]?' alarm':''}${sel===n?' sel':''}" data-n="${esc(n)}"><div class="nm"><span>${esc(lbl(n))}</span><span>${alarmOn[n]?'⚠':''}</span></div>${d?`<div class="lamp${v?' on':''}"><b></b>${v?'ON':'OFF'}</div>`:`<div class="v">${fmt(n,v).replace(/ (\S+)$/,'<small>$1</small>')}</div>`}<div class="sub">${esc(n)}${s.label?'':''} · ${age<2?'now':age+' s ago'}</div>${d?'':spark(n)}</div>`}).join('');
+ T.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{sel=t.dataset.n;showDetail();render()});
+ if(sel&&cur[sel]!==undefined)drawChart();status()}
+function status(){const age=lastMsg?(Date.now()-lastMsg)/1000:1e9;const pd=$('pDev');
+ pd.className='pill '+(demoOn?'ok':age<5?'ok':lastMsg?'bad':'wait');pd.querySelector('span').textContent=demoOn?'Demo device':age<5?'Device online':lastMsg?'Device offline':(devOnline===false?'Device offline':'Waiting for device');
+ $('last').textContent=lastMsg?'Last data: '+new Date(lastMsg).toLocaleTimeString():''}
+function showDetail(){const n=sel,s=sc(n),d=isDig(n);$('detail').style.display='';$('dName').textContent=lbl(n)+(s.label?' ('+n+')':'');$('dLabel').value=s.label||'';$('dUnit').value=s.unit||'';$('dHi').value=s.hi??'';$('dLo').value=s.lo??'';$('dDig').value=s.dig??'';
+ $('fHi').style.display=$('fLo').style.display=d?'none':'';$('fDig').style.display=d?'':'none';$('dUnit').parentNode.style.display=d?'none':'';drawChart()}
+['dLabel','dUnit','dHi','dLo','dDig'].forEach(id=>$(id).onchange=()=>{if(!sel)return;const s=sc(sel);s.label=$('dLabel').value.trim();s.unit=$('dUnit').value.trim();s.hi=$('dHi').value===''?null:+$('dHi').value;s.lo=$('dLo').value===''?null:+$('dLo').value;s.dig=$('dDig').value;save();checkAlarm(sel);showDetail();render()});
+$('dSpan').onchange=drawChart;
+function drawChart(){const n=sel,h=hist[n]||[],span=+$('dSpan').value*1000,t1=Date.now(),t0=t1-span,pts=h.filter(p=>p[0]>=t0),C=$('chart'),d=isDig(n),s=sc(n);
+ if(pts.length<1){C.innerHTML='<text x="400" y="120" text-anchor="middle" fill="#868e96" font-size="16">No data yet</text>';return}
+ const vs=pts.map(p=>p[1]);let mn=Math.min(...vs),mx=Math.max(...vs);if(d){mn=0;mx=1}if(s.hi!=null&&s.hi!==''){mx=Math.max(mx,+s.hi)}if(s.lo!=null&&s.lo!==''){mn=Math.min(mn,+s.lo)}const pad=(mx-mn)*0.12||1;mn-=pad;mx+=pad;
+ const X=t=>(t-t0)/span*780+10,Y=v=>220-(v-mn)/(mx-mn)*200;let o='';
+ for(let i=0;i<=4;i++){const v=mn+(mx-mn)*i/4,y=Y(v);o+=`<line x1="10" y1="${y}" x2="790" y2="${y}" stroke="#8883" stroke-width="1"/><text x="14" y="${y-3}" font-size="11" fill="#868e96">${d?(i===0?'':i===4?'':''):v.toFixed(Math.abs(mx-mn)<5?2:1)}</text>`}
+ if(s.hi!=null&&s.hi!=='')o+=`<line x1="10" y1="${Y(+s.hi)}" x2="790" y2="${Y(+s.hi)}" stroke="#e03131" stroke-dasharray="6 4"/><text x="786" y="${Y(+s.hi)-4}" text-anchor="end" font-size="11" fill="#e03131">alarm ${s.hi}</text>`;
+ if(s.lo!=null&&s.lo!=='')o+=`<line x1="10" y1="${Y(+s.lo)}" x2="790" y2="${Y(+s.lo)}" stroke="#e03131" stroke-dasharray="6 4"/><text x="786" y="${Y(+s.lo)+13}" text-anchor="end" font-size="11" fill="#e03131">alarm ${s.lo}</text>`;
+ const line=d?pts.map((p,i)=>(i?`L${X(p[0])},${Y(pts[i-1][1])} `:'M')+`${X(p[0])},${Y(p[1])}`).join(' ')+` L${X(t1)},${Y(pts.at(-1)[1])}`:'M'+pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' L');
+ o+=`<path d="${line}" fill="none" stroke="#3d8bff" stroke-width="2.2" vector-effect="non-scaling-stroke"/>`;if(d)o+=`<text x="14" y="${Y(1)+4}" font-size="11" fill="#2b8a3e">ON</text><text x="14" y="${Y(0)+4}" font-size="11" fill="#868e96">OFF</text>`;C.innerHTML=o;
+ const all=(hist[n]||[]).map(p=>p[1]);$('dStats').textContent=d?`Changes in view: ${pts.filter((p,i)=>i&&p[1]!==pts[i-1][1]).length} · ON time: ${Math.round(pts.filter(p=>p[1]).length/pts.length*100)}%`:`Now ${fmt(n,cur[n])} · min ${fmt(n,Math.min(...all))} · max ${fmt(n,Math.max(...all))} · ${all.length} readings`}
+
+/* ------------------------------ MQTT ------------------------------ */
+let client=null;const pc=$('pCloud');
+function connect(){if(!window.mqtt){pc.className='pill bad';pc.querySelector('span').textContent='Cloud library not loaded';return}
+ try{client&&client.end(true)}catch(e){}pc.className='pill wait';pc.querySelector('span').textContent='Connecting…';
+ client=mqtt.connect(BROKER,{clientId:'plweb-'+rk(),clean:true,reconnectPeriod:3000,connectTimeout:8000});
+ const base='panellab/'+cfg.key;
+ client.on('connect',()=>{pc.className='pill ok';pc.querySelector('span').textContent='Cloud connected';client.subscribe(base+'/#')});
+ client.on('reconnect',()=>{pc.className='pill wait';pc.querySelector('span').textContent='Reconnecting…'});
+ client.on('close',()=>{pc.className='pill bad';pc.querySelector('span').textContent='Cloud disconnected'});
+ client.on('error',()=>{pc.className='pill bad';pc.querySelector('span').textContent='Cloud error'});
+ client.on('message',(t,m)=>{const s=m.toString();if(t.endsWith('/status')){devOnline=s==='online';log('Device '+(devOnline?'online':'offline'));status();return}
+  if(t.endsWith('/data')){try{const o=JSON.parse(s);if(o&&typeof o==='object')ingest(o)}catch(e){log('Bad data: '+s.slice(0,80),true)}}})}
+connect();
+
+/* ------------------------------ demo ------------------------------ */
+let demoOn=false,demoT=null,dk=0,dkm=0;
+$('demo').onclick=()=>{demoOn=!demoOn;$('demo').classList.toggle('on',demoOn);$('demo').textContent=demoOn?'Stop demo':'Demo device';
+ if(demoOn){log('Demo device started');demoT=setInterval(()=>{dk++;if(dk%8===0)dkm=1-dkm;const o={KM1:dkm,S1:Math.random()<0.15?1:0,TEMP:+(24+6*Math.sin(dk/20)+Math.random()*0.4+(dkm?4:0)).toFixed(1),CURRENT:+(dkm?3.2+Math.random()*0.5:0.05).toFixed(2),RSSI:-55-Math.round(Math.random()*8),UPTIME:dk};
+  if(client&&client.connected)client.publish('panellab/'+cfg.key+'/data',JSON.stringify(o));else ingest(o)},1000)}else{clearInterval(demoT);log('Demo device stopped')}status()};
+setInterval(()=>{render()},1000);
+
+/* ------------------------------ alerts ------------------------------ */
+$('alerts').onclick=async()=>{if(!('Notification'in window)){toast('This browser has no notifications');return}const p=await Notification.requestPermission();toast(p==='granted'?'Alerts on — keep this page open':'Alerts were blocked in the browser settings')};
+$('mute').textContent='Sound: '+(cfg.mute?'off':'on');$('mute').onclick=()=>{cfg.mute=!cfg.mute;save();$('mute').textContent='Sound: '+(cfg.mute?'off':'on')};
+
+/* ------------------------------ setup tab ------------------------------ */
+function code(){const ss=$('wSsid').value||'YOUR_WIFI_NAME',pw=$('wPass').value||'YOUR_WIFI_PASSWORD',q=s=>s.replace(/\\/g,'\\\\').replace(/"/g,'\\"');
+ return `// Panel Lab · Live — ESP32 monitor
+// Board: "ESP32 Dev Module" · Libraries: PubSubClient, OneWire, DallasTemperature
+#include <WiFi.h>
+#include <PubSubClient.h>
+#include <OneWire.h>
+#include <DallasTemperature.h>
+
+const char* WIFI_NAME  = "${q(ss)}";
+const char* WIFI_PASS  = "${q(pw)}";
+const char* DEVICE_KEY = "${cfg.key}";        // must match the Live page
+const char* MQTT_HOST  = "${HOST}";
+const int   MQTT_PORT  = 1883;
+
+const int PIN_KM1  = 25;   // contactor aux contact 13-14 -> GND (dry contact only!)
+const int PIN_BTN  = 26;   // push button -> GND
+const int PIN_TEMP = 4;    // DS18B20 data, 4.7k pull-up to 3.3V
+const int PIN_LED  = 2;    // on-board LED blinks when data is sent
+
+WiFiClient net;
+PubSubClient mqtt(net);
+OneWire oneWire(PIN_TEMP);
+DallasTemperature sensors(&oneWire);
+String topic;
+unsigned long lastSend = 0;
+int lastKm = -1, lastBtn = -1;
+
+void wifiConnect() {
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(WIFI_NAME, WIFI_PASS);
+  Serial.print("WiFi");
+  while (WiFi.status() != WL_CONNECTED) { delay(400); Serial.print("."); }
+  Serial.print(" OK  IP: ");
+  Serial.println(WiFi.localIP());
+}
+
+void mqttConnect() {
+  while (!mqtt.connected()) {
+    String id = "pl-esp32-" + String((uint32_t)ESP.getEfuseMac(), HEX);
+    String st = topic + "/status";
+    Serial.print("MQTT...");
+    if (mqtt.connect(id.c_str(), st.c_str(), 0, true, "offline")) {
+      mqtt.publish(st.c_str(), "online", true);
+      Serial.println(" OK");
+    } else {
+      Serial.print(" failed, code ");
+      Serial.println(mqtt.state());
+      delay(2000);
+    }
+  }
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(PIN_KM1, INPUT_PULLUP);
+  pinMode(PIN_BTN, INPUT_PULLUP);
+  pinMode(PIN_LED, OUTPUT);
+  sensors.begin();
+  sensors.setWaitForConversion(false);
+  sensors.requestTemperatures();
+  topic = String("panellab/") + DEVICE_KEY;
+  wifiConnect();
+  mqtt.setServer(MQTT_HOST, MQTT_PORT);
+  mqtt.setBufferSize(512);
+}
+
+void loop() {
+  if (WiFi.status() != WL_CONNECTED) wifiConnect();
+  if (!mqtt.connected()) mqttConnect();
+  mqtt.loop();
+
+  int km  = digitalRead(PIN_KM1) == LOW ? 1 : 0;   // contact closed = ON
+  int btn = digitalRead(PIN_BTN) == LOW ? 1 : 0;   // pressed = 1
+  bool changed = (km != lastKm) || (btn != lastBtn);
+
+  if (changed || millis() - lastSend >= 1000) {
+    lastSend = millis();
+    lastKm = km; lastBtn = btn;
+    float t = sensors.getTempCByIndex(0);          // -127 = no sensor
+    sensors.requestTemperatures();                 // start next reading
+
+    String j = "{\\"KM1\\":" + String(km) + ",\\"S1\\":" + String(btn);
+    if (t > -100) j += ",\\"TEMP\\":" + String(t, 1);
+    j += ",\\"RSSI\\":" + String(WiFi.RSSI()) + ",\\"UPTIME\\":" + String(millis() / 1000) + "}";
+
+    mqtt.publish((topic + "/data").c_str(), j.c_str());
+    digitalWrite(PIN_LED, !digitalRead(PIN_LED));
+    Serial.println(j);
+  }
+  delay(20);
+}
+`}
+const showCode=()=>{$('code').textContent=code();$('keyTxt').textContent=cfg.key};
+$('wSsid').oninput=$('wPass').oninput=showCode;
+$('cCopy').onclick=()=>{navigator.clipboard.writeText(code()).then(()=>toast('Code copied — paste it into Arduino IDE'),()=>toast('Select the code and copy it'))};
+$('cDl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([code()],{type:'text/plain'}));a.download='PanelLab_Live.ino';document.body.appendChild(a);a.click();a.remove();toast('PanelLab_Live.ino downloaded')};
+$('keyNew').onclick=()=>{if(!confirm('Make a new key? You will need to upload the code to the ESP32 again.'))return;cfg.key=rk();save();showCode();connect();toast('New key — upload the code again')};
+$('keyEdit').onclick=()=>{const k=(prompt('Device key (letters and numbers):',cfg.key)||'').trim();if(!/^[A-Za-z0-9_-]{4,40}$/.test(k)){if(k)toast('Use 4–40 letters or numbers');return}cfg.key=k;save();showCode();connect();toast('Key changed')};
+showCode();
+$('wiring').innerHTML=`<style>.t{font:600 12px Inter,Arial;fill:currentColor}.s{font:11px Inter,Arial;fill:#868e96}</style>
+<rect x="250" y="40" width="140" height="220" rx="10" fill="#1d2b3a"/><text x="320" y="70" text-anchor="middle" fill="#fff" font-weight="800" font-size="15">ESP32</text><rect x="295" y="235" width="50" height="25" rx="3" fill="#adb5bd"/><text x="320" y="252" text-anchor="middle" font-size="10">USB</text>
+${[['3V3',100],['GND',130],['GPIO 4',160],['GPIO 25',190],['GPIO 26',220]].map(([l,y])=>`<circle cx="250" cy="${y}" r="5" fill="#ffd43b"/><text x="262" y="${y+4}" fill="#fff" font-size="11">${l}</text>`).join('')}
+<path d="M250,100 H150 V70" stroke="#e03131" stroke-width="2.5" fill="none"/><path d="M250,130 H120" stroke="#212529" stroke-width="2.5" fill="none"/><path d="M250,160 H170" stroke="#f0b400" stroke-width="2.5" fill="none"/>
+<rect x="90" y="40" width="80" height="34" rx="8" fill="#343a40"/><text x="130" y="61" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">DS18B20</text>
+<path d="M110,74 V130 M130,74 V160 H170 M150,74 V70" stroke="#adb5bd" stroke-width="2" fill="none"/>
+<rect x="185" y="105" width="12" height="40" rx="3" fill="#e9d6ad" stroke="#b99a64"/><text x="203" y="128" class="s">4.7k</text><path d="M191,105 V100 M191,145 V160" stroke="#adb5bd" stroke-width="2"/>
+<text x="70" y="104" class="s">red → 3.3V</text><text x="40" y="134" class="s">black → GND</text><text x="40" y="178" class="s">yellow → GPIO 4</text>
+<path d="M250,190 H480" stroke="#1971c2" stroke-width="2.5" fill="none"/><rect x="480" y="172" width="110" height="36" rx="8" fill="#e9ecef" stroke="#adb5bd"/><text x="535" y="188" text-anchor="middle" class="t" style="fill:#212529">KM aux 13–14</text><text x="535" y="202" text-anchor="middle" class="s">dry contact</text>
+<path d="M250,220 H470" stroke="#2b8a3e" stroke-width="2.5" fill="none"/><circle cx="490" cy="225" r="14" fill="#e03131"/><text x="515" y="229" class="t">Push button</text>
+<path d="M590,190 H615 V280 H120 V130" stroke="#212529" stroke-width="2.5" fill="none" stroke-dasharray="0"/><path d="M504,225 H615" stroke="#212529" stroke-width="2.5" fill="none"/><text x="370" y="295" text-anchor="middle" class="s">all GND connected together</text>`;
+
+/* ------------------------------ tabs, log ------------------------------ */
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='t-'+b.dataset.t))});
+$('logClr').onclick=()=>{logRows=[];$('log').innerHTML=''};
+$('csv').onclick=()=>{const rows=[['time','event']].concat(logRows.map(r=>[r[0].toISOString(),r[1]]));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n')],{type:'text/csv'}));a.download='panel-lab-live-log.csv';document.body.appendChild(a);a.click();a.remove()};
+render();
+window.__live={ingest,get cfg(){return cfg}};
+}
+</script>
+</body></html>
