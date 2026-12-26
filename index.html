@@ -234,11 +234,11 @@ window.PANEL_FIREBASE_CONFIG = {
 const $=id=>document.getElementById(id);
 const svg=$('board');
 const AMP={'0.75':6,'1':10,'1.5':16,'2.5':20,'4':25,'6':32,'10':50,'16':68,'25':89,'35':110};
-const WC={auto:['Auto',null],brown:['Brown — L1','#9a5523'],black:['Black — L2','#111'],grey:['Grey — L3','#a3a9b0'],blue:['Blue — N','#2f7de1'],pe:['Green-yellow — PE','#f4d03f'],red:['Red — AC control','#e53935'],orange:['Orange — +24 V DC','#ff8a00'],air:['Air tube Ø6','#29b6f6'],dblue:['Dark blue — 0 V DC','#3557d6'],white:['White','#f2f2f2']};
+const WC={auto:['Auto',null],pipe:['Product pipe / chute','#9aa3ad'],brown:['Brown — L1','#9a5523'],black:['Black — L2','#111'],grey:['Grey — L3','#a3a9b0'],blue:['Blue — N','#2f7de1'],pe:['Green-yellow — PE','#f4d03f'],red:['Red — AC control','#e53935'],orange:['Orange — +24 V DC','#ff8a00'],air:['Air tube Ø6','#29b6f6'],dblue:['Dark blue — 0 V DC','#3557d6'],white:['White','#f2f2f2']};
 const LAMPC={green:'#2ee86b',red:'#ff3b3b',amber:'#ffb020',white:'#ffffff',blue:'#3d8bff'};
 const PROT=['mcb1','mcb3','mpcb','fuse3'];
 const rng=(n,f)=>Array.from({length:n},(_,i)=>f(i));
-const CATS=[['power','Power & protection'],['control','Control & relays'],['pilot','Pilot devices & sensors'],['plc','PLC'],['load','Drives & loads'],['pneu','Pneumatics'],['hvac','HVAC'],['solar','Solar & batteries']];
+const CATS=[['power','Power & protection'],['control','Control & relays'],['pilot','Pilot devices & sensors'],['plc','PLC'],['load','Drives & loads'],['pneu','Pneumatics'],['hvac','HVAC'],['solar','Solar & batteries'],['mill','Flour mill & process']];
 const xrefCol=n=>{n=String(n).toUpperCase();return n==='+24V'||n==='24V'||n==='L+'?'#ff8a00':n==='0V'||n==='M'?'#1e4fa8':n==='N'?'#2f7de1':n==='PE'?'#ffd54f':/L1$/.test(n)?'#9a5523':/L2$/.test(n)?'#222':/L3$/.test(n)?'#c9ced4':/^[IE]\d/.test(n)?'#2e7d32':/^[QA]\d/.test(n)?'#c62828':'#546e7a'};
 function mkValve(n,d,vk,la,ra,boxes,extra){const three=vk==='53',PX=three?102:66,w=three?236:164,h=70,t=[];
  const pk=vk==='32'?[['2',18,0],['1',10,70]]:[['4',9,0],['2',27,0],['1',18,70]];pk.forEach(([k,x,y])=>t.push([k,PX+x,y]));const air=pk.map(q=>q[0]);
@@ -247,6 +247,26 @@ function mkValve(n,d,vk,la,ra,boxes,extra){const three=vk==='53',PX=three?102:66
  const sol=la==='sol'||ra==='sol';
  return Object.assign({cat:'pneu',n,d,tag:'V',w,h,noScrew:1,t,air,vk,la,ra,boxes,p:sol?{coil:24}:{},f:sol?[['coil','Coil voltage',[24,220],'V']]:[]},extra||{})}
 const DEF={
+silo:{cat:'mill',n:'Silo (grain / flour)',d:'Storage silo · IN top · OUT bottom · H = high-level switch (closed when full) · L = low-level switch (closed while material present)',tag:'SL',w:120,h:230,mat:['IN','OUT'],t:[['IN',60,0],['OUT',60,230],['HL1',12,0,'H'],['HL2',26,0,'H'],['LL1',94,0,'L'],['LL2',108,0,'L']],p:{cap:200,level:70,prod:'Wheat',hi:90,lo:10},f:[['prod','Product',['Wheat','Tempered wheat','Flour','Semolina','Bran','Waste'],''],['cap','Capacity','num','t'],['level','Level','num','%'],['hi','High-level switch at','num','%'],['lo','Low-level switch at','num','%']]},
+bin:{cat:'mill',n:'Bin / hopper',d:'Tempering, flour or bran bin · IN · OUT · H / L level switches',tag:'BN',w:110,h:160,mat:['IN','OUT'],t:[['IN',55,0],['OUT',55,160],['HL1',10,0,'H'],['HL2',24,0,'H'],['LL1',86,0,'L'],['LL2',100,0,'L']],p:{cap:30,level:0,prod:'Flour',hi:90,lo:10},f:[['prod','Product',['Wheat','Tempered wheat','Flour','Semolina','Bran','Waste'],''],['cap','Capacity','num','t'],['level','Level','num','%'],['hi','High-level switch at','num','%'],['lo','Low-level switch at','num','%']]},
+elevator:{cat:'mill',n:'Bucket elevator',d:'Lifts product · motor U V W PE · IN at the boot · OUT at the head · SM = speed-monitor contact (closed while running)',tag:'EL',w:96,h:260,mat:['IN','OUT'],t:[['U',10,0],['V',24,0],['W',38,0],['PE',52,0],['OUT',82,0],['IN',14,260],['SM1',62,260,'SM'],['SM2',78,260,'SM']],p:{t:30,kW:5.5,In:11},f:[['t','Capacity','num','t/h'],['kW','Motor','num','kW'],['In','Rated current','num','A']]},
+screwConv:{cat:'mill',n:'Screw conveyor',d:'Horizontal screw · motor U V W PE · IN top-left · OUT bottom-right',tag:'SC',w:210,h:64,mat:['IN','OUT'],t:[['IN',22,0],['U',126,0],['V',140,0],['W',154,0],['PE',168,0],['OUT',190,64]],p:{t:20,kW:3,In:6.5},f:[['t','Capacity','num','t/h'],['kW','Motor','num','kW'],['In','Rated current','num','A']]},
+chainConv:{cat:'mill',n:'Chain conveyor (redler)',d:'En-masse chain conveyor · motor U V W PE · IN · OUT',tag:'CC',w:230,h:60,mat:['IN','OUT'],t:[['IN',22,0],['U',140,0],['V',154,0],['W',168,0],['PE',182,0],['OUT',210,60]],p:{t:50,kW:4,In:8.5},f:[['t','Capacity','num','t/h'],['kW','Motor','num','kW'],['In','Rated current','num','A']]},
+airlock:{cat:'mill',n:'Rotary airlock valve',d:'Feeds product into a pneumatic line or out of a cyclone · motor U V W PE',tag:'RV',w:96,h:84,mat:['IN','OUT'],t:[['U',10,0],['V',22,0],['IN',48,0],['W',74,0],['PE',86,0],['OUT',48,84]],p:{t:10,kW:0.75,In:1.8},f:[['t','Capacity','num','t/h'],['kW','Motor','num','kW'],['In','Rated current','num','A']]},
+feeder:{cat:'mill',n:'Dosing screw / feeder',d:'Controls the flow out of a silo or bin · capacity follows the motor speed (use a VFD to dose) · motor U V W PE',tag:'DS',w:170,h:70,mat:['IN','OUT'],t:[['IN',20,0],['U',96,0],['V',110,0],['W',124,0],['PE',138,0],['OUT',150,70]],p:{t:10,kW:1.5,In:3.5},f:[['t','Capacity at 50 Hz','num','t/h'],['kW','Motor','num','kW'],['In','Rated current','num','A']]},
+microDoser:{cat:'mill',n:'Micro-ingredient doser',d:'Vitamins / enzymes / improver into the flour line · own hopper · motor U V W PE · OUT',tag:'MD',w:84,h:116,mat:['OUT'],t:[['U',10,0],['V',24,0],['W',38,0],['PE',52,0],['OUT',42,116]],p:{rate:2,stock:25,kW:0.37,In:1},f:[['rate','Dosing rate','num','kg/h'],['stock','Additive in hopper','num','kg'],['kW','Motor','num','kW'],['In','Rated current','num','A']]},
+cleaner:{cat:'mill',n:'Grain cleaner',d:'Separator / scourer / destoner / aspirator · IN · OUT clean grain · WASTE · motor U V W PE',tag:'CL',w:146,h:112,mat:['IN','OUT','WASTE'],t:[['U',12,0],['V',26,0],['W',40,0],['PE',54,0],['IN',112,0],['OUT',40,112],['WASTE',112,112,'WASTE']],p:{kind:'Separator',waste:2,t:20,kW:1.5,In:3.5},f:[['kind','Type',['Separator','Scourer','Destoner','Aspirator','Magnet drum'],''],['waste','Waste removed','num','%'],['t','Capacity','num','t/h'],['kW','Motor','num','kW'],['In','Rated current','num','A']]},
+dampener:{cat:'mill',n:'Intensive dampener',d:'Adds water to the wheat before tempering · IN · OUT · motor U V W PE',tag:'DA',w:170,h:70,mat:['IN','OUT'],t:[['IN',20,0],['U',90,0],['V',104,0],['W',118,0],['PE',132,0],['OUT',150,70]],p:{water:3,t:20,kW:5.5,In:11},f:[['water','Water added','num','%'],['t','Capacity','num','t/h'],['kW','Motor','num','kW'],['In','Rated current','num','A']]},
+rollerMill:{cat:'mill',n:'Roller mill',d:'Double roller mill · grinds the product · IN top · OUT bottom · motor U V W PE',tag:'RM',w:140,h:150,mat:['IN','OUT'],t:[['U',12,0],['V',26,0],['W',40,0],['PE',54,0],['IN',104,0],['OUT',70,150]],p:{pass:'B1 break',t:8,kW:11,In:21},f:[['pass','Passage',['B1 break','B2 break','B3 break','C1 reduction','C2 reduction','C3 reduction'],''],['t','Capacity','num','t/h'],['kW','Motor','num','kW'],['In','Rated current','num','A']]},
+plansifter:{cat:'mill',n:'Plansifter',d:'Sieves the ground stock · IN · FLOUR · SEMO (middlings) · OVERS (to bran / next break) · motor U V W PE',tag:'PS',w:180,h:140,mat:['IN','FLOUR','SEMO','OVERS'],t:[['U',12,0],['V',26,0],['W',40,0],['PE',54,0],['IN',140,0],['FLOUR',30,140,'FLOUR'],['SEMO',90,140,'SEMO'],['OVERS',150,140,'OVERS']],p:{flour:72,semo:10,t:10,kW:3,In:6.5},f:[['flour','To flour','num','%'],['semo','To semolina','num','%'],['t','Capacity','num','t/h'],['kW','Motor','num','kW'],['In','Rated current','num','A']]},
+purifier:{cat:'mill',n:'Purifier',d:'Cleans semolina with air · IN · SEMO · BRAN · motor U V W PE',tag:'PU',w:170,h:100,mat:['IN','SEMO','BRAN'],t:[['U',12,0],['V',26,0],['W',40,0],['PE',54,0],['IN',136,0],['SEMO',44,100,'SEMO'],['BRAN',130,100,'BRAN']],p:{bran:15,t:4,kW:0.75,In:1.8},f:[['bran','To bran','num','%'],['t','Capacity','num','t/h'],['kW','Motor','num','kW'],['In','Rated current','num','A']]},
+scale:{cat:'mill',n:'Flow scale',d:'Weighs the product passing through · shows t/h and the total',tag:'WS',w:94,h:110,mat:['IN','OUT'],t:[['IN',47,0],['OUT',47,110]],p:{},f:[]},
+magnet:{cat:'mill',n:'Plate magnet',d:'Removes iron from the product · IN · OUT',tag:'MG',w:74,h:70,mat:['IN','OUT'],t:[['IN',37,0],['OUT',37,70]],p:{},f:[]},
+slideGate:{cat:'mill',n:'Slide gate',d:'Opens / closes a chute · 24 V solenoid A1-A2 or manual (tap) · S = open-position switch',tag:'SG',w:96,h:64,mat:['IN','OUT'],t:[['A1',10,0],['IN',48,0],['S1',86,0,'S'],['A2',10,64],['OUT',48,64],['S2',86,64,'S']],p:{ctl:'Solenoid 24 V'},f:[['ctl','Control',['Solenoid 24 V','Manual (tap)'],'']]},
+diverter:{cat:'mill',n:'2-way diverter valve',d:'IN → OUT A (coil off) or OUT B (24 V on A1-A2) · S = position-B switch',tag:'DV',w:116,h:84,mat:['IN','OUTA','OUTB'],t:[['A1',12,0],['A2',26,0],['IN',58,0],['S1',90,0,'S'],['S2',104,0,'S'],['OUTA',28,84,'A'],['OUTB',88,84,'B']],p:{},f:[]},
+fan:{cat:'mill',n:'High-pressure fan',d:'Air for pneumatic conveying / aspiration · motor U V W PE',tag:'FN',w:120,h:96,t:[['U',14,0],['V',28,0],['W',42,0],['PE',56,0]],p:{kW:7.5,In:15},f:[['kW','Motor','num','kW'],['In','Rated current','num','A']]},
+cyclone:{cat:'mill',n:'Cyclone receiver',d:'Separates product from the conveying air · needs its fan running · IN · OUT',tag:'CY',w:90,h:140,mat:['IN','OUT'],t:[['IN',16,0],['OUT',45,140]],p:{fan:''},f:[['fan','Fan','fanTags','']]},
+bagFilter:{cat:'mill',n:'Bag filter (dust collector)',d:'Jet filter for aspiration · needs its fan · IN dust air · OUT collected dust',tag:'FL',w:110,h:150,mat:['IN','OUT'],t:[['IN',18,0],['OUT',55,150]],p:{fan:''},f:[['fan','Fan','fanTags','']]},
 pvPanel:{cat:'solar',n:'Solar panel (PV module)',d:'Monocrystalline module · MC4 − / + · chain panels in series (− of one to + of the next)',tag:'PV',w:100,h:74,noScrew:1,t:[['-',22,74,'−'],['+',78,74,'+']],p:{W:550,Voc:49.5,Vmp:41.7,sun:1000},f:[['W','Power',[400,450,550,580,620],'W'],['Voc','Open-circuit voltage','num','V'],['Vmp','MPP voltage','num','V'],['sun','Sun on this panel (shade)','num','W/m²']]},
 sun:{cat:'solar',n:'Sun / weather',d:'Sets the sunlight on all panels · fixed or a full day cycle (1 s = 1 min)',tag:'SUN',w:90,h:70,noScrew:1,t:[],p:{wm2:1000,mode:'Fixed'},f:[['wm2','Sunlight','num','W/m²'],['mode','Mode',['Fixed','Day cycle'],'']]},
 battery:{cat:'solar',n:'Lithium battery (LiFePO4)',d:'Battery with BMS · + / − · tap to switch the BMS on/off',tag:'GB',w:120,h:150,t:[['+',30,0],['-',90,0,'−']],p:{V:51.2,kWh:10,soc:60},f:[['V','Voltage',[12.8,25.6,51.2],'V'],['kWh','Capacity',[2.5,5,10,15,20],'kWh'],['soc','Charge','num','%']]},
@@ -369,6 +389,9 @@ const isPLC=c=>!!DEF[c.type].plc;
 const SEL3=['0','I','0','II'];
 const isAir=(c,k)=>!!(c&&DEF[c.type].air&&DEF[c.type].air.includes(k));
 const CYLS=['cylSA','cylDA','gripper','rotary'];
+const MILLM=new Set(['elevator','screwConv','chainConv','airlock','feeder','microDoser','cleaner','dampener','rollerMill','plansifter','purifier','fan']);
+const MSTORE=new Set(['silo','bin']);
+const isMat=(c,k)=>!!(c&&DEF[c.type].mat&&DEF[c.type].mat.includes(k));
 function roomT(c){const r=byTag(c.props.room);return r&&r.type==='room'?(r.st.T??+r.props.out):null}
 function airPrevR(key){return S&&S.air?(S.air.P.get(S.air.u.find(key))||0):0}
 const airPrev=(c,k)=>airPrevR(tk(c.id,k));
@@ -425,6 +448,10 @@ function conn(c,force){const s=c.st,p=c.props,ok=force||(s.on!==false&&!s.trip);
  case'ssr':return !force&&s.on?[['1','2']]:[];
  case'xref':return[['X','Y']];
  case'dcIso':return ok?[['1','2'],['3','4']]:[];
+ case'silo':case'bin':{const lv=s.lv??(+p.level||0),r=[];if(force)return r;if(lv>=(+p.hi||90))r.push(['HL1','HL2']);if(lv>=(+p.lo||10))r.push(['LL1','LL2']);return r}
+ case'elevator':return !force&&(s.spd||0)>0.5?[['SM1','SM2']]:[];
+ case'slideGate':return !force&&(s.pos||0)>=0.95?[['S1','S2']]:[];
+ case'diverter':return !force&&s.en?[['S1','S2']]:[];
  case'tempCtrl':return[['O-','0V']];
  case'servo':return !force&&s.rdy?[['RDY1','RDY2']]:[];
  case'doMod':{const cpu=byTag(p.plc);if(force||!cpu||!cpu.st.pow||!cpu.st.img)return[];const b=(+p.slot||1)+1;return rng(8,i=>i).filter(i=>cpu.st.img.Q['Q'+b+'.'+i]).map(i=>[i<4?'1L':'2L','y'+i])}
@@ -443,10 +470,10 @@ function srcs(c,force){const d=DEF[c.type],s=c.st,pw=force||s.pow;if(!force&&s.d
  if(c.type==='servo'){if(force)return{U:'L1',V:'L2',W:'L3'};return(s.f||0)>0.05&&!s.fault?{U:'L1',V:'L2',W:'L3'}:null}
  return null}
 const cls=l=>l==='N'||l==='PE'?'Z':l==='P24'?'P':l==='M0'?'M':l;
-function nets(force,extra){const u=UF();
+function nets(force,extra,skipProt){const u=UF();
  for(const c of comps)for(const t of DEF[c.type].t)u.find(tk(c.id,t[0]));
  for(const w of wires.concat(extra||[]))u.union(tk(...w.a),tk(...w.b));
- for(const c of comps)for(const[a,b]of conn(c,force))u.union(tk(c.id,a),tk(c.id,b));
+ for(const c of comps){if(skipProt&&PROT.includes(c.type))continue;for(const[a,b]of conn(c,force))u.union(tk(c.id,a),tk(c.id,b))}
  {const xm={};for(const c of comps)if(c.type==='xref'){const n=String(c.props.name||'').trim().toUpperCase();if(!n)continue;if(xm[n])u.union(tk(xm[n],'X'),tk(c.id,'X'));else xm[n]=c.id}}
  const lab=new Map(),vf=new Map();
  for(const c of comps){const src=srcs(c,force);if(!src)continue;for(const k in src){const r=u.find(tk(c.id,k));if(!lab.has(r))lab.set(r,new Set());lab.get(r).add(src[k])}
@@ -464,7 +491,7 @@ const coilOK=(V,R)=>V>=R*0.8&&V<=R*1.3;
 function motorEval(c,N){const s=c.st,In=Math.max(0.01,+c.props.In||1);s.mode='off';s.I=0;s.dir=0;s.spd=0;s.hz=0;if(s.burn)return;
  const ph=k=>{const p=potK(N,c,k);return isPh(p)?p:null};let first='U';
  if(c.type==='motor1'){const V=volt(N,c,'L','N');if(V===380){s.burn=true;log(c.tag+' burned — 380 V on a 220 V motor','bad');return}if(V===220)s.mode='run',s.dir=1;first='L'}
- else if(c.type==='motor3'||c.type==='motorServo'){const a=['U','V','W'].map(ph),d=new Set(a.filter(Boolean)).size;if(d===3)s.mode='run',s.dir=seq(a);else if(d===2)s.mode='hum'}
+ else if(c.type==='motor3'||c.type==='motorServo'||MILLM.has(c.type)){const a=['U','V','W'].map(ph),d=new Set(a.filter(Boolean)).size;if(d===3)s.mode='run',s.dir=seq(a);else if(d===2)s.mode='hum'}
  else{first='U1';const e=['U1','V1','W1','U2','V2','W2'].map(ph),r2=['U2','V2','W2'].map(k=>N.find(tk(c.id,k)));
   const W=[[0,3],[1,4],[2,5]],top=new Set(e.slice(0,3).filter(Boolean)),joined=r2[0]===r2[1]&&r2[1]===r2[2];
   if(W.every(([i,j])=>e[i]&&e[j]&&e[i]!==e[j]))s.mode='delta',s.dir=seq(e.slice(0,3));
@@ -576,10 +603,11 @@ function tick(dt){let N;
    if(c.type==='timer'){const V=volt(N,c,'A1','A2'),en=coilOK(V,220);if(en!==!!s.en){s.en=en;ch=true;s.t=0;if(c.props.mode==='Off-delay'){if(en)s.done=true}else if(!en)s.done=false}}
    if(c.type==='safety'){const pw=volt(N,c,'A1','A2')===24,loop=N.find(tk(c.id,'S11'))===N.find(tk(c.id,'S12')),rst=N.find(tk(c.id,'S33'))===N.find(tk(c.id,'S34'));let L=!!s.latch;
     if(!pw||!loop){if(L&&pw&&!loop)log(c.tag+' E-stop chain opened — safe outputs OFF','bad');L=false}else if(!L&&(c.props.reset==='Auto'||(rst&&!s.rstPrev)))L=true;s.rstPrev=rst;s.pw=pw;s.loop=loop;if(L!==!!s.latch){s.latch=L;ch=true;if(L)log(c.tag+' reset — safe outputs ON','ok')}}
+   if(c.type==='slideGate'||c.type==='diverter'){const on=volt(N,c,'A1','A2')===24;if(on!==!!s.en){s.en=on;ch=true}}
    if(c.type==='ssr'){const on=volt(N,c,'A1','A2')===24;if(on!==!!s.on){s.on=on;ch=true}}
    if(c.type==='phasemon'){const a=['L1','L2','L3'].map(k=>potK(N,c,k)),ok=a.every(isPh)&&new Set(a).size===3&&seq(a)===1;if(ok!==!!s.ok){s.ok=ok;ch=true}}}
   if(!ch)break}
- const cur=new Map(),csum=new Map(),add=(c,k,I)=>{const r=N.find(tk(c.id,k));cur.set(r,Math.max(cur.get(r)||0,I));csum.set(r,(csum.get(r)||0)+I)};
+ const cur=new Map(),csum=new Map(),rec=[],add=(c,k,I)=>{const r=N.find(tk(c.id,k));cur.set(r,Math.max(cur.get(r)||0,I));csum.set(r,(csum.get(r)||0)+I);rec.push([c.id,k,I])};
  warns=[];
  for(const c of comps){const s=c.st,t=c.type;
   if(t==='psu24'){s.pow=volt(N,c,'L','N')===220;if(s.pow){add(c,'L',0.3);add(c,'N',0.3)}}
@@ -605,7 +633,7 @@ function tick(dt){let N;
   if(t==='airDryer'){s.pow=volt(N,c,'L','N')===220;if(s.pow){add(c,'L',1.5);add(c,'N',1.5)}s.wet=!s.pow&&airPrev(c,'1')>0.5;if(s.wet)warns.push(c.tag+' dryer is off — wet air goes to the valves and cylinders')}
   if(t==='compressor'){s.pow=volt(N,c,'L','N')===220;const tank=s.tank||0;s.run=s.pow&&(tank<+c.props.on||(s.run&&tank<+c.props.off));if(s.run){add(c,'L',4);add(c,'N',4)}}
   if(DEF[t].vk){valveTick(c,N);if(s.y1&&DEF[t].la==='sol'){add(c,'A1',0.1);add(c,'A2',0.1)}if(s.y2&&DEF[t].ra==='sol'){add(c,'B1',0.1);add(c,'B2',0.1)}}
-  if(t==='motor3'||t==='motor6'||t==='motor1'||t==='motorServo'){motorEval(c,N);const In=+c.props.In||1;
+  if(t==='motor3'||t==='motor6'||t==='motor1'||t==='motorServo'||MILLM.has(t)){motorEval(c,N);const In=+c.props.In||1;
    if(s.I>0)DEF[t].t.forEach(q=>{if(q[0]!=='PE')add(c,q[0],s.I)});
    s.ang=((s.ang||0)+s.dir*(s.spd||0)*900*dt)%360;
    if(s.I>In*1.15)s.heat=(s.heat||0)+((s.I/In)**2-1)*dt;else s.heat=Math.max(0,(s.heat||0)-dt*2);
@@ -629,21 +657,27 @@ function tick(dt){let N;
  for(const c of comps){const s=c.st,t=c.type;
   if(t==='overload'){const I=Math.max(...['2','4','6'].map(k=>cur.get(N.find(tk(c.id,k)))||0));s.I=I;const r=I/Math.max(0.01,+c.props.Ir||1);
    if(!s.trip){if(r>1.05)s.heat=(s.heat||0)+(r*r-1)*dt;else s.heat=Math.max(0,(s.heat||0)-dt);if(s.heat>=12){s.trip=true;log(c.tag+' tripped — overload '+f1(I)+' A on '+c.props.Ir+' A setting','bad')}}else s.heat=Math.max(0,(s.heat||0)-dt)}
-  if(PROT.includes(t)){const ks=t==='mcb1'?['2']:['2','4','6'];const on=s.on!==false&&!s.trip;const I=on?Math.max(...ks.map(k=>cur.get(N.find(tk(c.id,k)))||0)):0;s.I=I;
+  if(PROT.includes(t)){const ks=t==='mcb1'?['2']:['2','4','6'];const on=s.on!==false&&!s.trip;const I=on?(s.Ip??0):0;s.I=I;
    const R=t==='mpcb'?+c.props.Ir:t==='fuse3'?+c.props.A:+c.props.In,r=I/Math.max(0.01,R||1),mag=t==='mpcb'?13:t==='fuse3'?10:8,th=t==='mpcb'?12:t==='fuse3'?20:40;
    if(on){if(r>=mag){s.trip=true;log(c.tag+(t==='fuse3'?' fuses blew':' tripped instantly')+' — '+f1(I)+' A','bad')}else if(r>(t==='mpcb'?1.05:1.13)){s.heat=(s.heat||0)+(r*r-1)*dt;if(s.heat>th){s.trip=true;log(c.tag+(t==='fuse3'?' fuses blew':' tripped')+' — overload '+f1(I)+' A','bad')}}else s.heat=Math.max(0,(s.heat||0)-dt)}}
   if(t==='tank'){const pump=byTag(c.props.pump);s.level=s.level??40;const fill=pump&&pump.st.spd>0?12*pump.st.spd:0;s.level=Math.max(0,Math.min(100,s.level+(fill-(c.props.use===false?0:3))*dt));
    if(s.level>=99.5&&fill>0)warns.push(c.tag+' overflowing — pump still running');if(s.level<=0.5)warns.push(c.tag+' is empty')}}
  for(const c of comps)if(c.type==='inverter')invTick(c,N,csum,dt);
- const AIR=airTick(dt);roomTick(dt);
- for(const w of wires){if(w.color==='air')continue;const I=cur.get(N.find(tk(...w.a)))||0;w._I=I;const A=AMP[w.size];
+ // branch currents: each breaker / fuse carries only the loads behind it (and the breakers behind it)
+ {const Ns=nets(false,null,true),sums=new Map();for(const[id,k,I]of rec){const r=Ns.find(tk(id,k));sums.set(r,(sums.get(r)||0)+I)}
+  const prot=comps.filter(c=>PROT.includes(c.type)),poles=c=>c.type==='mcb1'?[['1','2']]:[['1','2'],['3','4'],['5','6']],memo=new Map();
+  const pc=(c,out,seen)=>{const key=c.id+':'+out;if(memo.has(key))return memo.get(key);if(seen.has(key))return 0;seen.add(key);const r2=Ns.find(tk(c.id,out));let I=sums.get(r2)||0;
+   for(const d of prot){if(d===c||d.st.on===false||d.st.trip)continue;for(const[a,b]of poles(d))if(Ns.find(tk(d.id,a))===r2)I+=pc(d,b,seen)}memo.set(key,I);return I};
+  for(const c of prot)c.st.Ip=Math.max(0,...poles(c).map(([a,b])=>pc(c,b,new Set())))}
+ const AIR=airTick(dt);roomTick(dt);matTick(dt);
+ for(const w of wires){if(w.color==='air'||w.color==='pipe')continue;const I=cur.get(N.find(tk(...w.a)))||0;w._I=I;const A=AMP[w.size];
   if(I>A){w._hot=(w._hot||0)+dt;if(w._hot>2)warns.push('Cable overheating: '+f1(I)+' A on '+w.size+' mm² (max '+A+' A)')}else w._hot=Math.max(0,(w._hot||0)-dt)}
  S={N,cur,air:AIR}}
 function frame(ts){if(!running)return;const dt=Math.min(0.05,lastTs?(ts-lastTs)/1000:0.016);lastTs=ts;simT+=dt;anim+=dt;tick(dt);render();
  if(edPLC&&$('shPlc').classList.contains('show')&&anim-liveT>0.15){liveT=anim;liveLadder()}
  requestAnimationFrame(frame)}
 function setRun(on){running=on;$('run').textContent=on?'Stop':'Run';$('run').classList.toggle('on',on);
- comps.forEach(c=>{c.st={};if(['mcb3','mcb1','mpcb','isolator','rcd','dcIso','battery','inverter','acLoad'].includes(c.type))c.st.on=true;if(c.type==='tank')c.st.level=40;if(c.type==='ballValve')c.st.open=true});wires.forEach(w=>{w._I=0;w._hot=0});
+ comps.forEach(c=>{c.st={};if(['mcb3','mcb1','mpcb','isolator','rcd','dcIso','battery','inverter','acLoad','slideGate'].includes(c.type))c.st.on=true;if(c.type==='tank')c.st.level=40;if(c.type==='ballValve')c.st.open=true});wires.forEach(w=>{w._I=0;w._hot=0});
  logs=[];warns=[];S=null;simT=0;lastTs=0;probeA=null;probeTxt='';
  if(on){if(mode==='wire'||mode==='delete'||mode==='place')setMode('move');log('Power on — breakers closed','ok');requestAnimationFrame(frame)}
  render();renderProps();if(edPLC&&$('shPlc').classList.contains('show'))renderPLC()}
@@ -780,6 +814,30 @@ function body(c,live){const d=DEF[c.type],s=live?c.st:{},p=c.props,w=d.w,h=d.h;l
  case'damper':{const op=s.open||0;o+=`<rect x="4" y="10" width="82" height="44" rx="3" fill="#2a3a52" stroke="#6f7f96"/>`+[22,45,68].map(x=>`<line x1="${x-Math.cos(op*Math.PI/2)*10}" y1="${32-Math.sin(op*Math.PI/2)*16}" x2="${x+Math.cos(op*Math.PI/2)*10}" y2="${32+Math.sin(op*Math.PI/2)*16}" stroke="#cfd8dc" stroke-width="4" stroke-linecap="round"/>`).join('')+T(45,62,Math.round(op*100)+'% open',7,'#9fb3c8',0,400)+led(78,16,s.pwr,'#ffb020');break}
  case'airSupply':o+=`<rect x="10" y="4" width="40" height="46" rx="12" fill="#1565c0" stroke="#90caf9"/><line x1="30" y1="50" x2="30" y2="64" stroke="#9aa5b1" stroke-width="2"/>`+T(30,25,p.bar,12,'#fff')+T(30,38,'bar',7,'#bbdefb');break;
  case'compressor':{const on=!!s.run,tk2=Math.min(10,s.tank||0);o+=`<rect x="20" y="10" width="50" height="28" rx="4" fill="#455a64"/><g transform="translate(45,24) rotate(${on?anim*720:0})"><circle r="9" fill="#37474f" stroke="#90a4ae"/><line x1="-8" y1="0" x2="8" y2="0" stroke="#cfd8dc" stroke-width="2"/><line x1="0" y1="-8" x2="0" y2="8" stroke="#cfd8dc" stroke-width="2"/></g><rect x="6" y="40" width="118" height="40" rx="18" fill="#c62828" stroke="#ef9a9a"/><circle cx="100" cy="24" r="12" fill="#fff" stroke="#888"/><line x1="100" y1="24" x2="${100+Math.cos((-225+tk2*27)*Math.PI/180)*9}" y2="${24+Math.sin((-225+tk2*27)*Math.PI/180)*9}" stroke="#c62828" stroke-width="1.6"/><line x1="115" y1="80" x2="115" y2="96" stroke="#9aa5b1" stroke-width="2"/>`+T(64,64,(live?(s.tank||0).toFixed(1):'0.0')+' bar',11,'#fff')+led(80,16,on)+T(8,92,on?'RUNNING':s.pow?'STANDBY':'',7,'#9fb3c8','start');break}
+ case'silo':case'bin':{const lv=live?(s.lv??+p.level):+p.level,fr=Math.max(0,Math.min(1,lv/100)),col=PCOL[(live&&s.prod)||p.prod]||'#e3b85b',silo=c.type==='silo',bw=w-16,top=silo?18:10,bodyH=silo?h-80:h-60,coneH=silo?52:40;
+  const body=`M8,${top} L${8+bw},${top} L${8+bw},${top+bodyH} L${w/2+10},${top+bodyH+coneH} L${w/2-10},${top+bodyH+coneH} L8,${top+bodyH} Z`;const fy=top+bodyH*(1-fr);
+  o+=(silo?`<path d="M8,${top} Q${w/2},${top-14} ${8+bw},${top}" fill="#b9c2cc" stroke="#7e8a96"/>`:'')+`<path d="${body}" fill="#2a323c" stroke="#8a97a5" stroke-width="2"/>`+`<clipPath id="cp${c.id}"><path d="${body}"/></clipPath><rect x="0" y="${fy}" width="${w}" height="${h}" fill="${col}" opacity=".9" clip-path="url(#cp${c.id})"/>`+(silo?rng(5,i=>`<line x1="8" y1="${top+18+i*28}" x2="${8+bw}" y2="${top+18+i*28}" stroke="#ffffff22"/>`).join(''):'')+`<path d="M${w/2-10},${top+bodyH+coneH} L${w/2-10},${h} M${w/2+10},${top+bodyH+coneH} L${w/2+10},${h}" stroke="#8a97a5" stroke-width="2"/>`+T(w/2,top+24,(live&&s.prod)||p.prod,9,'#fff')+T(w/2,top+40,Math.round(lv)+' %',13,fr>0.35?'#1d2633':'#fff')+T(w/2,top+56,f1((+p.cap)*fr)+' / '+p.cap+' t',8,fr>0.5?'#1d2633':'#cfd6dd')+led(17,top+10,lv>=(+p.hi||90),'#ff4d4f')+led(w-17,top+10,lv>=(+p.lo||10),'#2ee86b');break}
+ case'elevator':{const run=live&&(s.spd||0)>0.05,cb=live&&s.jam;o+=`<rect x="22" y="22" width="20" height="${h-56}" fill="#3a4350" stroke="#8a97a5"/><rect x="54" y="22" width="20" height="${h-56}" fill="#3a4350" stroke="#8a97a5"/><path d="M8,0 L88,0 L88,30 L74,44 L22,44 L8,30 Z" fill="#c9d0d8" stroke="#7e8a96"/><rect x="10" y="${h-42}" width="76" height="40" rx="4" fill="#c9d0d8" stroke="#7e8a96"/><circle cx="48" cy="20" r="12" fill="${cb?'#ff4d4f':run?'#20b15a':'#56606b'}"/>`+(run?rng(6,i=>`<rect x="25" y="${30+((i*36+anim*120)%(h-80))}" width="14" height="8" rx="2" fill="#e3b85b"/><rect x="57" y="${h-40-((i*36+anim*120)%(h-80))}" width="14" height="8" rx="2" fill="#56606b"/>`).join(''):'')+T(48,h-18,cb?'CHOKE':'BOOT',8,cb?'#c62828':'#333');break}
+ case'screwConv':case'chainConv':case'feeder':case'dampener':{const run=live&&(s.spd||0)>0.05,cb=live&&s.jam,ty=c.type,y0=14,hh=h-28;o+=`<rect x="6" y="${y0}" width="${w-12}" height="${hh}" rx="${ty==='chainConv'?4:hh/2}" fill="#c9d0d8" stroke="#7e8a96" stroke-width="2"/>`;
+  if(ty==='chainConv')o+=rng(12,i=>`<rect x="${14+((i*18+(run?anim*60:0))%(w-36))}" y="${y0+hh/2-3}" width="10" height="6" fill="#56606b"/>`).join('');
+  else o+=rng(Math.floor((w-24)/14),i=>`<path d="M${14+i*14+(run?(anim*30)%14:0)},${y0+3} l7,${hh-6}" stroke="#7e8a96" stroke-width="2.5"/>`).join('');
+  o+=`<rect x="${w-74}" y="${y0-12}" width="44" height="${hh+6}" rx="5" fill="${cb?'#ff4d4f':run?'#20b15a':'#56606b'}"/>`+T(w/2-20,h-2,(ty==='feeder'?'DOSING · ':ty==='dampener'?'DAMPENER · ':'')+(live&&s.flow>0.05?f1(s.flow)+' t/h':p.t?p.t+' t/h':''),8,'#9fb3c8',0,400)+(cb?T(w/2-20,y0+hh/2+4,'CHOKED',10,'#c62828'):ty==='dampener'?T(40,y0+hh/2+4,'+'+p.water+'% H₂O',8,'#1d4f91'):'');break}
+ case'airlock':{const run=live&&(s.spd||0)>0.05,cb=live&&s.jam,a=run?anim*200:0;o+=`<rect x="18" y="8" width="60" height="68" rx="6" fill="#c9d0d8" stroke="#7e8a96" stroke-width="2"/><circle cx="48" cy="42" r="24" fill="#3a4350"/><g transform="translate(48,42) rotate(${a})">`+rng(6,i=>`<line x1="0" y1="0" x2="${22*Math.cos(i*Math.PI/3)}" y2="${22*Math.sin(i*Math.PI/3)}" stroke="#e3b85b" stroke-width="3"/>`).join('')+`</g>`+(cb?T(48,46,'CHOKE',9,'#ff4d4f'):'');break}
+ case'microDoser':{const run=live&&(s.spd||0)>0.05,st=live?(s.stock??+p.stock):+p.stock;o+=`<path d="M8,6 L76,6 L66,60 L18,60 Z" fill="#c9d0d8" stroke="#7e8a96" stroke-width="2"/><rect x="26" y="60" width="32" height="40" rx="4" fill="${run?'#20b15a':'#56606b'}"/>`+T(42,28,f1(st)+' kg',9,'#1d2633')+T(42,44,p.rate+' kg/h',8,'#334')+T(42,84,'DOSER',7,'#fff');break}
+ case'cleaner':case'plansifter':case'purifier':case'rollerMill':case'fan':{const run=live&&(s.spd||0)>0.05,cb=live&&s.jam,ty=c.type,shake=run&&(ty==='cleaner'||ty==='plansifter'||ty==='purifier')?Math.sin(anim*40)*1.5:0;
+  o+=`<g transform="translate(${shake},0)"><rect x="6" y="14" width="${w-12}" height="${h-28}" rx="8" fill="${ty==='plansifter'?'#d8dee5':'#c9d0d8'}" stroke="#7e8a96" stroke-width="2"/>`;
+  if(ty==='plansifter')o+=rng(8,i=>`<rect x="14" y="${22+i*12}" width="${w-28}" height="8" rx="2" fill="#aeb8c3"/>`).join('');
+  if(ty==='rollerMill'){const a=run?anim*360:0;o+=`<g transform="translate(${w/2-18},${h/2}) rotate(${a})"><circle r="16" fill="#8a97a5" stroke="#4a5563"/><line x1="-16" y1="0" x2="16" y2="0" stroke="#4a5563"/></g><g transform="translate(${w/2+18},${h/2}) rotate(${-a})"><circle r="16" fill="#8a97a5" stroke="#4a5563"/><line x1="-16" y1="0" x2="16" y2="0" stroke="#4a5563"/></g>`+T(w/2,30,p.pass,8,'#1d2633')}
+  if(ty==='purifier')o+=rng(3,i=>`<path d="M16,${30+i*16} L${w-16},${36+i*16}" stroke="#7e8a96" stroke-width="3"/>`).join('');
+  if(ty==='cleaner')o+=`<path d="M16,34 L${w-16},44 M16,54 L${w-16},64" stroke="#7e8a96" stroke-width="3"/>`+T(w/2,h-34,p.kind,8.5,'#1d2633');
+  if(ty==='fan'){const a=run?anim*600:0;o+=`<circle cx="${w/2}" cy="${h/2}" r="30" fill="#3a4350"/><g transform="translate(${w/2},${h/2}) rotate(${a})">`+rng(6,i=>`<path d="M0,0 L${26*Math.cos(i*Math.PI/3)},${26*Math.sin(i*Math.PI/3)}" stroke="#cfd6dd" stroke-width="4"/>`).join('')+`</g>`}
+  o+=`</g>`+led(w-16,24,run,cb?'#ff4d4f':'#2ee86b')+(cb?T(w/2,h/2,'CHOKED',11,'#c62828'):'')+(live&&s.flow>0.05?T(w/2,h-18,f1(s.flow)+' t/h',8.5,'#1d4f91'):'');break}
+ case'scale':{const fl=live?s.flow||0:0;o+=`<rect x="8" y="10" width="78" height="90" rx="6" fill="#c9d0d8" stroke="#7e8a96" stroke-width="2"/><rect x="14" y="20" width="66" height="34" rx="3" fill="#0c1a12"/>`+T(47,34,f1(fl)+' t/h',9,'#41f08a')+T(47,48,f1((live?s.total||0:0)/1000)+' t',8,'#a6f5c3')+T(47,74,'FLOW SCALE',7,'#334');break}
+ case'magnet':o+=`<rect x="10" y="8" width="54" height="54" rx="6" fill="#c9d0d8" stroke="#7e8a96" stroke-width="2"/><path d="M24,22 v14 a13,13 0 0 0 26,0 v-14" fill="none" stroke="#d32f2f" stroke-width="7"/>`+T(37,58,'MAGNET',7,'#334');break;
+ case'slideGate':{const ps=live?(s.pos||0):0;o+=`<rect x="22" y="10" width="52" height="44" fill="#c9d0d8" stroke="#7e8a96" stroke-width="2"/><rect x="${26+ps*40}" y="26" width="44" height="10" fill="${ps>=0.95?'#20b15a':ps>0.05?'#ffb020':'#d32f2f'}"/>`+T(48,50,ps>=0.95?'OPEN':ps>0.05?'…':'CLOSED',7.5,'#1d2633');break}
+ case'diverter':{const b=live&&s.en;o+=`<path d="M40,6 L76,6 L76,30 L98,74 L80,78 L58,40 L36,78 L18,74 L40,30 Z" fill="#c9d0d8" stroke="#7e8a96" stroke-width="2"/><line x1="58" y1="20" x2="${b?80:36}" y2="60" stroke="#d32f2f" stroke-width="5" stroke-linecap="round"/>`+T(58,16,b?'→ B':'→ A',8,'#1d2633');break}
+ case'cyclone':case'bagFilter':{const fo=live&&(()=>{const f=byTag(p.fan);return!!(f&&(f.st.spd||0)>0.3)})();if(c.type==='cyclone')o+=`<path d="M14,10 L76,10 L76,60 L52,122 L38,122 L14,60 Z" fill="#c9d0d8" stroke="#7e8a96" stroke-width="2"/><path d="M30,24 Q45,40 60,24 M30,44 Q45,60 60,44" fill="none" stroke="#8a97a5" stroke-width="2"/>`;else o+=`<rect x="10" y="10" width="90" height="96" rx="6" fill="#c9d0d8" stroke="#7e8a96" stroke-width="2"/>`+rng(5,i=>`<rect x="${18+i*16}" y="22" width="10" height="72" rx="5" fill="#eef1f4" stroke="#aeb8c3"/>`).join('')+`<path d="M10,106 L100,106 L62,140 L48,140 Z" fill="#c9d0d8" stroke="#7e8a96" stroke-width="2"/>`;
+  o+=led(w-16,18,fo,'#29b6f6')+T(w/2,c.type==='cyclone'?h-30:h-22,p.fan?'fan '+esc(p.fan):'no fan!',7.5,p.fan?'#334':'#c62828');break}
  case'pvPanel':{const f=live?Math.max(0,Math.min(1,sunIrr(c)/1000)):1;o+=`<rect x="2" y="2" width="96" height="58" rx="3" fill="#c9ced4" stroke="#8b96a3"/><rect x="6" y="6" width="88" height="50" fill="${f>0.05?'#1d3f8a':'#14223f'}"/>`+rng(6,i=>`<line x1="${6+i*14.7}" y1="6" x2="${6+i*14.7}" y2="56" stroke="#7fa6e8" stroke-width=".6" opacity=".7"/>`).join('')+rng(3,i=>`<line x1="6" y1="${6+i*16.7}" x2="94" y2="${6+i*16.7}" stroke="#7fa6e8" stroke-width=".6" opacity=".7"/>`).join('')+(live&&f>0.05?`<rect x="6" y="6" width="88" height="50" fill="#9fd0ff" opacity="${0.08+0.18*f}"/>`:'')+`<path d="M22,60 L22,74 M78,60 L78,74" stroke="#333" stroke-width="2"/>`+T(50,35,p.W+' W',10,'#fff');break}
  case'sun':{const irr=live?(s.irr??+p.wm2):+p.wm2,on=irr>20,clk=s.min!=null?String(Math.floor(s.min/60)).padStart(2,'0')+':'+String(Math.floor(s.min%60)).padStart(2,'0'):'';o+=`<rect x="0" y="0" width="${w}" height="${h}" rx="10" fill="#14233a" stroke="#2a3f5f"/><circle cx="26" cy="30" r="12" fill="${on?'#ffc83d':'#4a5568'}"/>`+(on?rng(8,i=>{const a=i*Math.PI/4;return`<line x1="${26+Math.cos(a)*16}" y1="${30+Math.sin(a)*16}" x2="${26+Math.cos(a)*21}" y2="${30+Math.sin(a)*21}" stroke="#ffc83d" stroke-width="2" stroke-linecap="round"/>`}).join(''):'')+T(66,28,Math.round(irr),12,'#fff')+T(66,40,'W/m²',7,'#9fb3c8')+T(w/2,62,clk||p.mode,8,'#cfd6dd');break}
  case'battery':{const sc=live?(s.soc??+p.soc):+p.soc,on=live?s.on!==false:true,col=sc>50?'#2ee86b':sc>20?'#ffb020':'#ff4d4f';o+=`<rect x="4" y="8" width="112" height="140" rx="8" fill="#e9edf1" stroke="#9aa5b1"/><rect x="4" y="8" width="112" height="22" rx="8" fill="#2b3a4f"/>`+T(60,23,'LiFePO4 '+p.V+' V',8.5,'#fff')+`<rect x="14" y="40" width="92" height="20" rx="4" fill="#1d2633"/>`+`<rect x="16" y="42" width="${Math.max(0,88*sc/100)}" height="16" rx="3" fill="${col}"/>`+T(60,54,Math.round(sc)+' %',10,'#fff')+T(60,80,p.kWh+' kWh',13,'#1d2633')+T(60,96,Math.round((+p.kWh*1000)/(+p.V))+' Ah',8,'#556')+(live&&s.w?T(60,114,(s.w>0?'charging +':'discharging ')+Math.round(Math.abs(s.w))+' W',8.5,s.w>0?'#1f8a4c':'#c24a00'):'')+led(18,136,on,'#2ee86b')+T(26,139,'BMS '+(on?'ON':'OFF'),7,'#334','start');break}
@@ -819,11 +877,14 @@ function body(c,live){const d=DEF[c.type],s=live?c.st:{},p=c.props,w=d.w,h=d.h;l
  }return o}
 function terminalsSvg(c,hl){const d=DEF[c.type];let o='';
  for(const[k,x,y,lb]of d.t){const top=y===0,on=hl&&hl[0]===c.id&&hl[1]===k;
-  const ai=d.air&&d.air.includes(k);if(!ai&&!d.noScrew&&d.h>40)o+=screw(x,top?y+15:y-15);
-  o+=ai?`<rect x="${x-5.5}" y="${y-5.5}" width="11" height="11" rx="3" fill="#0d1626" stroke="${on?'#ffb020':'#29b6f6'}" stroke-width="${on?3:2.2}"/><circle cx="${x}" cy="${y}" r="2" fill="#29b6f6"/>`:`<circle cx="${x}" cy="${y}" r="${on?7:5}" fill="#0d1626" stroke="${on?'#ffb020':'#4fb3ff'}" stroke-width="${on?3:2}"/>`;
+  const ai=d.air&&d.air.includes(k),mi=d.mat&&d.mat.includes(k);if(!ai&&!mi&&!d.noScrew&&d.h>40)o+=screw(x,top?y+15:y-15);
+  o+=mi?`<rect x="${x-8}" y="${y-6}" width="16" height="12" rx="2" fill="#3a3f45" stroke="${on?'#ffb020':'#d6a64a'}" stroke-width="${on?3:2.2}"/>`:ai?`<rect x="${x-5.5}" y="${y-5.5}" width="11" height="11" rx="3" fill="#0d1626" stroke="${on?'#ffb020':'#29b6f6'}" stroke-width="${on?3:2.2}"/><circle cx="${x}" cy="${y}" r="2" fill="#29b6f6"/>`:`<circle cx="${x}" cy="${y}" r="${on?7:5}" fill="#0d1626" stroke="${on?'#ffb020':'#4fb3ff'}" stroke-width="${on?3:2}"/>`;
   const L=lb===undefined?k:lb;if(L)o+=`<text x="${x}" y="${top?y-8:y+15}" text-anchor="middle" font-size="7" font-weight="600" fill="#b7c7da">${esc(L)}</text>`}
  return o}
 function wireSvg(w,live){const p=wpts(w);if(!p)return'';const d=pstr(p);
+ if(w.color==='pipe'){const fl=live&&(w._f||0)>0;let o='';if(sel&&sel.kind==='wire'&&sel.id===w.id)o+=`<path d="${d}" fill="none" stroke="#ffb020" stroke-width="17" opacity=".45" stroke-linejoin="round"/>`;
+  o+=`<path d="${d}" fill="none" stroke="#05090f" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#8d969f" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#c4cbd2" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity=".55" transform="translate(-1.5,-1.5)"/>`;
+  if(fl)o+=`<path d="${d}" fill="none" stroke="${w._col||'#e8c26a'}" stroke-width="5" stroke-dasharray="4 7" stroke-dashoffset="${-anim*30}" stroke-linecap="round"/>`;return o}
  if(w.color==='air'){const pr=live&&S&&S.air?airPrevR(tk(...w.a)):0,on=pr>0.2;let o='';if(sel&&sel.kind==='wire'&&sel.id===w.id)o+=`<path d="${d}" fill="none" stroke="#ffb020" stroke-width="11" opacity=".45" stroke-linejoin="round"/>`;
   o+=`<path d="${d}" fill="none" stroke="#06101c" stroke-width="7.5" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${on?'#29b6f6':'#2b5876'}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" opacity="${live&&!on?0.7:1}"/>`;
   if(on)o+=`<path d="${d}" fill="none" stroke="#e1f5fe" stroke-width="1.6" stroke-dasharray="1 9" stroke-dashoffset="${-anim*14}" stroke-linecap="round" opacity=".8"/>`;return o}const colKey=w.color,col=(WC[colKey]||WC.red)[1];
@@ -860,29 +921,30 @@ function renderOvl(){let a=[];
 const fmtT=t=>{const m=Math.floor(t/60),s=Math.floor(t%60);return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')};
 
 /* ---------- properties ---------- */
-function fieldOpts(opt,c){if(opt==='plcTags')return['',...comps.filter(x=>isPLC(x)&&DEF[x.type].plc.exp).map(x=>x.tag)];if(opt==='ctrlTags')return['',...comps.filter(x=>x.type==='axisCtrl').map(x=>x.tag)];if(opt==='plcAllTags')return['',...comps.filter(isPLC).map(x=>x.tag)];if(opt==='heaterTags')return['',...comps.filter(x=>x.type==='heatZone').map(x=>x.tag)];if(opt==='roomTags')return['',...comps.filter(x=>x.type==='room').map(x=>x.tag)];if(opt==='cylTags')return['',...comps.filter(x=>CYLS.includes(x.type)).map(x=>x.tag)];if(opt==='motorTags')return['',...comps.filter(x=>/^motor/.test(x.type)).map(x=>x.tag)];return opt}
+function fieldOpts(opt,c){if(opt==='fanTags')return['',...comps.filter(x=>x.type==='fan').map(x=>x.tag)];if(opt==='plcTags')return['',...comps.filter(x=>isPLC(x)&&DEF[x.type].plc.exp).map(x=>x.tag)];if(opt==='ctrlTags')return['',...comps.filter(x=>x.type==='axisCtrl').map(x=>x.tag)];if(opt==='plcAllTags')return['',...comps.filter(isPLC).map(x=>x.tag)];if(opt==='heaterTags')return['',...comps.filter(x=>x.type==='heatZone').map(x=>x.tag)];if(opt==='roomTags')return['',...comps.filter(x=>x.type==='room').map(x=>x.tag)];if(opt==='cylTags')return['',...comps.filter(x=>CYLS.includes(x.type)).map(x=>x.tag)];if(opt==='motorTags')return['',...comps.filter(x=>/^motor/.test(x.type)).map(x=>x.tag)];return opt}
 function renderProps(){const P=$('props');if(!sel){P.classList.remove('show');P.innerHTML='';return}
  if(sel.kind==='wire'){const w=wires.find(x=>x.id===sel.id);if(!w){sel=null;return renderProps()}
   const a=byId(w.a[0]),b=byId(w.b[0]);
+  if(w.color==='pipe'){P.innerHTML=`<div class="prow"><span class="pn">Product pipe / chute<small>${esc(a.tag+':'+w.a[1]+' → '+b.tag+':'+w.b[1])}</small></span><button id="pwR">Auto route</button><button id="pDel" class="btn-bad">Delete</button><button id="pDone">Done</button></div>${running?`<div class="read">Flow <b>${f1((w._f||0)/1000*3600)} t/h</b></div>`:`<div class="read">Drag the orange dots to move bends · tap <b>+</b> to add a bend</div>`}`;P.classList.add('show');$('pwR').onclick=()=>{pushUndo();w.dy=0;w.pts=null;commit()};bindCommon();return}
   if(w.color==='air'){P.innerHTML=`<div class="prow"><span class="pn">Air tube Ø6 mm<small>${esc(a.tag+':'+w.a[1]+' → '+b.tag+':'+w.b[1])}</small></span><button id="pwR">Auto route</button><button id="pDel" class="btn-bad">Delete</button><button id="pDone">Done</button></div>${running?'':`<div class="read">Drag the orange dots to move bends · tap <b>+</b> to add a bend · tap a dot to remove it</div>`}${running?`<div class="read">Pressure <b>${airPrevR(tk(...w.a)).toFixed(1)} bar</b></div>`:''}`;P.classList.add('show');$('pwR').onclick=()=>{pushUndo();w.dy=0;w.pts=null;commit()};bindCommon();return}
   const hint=`<div class="read">Drag the orange dots to move bends · tap <b>+</b> to add a bend · tap a dot to remove it</div>`;
   P.innerHTML=`<div class="prow"><span class="pn">Wire<small>${esc(a.tag+':'+w.a[1]+' → '+b.tag+':'+w.b[1])}</small></span>
   <label class="fld">Cable<select id="pwS">${Object.keys(AMP).map(k=>`<option value="${k}" ${w.size===k?'selected':''}>${k} mm² (${AMP[k]}A)</option>`).join('')}</select></label>
-  <label class="fld">Colour<select id="pwC">${Object.keys(WC).filter(k=>k!=='auto'&&k!=='air').map(k=>`<option value="${k}" ${w.color===k?'selected':''}>${WC[k][0]}</option>`).join('')}</select></label>
+  <label class="fld">Colour<select id="pwC">${Object.keys(WC).filter(k=>k!=='auto'&&k!=='air'&&k!=='pipe').map(k=>`<option value="${k}" ${w.color===k?'selected':''}>${WC[k][0]}</option>`).join('')}</select></label>
   <button id="pwR">Auto route</button><button id="pDel" class="btn-bad">Delete</button><button id="pDone">Done</button></div>${running?'':hint}
   ${running?`<div class="read">Current <b>${f1(w._I||0)} A</b> · cable rated ${AMP[w.size]} A</div>`:''}`;
   $('pwS').onchange=e=>{pushUndo();w.size=e.target.value;commit()};$('pwC').onchange=e=>{pushUndo();w.color=e.target.value;commit()};
   $('pwR').onclick=()=>{pushUndo();w.dy=0;w.pts=null;commit()};bindCommon();return}
  const c=byId(sel.id);if(!c){sel=null;return renderProps()}const d=DEF[c.type],s=c.st,t=c.type;
  let h=`<div class="prow"><span class="pn">${esc(c.tag)} · ${esc(d.n)}<small>${esc(d.d)}</small></span>`;
- const liveEdit=['Ir','Hz','T','open','bar','set','time','out','mode','rpm','sun','wm2','soc','W','prio','gridChg'];
+ const liveEdit=['Ir','Hz','T','open','bar','set','time','out','mode','rpm','sun','wm2','soc','W','prio','gridChg','level','t','flour','semo','bran','waste','water','rate','stock','ctl','fan'];
  for(const[k,lab,opt,u]of d.f){if(running&&!liveEdit.includes(k))continue;const o=fieldOpts(opt,c);
   if(Array.isArray(o))h+=`<label class="fld">${lab}<select data-k="${k}">${o.map(v=>`<option value="${v}" ${String(c.props[k])===String(v)?'selected':''}>${v===''?'— none —':v+(u?' '+u:'')}</option>`).join('')}</select></label>`;
   else h+=`<label class="fld">${lab} (${u})<input data-k="${k}" inputmode="decimal" value="${esc(c.props[k])}"></label>`}
  if(!running)h+=`<label class="fld">Tag<input id="pTag" value="${esc(c.tag)}"></label>`;
  if(isPLC(c))h+=`<button id="aPlc" class="btn-acc">PLC programming</button>`;
  if(running){
-  if(['mcb3','mcb1','mpcb','isolator','rcd','dcIso','battery','inverter','acLoad'].includes(t))h+=`<button id="aTog" class="btn-acc">${s.trip?'Reset & switch ON':s.on!==false?'Switch OFF':'Switch ON'}</button>`;
+  if(['mcb3','mcb1','mpcb','isolator','rcd','dcIso','battery','inverter','acLoad','slideGate'].includes(t))h+=`<button id="aTog" class="btn-acc">${s.trip?'Reset & switch ON':s.on!==false?'Switch OFF':'Switch ON'}</button>`;
   if(t==='rcd')h+=`<button id="aTest">Press TEST</button>`;
   if(t==='fuse3'&&s.trip)h+=`<button id="aFix" class="btn-acc">Replace fuses</button>`;
   if(t==='overload'&&s.trip)h+=`<button id="aRst" class="btn-acc">Reset relay</button>`;
@@ -914,6 +976,13 @@ function renderProps(){const P=$('props');if(!sel){P.classList.remove('show');P.
   else if(t==='timer')r=`Coil ${s.en?'<b style="color:#7ee2a8">on</b>':'off'} · output ${s.done?'<b style="color:#7ee2a8">switched</b>':'normal'} · ${f1(s.t||0)} s of ${c.props.T} s`;
   else if(t==='vfd')r=`${s.fault?'<b style="color:#ff8a8c">FAULT: '+esc(s.fault)+'</b>':s.pow?'Ready':'No 3-phase input'} · output <b>${(s.f||0).toFixed(1)} Hz</b> · current <b>${f1(s.I||0)} A</b>`;
   else if(t==='tank')r=`Level <b>${Math.round(s.level??40)}%</b>`;
+  else if(t==='silo'||t==='bin')r=`<b>${Math.round(s.lv??c.props.level)} %</b> · ${f1((s.buf||0)/1000)} t of ${c.props.cap} t · ${esc(s.prod||c.props.prod)} · high switch ${(s.lv??0)>=(+c.props.hi||90)?'<b style="color:#ff8a8c">ON</b>':'off'} · low switch ${(s.lv??0)>=(+c.props.lo||10)?'<b style="color:#7ee2a8">material</b>':'<b style="color:#ffb020">empty</b>'}<br><small>Change the level field to refill or empty it.</small>`;
+  else if(MILLM.has(t))r=`${s.jam&&s.choke?'<b style="color:#ff8a8c">CHOKED</b> — fix the outlet, then tap to clear · ':''}${(s.spd||0)>0.05?'<b style="color:#7ee2a8">running</b>':'stopped'} · ${f1(s.I||0)} A${t==='fan'?'':t==='microDoser'?' · additive '+f1(s.stock??c.props.stock)+' kg':' · flow <b>'+f1(s.flow||0)+' t/h</b> · inside '+Math.round(s.buf||0)+' kg'}`;
+  else if(t==='scale')r=`Flow <b>${f1(s.flow||0)} t/h</b> · total <b>${f1((s.total||0)/1000)} t</b>`;
+  else if(t==='slideGate')r=`${(s.pos||0)>=0.95?'<b style="color:#7ee2a8">OPEN</b>':(s.pos||0)>0.05?'moving…':'CLOSED'}${c.props.ctl==='Manual (tap)'?' · tap to open / close':' · coil '+(s.en?'ON':'off')}`;
+  else if(t==='diverter')r=`Going to <b>${s.en?'OUT B':'OUT A'}</b> · coil ${s.en?'ON':'off'}`;
+  else if(t==='cyclone'||t==='bagFilter'){const fo=(()=>{const f=byTag(c.props.fan);return!!(f&&(f.st.spd||0)>0.3)})();r=`Fan ${c.props.fan||'— not linked —'} ${fo?'<b style="color:#7ee2a8">running</b>':'<b style="color:#ff8a8c">stopped — no conveying air</b>'} · flow ${f1(s.flow||0)} t/h`}
+  else if(t==='magnet')r=`Flow ${f1(s.flow||0)} t/h`;
   else if(t==='inverter')r=`${s.on===false?'Switched OFF (tap to switch ON)':s.fault?'<b style="color:#ff8a8c">FAULT: '+esc(s.fault)+'</b> — tap the inverter to reset':esc(s.txt||'')}<br>PV <b>${Math.round(s.pvW||0)} W</b> (${Math.round(s.vmp||0)} V MPP, Voc ${Math.round(s.voc||0)} V) · battery <b>${s.batOK?Math.round(s.soc)+' %':'none'}</b> ${s.batOK?((s.battW||0)>=0?'charging ':'discharging ')+Math.abs(Math.round(s.battW||0))+' W':''} · load <b>${Math.round(s.loadW||0)} W</b> · grid ${s.gridOK?Math.round(s.gridW||0)+' W':'not available'}<br><small>Energy runs fast: 1 s here = 1 min of real time.</small>`;
   else if(t==='battery')r=`Charge <b>${Math.round(s.soc??c.props.soc)} %</b> · ${c.props.V} V · ${c.props.kWh} kWh · ${s.w?(s.w>0?'charging ':'discharging ')+Math.abs(Math.round(s.w))+' W ('+f1(Math.abs(s.I))+' A)':'idle'} · BMS ${s.on!==false?'ON':'OFF'}`;
   else if(t==='pvPanel')r=`Sun <b>${Math.round(sunIrr(c))} W/m²</b> · up to ${Math.round((+c.props.W)*Math.min(1,sunIrr(c)/1000))} W`;
@@ -1008,6 +1077,48 @@ function invTick(c,N,csum,dt){const s=c.st,P=c.props,kWr=(+P.kW||5)*1000,nomV=+P
  s.out=out;s.gridI=gridW/220;s.pvW=pvW;s.vmp=vmp;s.voc=voc;s.loadW=out?loadW:0;s.battW=battW;s.gridW=gridW;s.soc=soc;s.batOK=batGood;s.gridOK=gridOK;s.txt=txt;s.vb=vb;
  // apply energy to batteries
  if(batGood){const tot=cap||1;for(const b of bats){const share=(+b.props.kWh||0)*1000/tot,w=battW*share;b.st.soc=Math.max(0,Math.min(100,(b.st.soc??0)+w*dt*TSCALE/3600/((+b.props.kWh||1)*1000)*100));b.st.I=w/(+b.props.V||51.2);b.st.w=w}}
+}
+
+/* ---------- flour mill: product flow (1 s of simulation = 1 min of production) ---------- */
+const PCOL={'Wheat':'#e3b85b','Tempered wheat':'#d9a441','Ground stock':'#e9d6a8','Flour':'#f4f1e8','Semolina':'#f2d783','Bran':'#a8743f','Waste':'#7b6a58','Additive':'#7fd6a6'};
+const MCAP=c=>MSTORE.has(c.type)?(+c.props.cap||1)*1000:c.type==='elevator'?150:60;
+function matOuts(c){const p=c.props;switch(c.type){
+ case'cleaner':{const w=Math.max(0,Math.min(50,+p.waste||0))/100;return[['OUT',1-w,null],['WASTE',w,'Waste']]}
+ case'plansifter':{const fl=Math.max(0,+p.flour||0)/100,se=Math.max(0,+p.semo||0)/100;return[['FLOUR',fl,'Flour'],['SEMO',se,'Semolina'],['OVERS',Math.max(0,1-fl-se),'Bran']]}
+ case'purifier':{const b=Math.max(0,Math.min(100,+p.bran||0))/100;return[['SEMO',1-b,'Semolina'],['BRAN',b,'Bran']]}
+ case'diverter':return[[c.st.en?'OUTB':'OUTA',1,null]];
+ case'rollerMill':return[['OUT',1,'Ground stock']];
+ case'dampener':return[['OUT',1,'Tempered wheat']];
+ default:return DEF[c.type].mat.includes('OUT')?[['OUT',1,null]]:[]}}
+function matTick(dt){const u=UF(),TS=60;
+ for(const w of wires)if(w.color==='pipe')u.union(tk(...w.a),tk(...w.b));
+ const mats=comps.filter(c=>DEF[c.type].mat),ins=new Map(),netFlow=new Map(),netCol=new Map();
+ const fanOn=tag=>{const f=byTag(tag);return!!(f&&f.type==='fan'&&(f.st.spd||0)>0.3)};
+ for(const c of mats){const s=c.st,p=c.props;
+  if(MSTORE.has(c.type)){if(s.lvP!==p.level){s.buf=MCAP(c)*Math.max(0,Math.min(100,+p.level||0))/100;s.lvP=p.level;s.prod=p.prod}s.prod=s.prod||p.prod}else{s.buf=s.buf||0}
+  if(c.type==='slideGate'){const want=p.ctl==='Manual (tap)'?s.on!==false:!!s.en;s.pos=Math.max(0,Math.min(1,(s.pos??0)+(want?1:-1)*dt*1.5))}
+  for(const k of DEF[c.type].mat)if(k==='IN'){const r=u.find(tk(c.id,k));if(!ins.has(r))ins.set(r,[]);ins.get(r).push(c)}}
+ const accepts=c=>{if(c.type==='slideGate'&&(c.st.pos||0)<0.95)return 0;if((c.type==='cyclone'||c.type==='bagFilter')&&!fanOn(c.props.fan))return 0;if(c.st.jam)return 0;return Math.max(0,MCAP(c)-(c.st.buf||0))};
+ for(const c of mats){const s=c.st,p=c.props,t=c.type;let rate=0;const run=(s.spd||0)>0.05&&!s.jam;
+  if(MSTORE.has(t)||t==='scale'||t==='magnet'||t==='diverter')rate=1e9;
+  else if(t==='slideGate')rate=(s.pos||0)>=0.95?1e9:0;
+  else if(t==='cyclone'||t==='bagFilter')rate=fanOn(p.fan)?1e9:0;
+  else if(t==='microDoser'){if(run&&(s.stock??(s.stock=+p.stock||0))>0){const a=Math.min(s.stock,(+p.rate||0)*TS/3600*dt);s.buf=a;s.stock-=a;s.prod='Additive'}else{s.buf=0;if(run&&s.stock<=0)warns.push(c.tag+': additive hopper is empty')}rate=1e9}
+  else if(MILLM.has(t))rate=run?(+p.t||0)*1000/3600*TS*dt*Math.min(1.2,s.spd||0):0;
+  const avail=Math.min(s.buf||0,rate);let moved=0;
+  if(avail>0){for(const[port,ratio,np]of matOuts(c)){const want=avail*ratio;if(want<=0)continue;const r=u.find(tk(c.id,port)),tg=(ins.get(r)||[]).filter(x=>x!==c);let left=want;
+    for(const x of tg){if(left<=0)break;const a=Math.min(left,accepts(x));if(a<=0)continue;const gain=t==='dampener'?a*(1+(+p.water||0)/100):a;x.st.buf=(x.st.buf||0)+gain;const pr=np||s.prod||'Wheat';
+     if(MSTORE.has(x.type)&&pr!=='Additive'&&x.st.prod&&x.st.prod!==pr&&x.st.buf>gain*2)warns.push(x.tag+': '+pr+' is going into the '+x.st.prod+' '+(x.type==='silo'?'silo':'bin')+' — check the routing');
+     x.st.prod=MSTORE.has(x.type)?(x.st.prod||pr):pr;left-=a;moved+=a;netFlow.set(r,(netFlow.get(r)||0)+a);netCol.set(r,PCOL[pr]||'#e8c26a')}
+    if(left>want*0.5&&tg.length&&tg.every(x=>MSTORE.has(x.type)&&accepts(x)<=0))warns.push(tg[0].tag+' is FULL — '+c.tag+' cannot discharge');
+    if(!tg.length&&want>0&&!MSTORE.has(t)&&run)warns.push(c.tag+': '+port+' is not connected — product spilling on the floor')}
+   s.buf=Math.max(0,(s.buf||0)-moved);if(t==='microDoser')s.buf=0}
+  if(t==='scale')s.total=(s.total||0)+moved;
+  const inst=moved/dt/TS*3600/1000;s.flow=(s.flow||0)*0.85+inst*0.15;
+  if(MSTORE.has(t))s.lv=(s.buf||0)/MCAP(c)*100;
+  // choke: a running conveyor whose outlet is blocked fills up and stalls
+  if(MILLM.has(t)&&t!=='microDoser'&&run&&(s.buf||0)>=MCAP(c)*0.98&&moved<1e-6){s.chk=(s.chk||0)+dt;if(s.chk>3&&!s.jam){s.jam=true;s.choke=true;log(c.tag+' CHOKED — outlet blocked, motor stalled (tap it to clear after fixing the cause)','bad')}}else s.chk=0}
+ for(const w of wires)if(w.color==='pipe'){const r=u.find(tk(...w.a)),f=netFlow.get(r)||0;w._f=f/dt/TS;w._col=netCol.get(r)}
 }
 function toggleBreaker(c){const s=c.st;if(c.type==='inverter'&&s.fault){s.fault=null;s.ol=0;log(c.tag+' fault reset');return}if(s.trip&&c.type!=='fuse3'){s.trip=false;s.heat=0;s.on=true;log(c.tag+' reset and switched ON')}else if(c.type!=='fuse3'){s.on=s.on===false;log(c.tag+' switched '+(s.on!==false?'ON':'OFF'))}}
 function manualValve(c){const s=c.st,t=c.type;if(t==='ballValve'){s.open=s.open===false;log(c.tag+(s.open?' opened':' shut'));return}
@@ -1117,11 +1228,11 @@ function orthoPt(prev,x,y){if(!ortho)return[x,y];return Math.abs(x-prev[0])>=Mat
 function pendLast(){if(pendPts.length)return pendPts[pendPts.length-1];const c=byId(pend[0]);const p=tpos(c,pend[1]);return[p[0],p[1]]}
 function addPendPt(w){pendPts.push(orthoPt(pendLast(),snap5(w.x),snap5(w.y)))}
 function finishPts(b){const pts=pendPts.slice();if(ortho&&pts.length){const c=byId(b[0]),[bx,by]=tpos(c,b[1]),L=pts[pts.length-1];if(L[0]!==bx&&L[1]!==by)pts.push([bx,L[1]])}return pts}
-function makeWire(a,b,pts){if(a[0]===b[0]&&a[1]===b[1])return;const aa=isAir(byId(a[0]),a[1]),ab=isAir(byId(b[0]),b[1]);if(aa!==ab){toast('Air ports connect only to other air ports');return}if(wires.some(w=>(w.a+''===a+''&&w.b+''===b+'')||(w.a+''===b+''&&w.b+''===a+''))){toast('Already connected');return}
- pushUndo();wires.push({id:nextId++,a,b,color:aa?'air':autoColor(a,b),size:$('wSize').value,dy:0,pts:pts&&pts.length?pts:null});save()}
+function makeWire(a,b,pts){if(a[0]===b[0]&&a[1]===b[1])return;const aa=isAir(byId(a[0]),a[1]),ab=isAir(byId(b[0]),b[1]);if(aa!==ab){toast('Air ports connect only to other air ports');return}const ma=isMat(byId(a[0]),a[1]),mb=isMat(byId(b[0]),b[1]);if(ma!==mb){toast('Product ports connect only to other product ports (pipes / chutes)');return}if(wires.some(w=>(w.a+''===a+''&&w.b+''===b+'')||(w.a+''===b+''&&w.b+''===a+''))){toast('Already connected');return}
+ pushUndo();wires.push({id:nextId++,a,b,color:aa?'air':ma?'pipe':autoColor(a,b),size:$('wSize').value,dy:0,pts:pts&&pts.length?pts:null});save()}
 const potName=p=>p==='Z'?'N / PE (0 V)':p==='ZM'?'0 V / N':p==='P'?'+24 V DC':p==='M'?'0 V DC':p+' (220 V to N)';
 function probeTap(t){if(!running||!S){probeTxt='Press Run first to measure voltages';return}
- const c=byId(t[0]),nm=c.tag+':'+t[1];if(isAir(c,t[1])){probeA=null;probeTxt=nm+' → '+airPrevR(tk(...t)).toFixed(1)+' bar (air)';return}
+ const c=byId(t[0]),nm=c.tag+':'+t[1];if(isAir(c,t[1])){probeA=null;probeTxt=nm+' → '+airPrevR(tk(...t)).toFixed(1)+' bar (air)';return}if(isMat(c,t[1])){probeA=null;probeTxt=nm+' → product port · '+f1((c.st.flow||0))+' t/h through '+c.tag;return}
  const r=S.N.find(tk(...t)),p=potR(S.N,r);
  if(!probeA){probeA=t;probeTxt=nm+' → '+(S.N.bad.has(r)?'short circuit':p?potName(p):'no voltage (dead)')+' · tap a second terminal';return}
  const a=byId(probeA[0]),pa=potR(S.N,S.N.find(tk(...probeA))),v=vv(pa,p);
@@ -1173,7 +1284,8 @@ function endPtr(e){if(!pointers.has(e.pointerId))return;pointers.delete(e.pointe
  if(g.type==='wshape'){if(g.moved)commit();else{sel=null;render();renderProps()}return}
  if(g.type==='move'){if(g.moved){if(!running)commit();return}
   const c=g.c,s=c.st,t=c.type;sel={kind:'comp',id:c.id};
-  if(running){if(['mcb3','mcb1','mpcb','isolator','rcd','dcIso','battery','inverter','acLoad'].includes(t))toggleBreaker(c);
+  if(running){if(['mcb3','mcb1','mpcb','isolator','rcd','dcIso','battery','inverter','acLoad','slideGate'].includes(t))toggleBreaker(c);
+   else if(MILLM.has(t)&&s.choke){s.choke=false;s.jam=false;s.buf=0;s.chk=0;log(c.tag+' choke cleared')}
    else if(t==='overload'&&s.trip){s.trip=false;s.heat=6;log(c.tag+' reset')}
    else if(t==='vfd'&&s.fault){s.fault=null;s.dead=false;log(c.tag+' fault reset')}
    else if(t==='estop'){s.latched=!s.latched;log(c.tag+(s.latched?' EMERGENCY STOP pressed':' released'),s.latched?'bad':'')}
@@ -1207,7 +1319,7 @@ function renderLib(){const q=$('libQ').value.trim().toLowerCase();let h='';
  document.querySelectorAll('[data-lib]').forEach(b=>b.onclick=()=>{placeType=b.dataset.lib;closeSh();sel=null;renderProps();setMode('place')})}
 $('libQ').oninput=renderLib;renderLib();
 $('wSize').innerHTML=Object.keys(AMP).map(k=>`<option value="${k}" ${k==='1.5'?'selected':''}>${k}mm² ${AMP[k]}A</option>`).join('');
-$('wCol').innerHTML=Object.keys(WC).filter(k=>k!=='air').map(k=>`<option value="${k}">${WC[k][0]}</option>`).join('');
+$('wCol').innerHTML=Object.keys(WC).filter(k=>k!=='air'&&k!=='pipe').map(k=>`<option value="${k}">${WC[k][0]}</option>`).join('');
 $('run').onclick=()=>setRun(!running);
 $('undo').onclick=()=>{if(running){toast('Stop the simulation first');return}const u=undoStack.pop();if(!u){toast('Nothing to undo');return}load(JSON.parse(u),false)};
 $('fit').onclick=fitView;
@@ -1219,6 +1331,33 @@ $('mClear').onclick=()=>{pushUndo();if(running)setRun(false);load({comps:[],wire
 function B(cs,ws){const tags={};return{comps:cs.map(([id,type,x,y,props])=>{const t=DEF[type].tag;tags[t]=(tags[t]||0)+1;return{id,type,x,y,tag:t+tags[t],props:props||{}}}),wires:ws.map(([a,ak,b,bk,color,size,dy])=>({a:[a,ak],b:[b,bk],color,size:size||'1.5',dy:dy||0}))}}
 const PWR=(s,q)=>[[s,'L1',q,'1','brown'],[s,'L2',q,'3','black'],[s,'L3',q,'5','grey']];
 const C=(a,n)=>({a,n:n?1:0});
+const MILLP=['Flour mill line: silo → cleaning → tempering → milling → sifting → bins','A complete small flour-mill line. Product flows through grey pipes: wheat silo → slide gate → dosing screw → bucket elevator → magnet → separator (waste bin) → dampener → tempering bin → roller mill → airlock → pneumatic line to the cyclone (fan FN1) → plansifter → flour scale + micro-doser → flour bin, semolina via the purifier, bran to the bran bin. Each motor has its own motor-protection breaker (MPCB) in the MCC — tap one to stop / start that machine. Press Run and watch the bins fill. Try: switch off QEL1 (elevator) while the feeder runs, or close SG2, or stop fan FN1 — and see the line choke. Refill silos by editing their level. 1 s = 1 min.',()=>{
+ const cs=[],W=[];let nid=1;
+ const D=(type,x,y,tag,props)=>{const id=nid++;cs.push({id,type,x,y,tag:tag||('LB'+id),props:props||{}});return id};
+ const P=(id,k)=>{const c=cs.find(q=>q.id===id),t=DEF[c.type].t.find(q=>q[0]===k);return[c.x+t[1],c.y+t[2],t[2]===0]};
+ const col=n=>/L1$/.test(n)?'brown':/L2$/.test(n)?'black':/L3$/.test(n)?'grey':n==='PE'?'pe':n==='N'?'blue':/\.U$/.test(n)?'brown':/\.V$/.test(n)?'black':/\.W$/.test(n)?'grey':'orange';
+ const w=(a,ak,b,bk,c,z)=>W.push({a:[a,ak],b:[b,bk],color:c,size:z||'2.5',dy:0});
+ const pipe=(a,ak,b,bk)=>W.push({a:[a,ak],b:[b,bk],color:'pipe',size:'1.5',dy:0});
+ const L=(id,k,name,dx,z)=>{const[x,y,top]=P(id,k),l=D('xref',x-6+(dx||0),top?y-66:y+14,0,{name});w(id,k,l,top?'X':'Y',col(name),z||'4')};
+ const F=(x,y,fw,fh,title)=>D('frame',x,y,'FR'+nid,{title,fw,fh});
+ F(20,20,620,950,'Intake & cleaning');F(660,20,560,950,'Tempering, milling & sifting');F(1240,20,320,950,'Flour & additive');F(20,1000,1540,380,'MCC — motor control centre 400 V');
+ // process
+ const silo=D('silo',60,90,'SL1',{cap:300,level:70,prod:'Wheat'}),sg1=D('slideGate',72,370,'SG1',{ctl:'Manual (tap)'}),ds=D('feeder',100,480,'DS1',{t:12,kW:1.5,In:3.5}),el=D('elevator',320,150,'EL1',{t:30,kW:5.5,In:11}),
+  mg=D('magnet',450,150,'MG1'),cl=D('cleaner',420,300,'CL1',{kind:'Separator',waste:2,t:20,kW:1.5,In:3.5}),bw=D('bin',480,520,'BN1',{cap:10,level:0,prod:'Waste'}),dm=D('dampener',150,700,'DM1',{water:3,t:20,kW:5.5,In:11}),
+  tb=D('bin',700,90,'BN2',{cap:50,level:40,prod:'Tempered wheat'}),sg2=D('slideGate',707,300,'SG2',{ctl:'Manual (tap)'}),rm=D('rollerMill',651,410,'RM1',{pass:'B1 break',t:8,kW:11,In:21}),al=D('airlock',673,640,'RV1',{t:10,kW:0.75,In:1.8}),
+  fn=D('fan',1080,110,'FN1',{kW:7.5,In:15}),cy=D('cyclone',930,90,'CY1',{fan:'FN1'}),ps=D('plansifter',830,300,'PS1',{flour:72,semo:10,t:10,kW:3,In:6.5}),pu=D('purifier',880,520,'PU1',{bran:15,t:4,kW:0.75,In:1.8}),
+  sb=D('bin',860,720,'BN3',{cap:20,level:0,prod:'Semolina'}),bb=D('bin',1010,720,'BN4',{cap:30,level:0,prod:'Bran'}),
+  sc=D('scale',1270,330,'WS1'),md=D('microDoser',1420,330,'MD1',{rate:2,stock:25,kW:0.37,In:1}),fb=D('bin',1290,560,'BN5',{cap:60,level:0,prod:'Flour'});
+ pipe(silo,'OUT',sg1,'IN');pipe(sg1,'OUT',ds,'IN');pipe(ds,'OUT',el,'IN');pipe(el,'OUT',mg,'IN');pipe(mg,'OUT',cl,'IN');pipe(cl,'WASTE',bw,'IN');pipe(cl,'OUT',dm,'IN');pipe(dm,'OUT',tb,'IN');
+ pipe(tb,'OUT',sg2,'IN');pipe(sg2,'OUT',rm,'IN');pipe(rm,'OUT',al,'IN');pipe(al,'OUT',cy,'IN');pipe(cy,'OUT',ps,'IN');pipe(ps,'SEMO',pu,'IN');pipe(ps,'OVERS',bb,'IN');pipe(pu,'BRAN',bb,'IN');pipe(pu,'SEMO',sb,'IN');
+ pipe(ps,'FLOUR',sc,'IN');pipe(sc,'OUT',fb,'IN');pipe(md,'OUT',fb,'IN');
+ // MCC
+ const xs=D('supply3',60,1060,'XS1'),qs=D('isolator',60,1200,'QS1');['L1','L2','L3'].forEach((p,i)=>{w(xs,p,qs,['1','3','5'][i],['brown','black','grey'][i],'25');L(qs,['2','4','6'][i],p,0,'25')});L(xs,'PE','PE',16);
+ const motors=[[ds,'DS1'],[el,'EL1'],[cl,'CL1'],[dm,'DM1'],[rm,'RM1'],[al,'RV1'],[fn,'FN1'],[ps,'PS1'],[pu,'PU1'],[md,'MD1']];
+ motors.forEach(([m,tg],i)=>{const In=+cs.find(q=>q.id===m).props.In,q=D('mpcb',230+i*130,1130,'Q'+tg,{Ir:In});
+  [['1','L1'],['3','L2'],['5','L3']].forEach(([k,n])=>L(q,k,n));[['2','U'],['4','V'],['6','W']].forEach(([k,ph])=>{L(q,k,tg+'.'+ph);L(m,ph,tg+'.'+ph)});L(m,'PE','PE')});
+ return{comps:cs,wires:W}},'Flour mill line'];
+
 const SOLAR=['Solar home: 5 kW hybrid inverter + 10 kWh lithium + 8 panels','A Lebanese-style solar system: 8 × 550 W panels in one string through a DC isolator, a 5 kW 48 V hybrid inverter, a 10 kWh LiFePO4 battery, the grid (EDL / generator) on breaker QF1 and home loads on QF2. Run it, then switch the grid OFF, set the sun to Day cycle, switch loads on and off, or watch the battery charge (1 s = 1 min).',()=>{
  const d=B([[1,'sun',40,40,{wm2:900,mode:'Fixed'}],
   ...rng(8,i=>[10+i,'pvPanel',160+i*122,30,{W:550,Voc:49.5,Vmp:41.7}]),
@@ -1412,7 +1551,7 @@ const CIRC=[
   [[1,'supply1',40,10],[2,'mcb1',58,160,{In:10}],[3,'boiler',160,170,{kW:10,room:'ZONE1'}],[4,'thermostat',300,330,{mode:'Heat',set:21,room:'ZONE1'}],[5,'room',420,10,{out:5,area:80}]],
   [[1,'L',2,'1','brown'],[2,'2',3,'L','brown','1.5',-20],[1,'N',3,'N','blue','1.5',-30],[1,'PE',3,'PE','pe','1.5',-40],[3,'TA1',4,'C','red','1',-30],[4,'H',3,'TA2','red','1',-40]])]
 ];
-CIRC.unshift(FALCON);CIRC.splice(1,0,SOLAR);
+CIRC.unshift(FALCON);CIRC.splice(1,0,SOLAR);CIRC.splice(2,0,MILLP);
 window.__pl={get comps(){return comps},get warns(){return warns}};
 $('circList').innerHTML=CIRC.map((c,i)=>`<button data-c="${i}"><b>${c[0]}</b><span>${c[1]}</span></button>`).join('');
 document.querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{pushUndo();if(running)setRun(false);const C=CIRC[+b.dataset.c];if(C[3]&&Store){await flushCloud();curProj={id:newPid(),name:C[3]};try{localStorage.setItem(curKey(),curProj.id)}catch(e){}}else if(Store){await flushCloud();curProj=null}load(C[2](),true);closeSh();toast(C[3]?'Loaded “'+C[3]+'” — saved to your projects':'Loaded — press Run to test')});
