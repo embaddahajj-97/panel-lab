@@ -17,7 +17,9 @@ Build electrical control panels on a DIN-rail board, wire them point to point, a
 
 It is a single file: open `index.html` in a browser.
 
-Live site (Firebase Hosting): https://panel-lab-bybado.web.app
+Live site (GitHub Pages): https://embaddahajj-97.github.io/panel-lab/
+
+This build runs without Firebase: projects are saved on each device (browser storage). To turn on accounts later, paste a Firebase web config at the `<!--FIREBASE_CONFIG-->` marker in `index.html`.
 
 ## Deploy to Firebase
 
