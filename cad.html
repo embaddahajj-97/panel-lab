@@ -160,7 +160,7 @@ header{display:flex;align-items:center;gap:8px;padding:5px 10px;background:var(-
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="cad-kernel.js"></script>
+<script src="cad-kernel.js?v=20261226b"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -746,16 +746,31 @@ const F3={ext:()=>{const p=sketchNow();if(!p.length){toast('Draw a closed shape 
 document.querySelectorAll('[data-f3]').forEach(b=>b.onclick=()=>F3[b.dataset.f3]());
 function exportStl(){if(!body||!body.p.length){toast('Nothing to export yet');return}let o='solid panel_lab_part\n';for(const[a,b,c]of body.triangles()){const n=window.CADK.Plane.from(a,b,c).n;o+=`facet normal ${n.map(x=>x.toFixed(6)).join(' ')}\n outer loop\n${[a,b,c].map(p=>`  vertex ${p.map(x=>x.toFixed(5)).join(' ')}`).join('\n')}\n endloop\nendfacet\n`}
  download(o+'endsolid panel_lab_part\n',(PL?PL.name():'part').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')+'.stl')}
-function makeDrawing(){if(!body||!body.p.length){toast('Make a solid first');return}if(!window.THREE)return;
- const tris=body.triangles(),pos=new Float32Array(tris.length*9);tris.forEach((t,i)=>{for(let k=0;k<3;k++)for(let j=0;j<3;j++)pos[i*9+k*3+j]=t[k][j]});const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
- const e=body.featureEdges(20).flatMap(s=>[...s[0],...s[1]]),bb=body.props().bbox,W=bb[3]-bb[0],Dp=bb[4]-bb[1],H=bb[5]-bb[2],gap=Math.max(30,Math.max(W,Dp,H)*0.35);
- let ox=0,oy=0;for(const q of ents){const b=bboxOf(q);if(b){ox=Math.max(ox,b[2])}}ox+=60;oy=0;
- const views=[['Front',p=>[p[0]-bb[0],p[2]-bb[2]],ox,oy+Dp+gap],['Top',p=>[p[0]-bb[0],p[1]-bb[1]],ox,oy],['Right',p=>[p[1]-bb[1],p[2]-bb[2]],ox+W+gap,oy+Dp+gap]];
- push();const seen=new Set();let n=0;
- for(const[name,pr,x0,y0]of views){for(let i=0;i<e.length;i+=6){const a=pr([e[i],e[i+1],e[i+2]]),b=pr([e[i+3],e[i+4],e[i+5]]);if(Math.hypot(a[0]-b[0],a[1]-b[1])<1e-3)continue;const k=[a,b].map(p=>p.map(v=>Math.round(v*100)).join(',')).sort().join('|')+name;if(seen.has(k))continue;seen.add(k);addE({t:'line',x1:x0+a[0],y1:y0+a[1],x2:x0+b[0],y2:y0+b[1],layer:'Views'},true);n++}
-  const[vw,vh]=name==='Top'?[W,Dp]:name==='Front'?[W,H]:[Dp,H];addE({t:'text',x:x0,y:y0-12,h:5,s:name.toUpperCase()+' VIEW',rot:0,layer:'Text'},true);
-  addE({t:'dim',k:'h',x1:x0,y1:y0,x2:x0+vw,y2:y0,off:-7,layer:'Dimension'},true);addE({t:'dim',k:'v',x1:x0+vw,y1:y0,x2:x0+vw,y2:y0+vh,off:8,layer:'Dimension'},true)}
- toast('Drawing views added to 2D ('+n+' edges)');tab(2);setTimeout(zoomAll,50)}
+function makeDrawing(){if(!body||!body.p.length){toast('Make a solid first');return}
+ const t0=performance.now(),tris=body.triangles(),bb=body.props().bbox,W=bb[3]-bb[0],Dp=bb[4]-bb[1],H=bb[5]-bb[2],gap=Math.max(30,Math.max(W,Dp,H)*0.35);
+ // remove views made earlier (lines on the Views layer, their titles, and their dimensions)
+ const old=ents.filter(e=>e.gen==='views'||(e.layer==='Views'&&e.t==='line'));let ob=null;for(const e of old){const q=bboxOf(e);if(q)ob=ob?[Math.min(ob[0],q[0]),Math.min(ob[1],q[1]),Math.max(ob[2],q[2]),Math.max(ob[3],q[3])]:q}
+ push();if(ob){const inside=e=>{const q=bboxOf(e);return q&&q[0]>=ob[0]-40&&q[2]<=ob[2]+40&&q[1]>=ob[1]-40&&q[3]<=ob[3]+40};ents=ents.filter(e=>!(e.gen==='views'||(e.layer==='Views'&&e.t==='line')||(e.t==='text'&&/ VIEW$/.test(e.s)&&inside(e))||(e.layer==='Dimension'&&e.t==='dim'&&inside(e))))}
+ let ox=-1e9;for(const q of ents){const b=bboxOf(q);if(b)ox=Math.max(ox,b[2])}ox=ox>-1e9?ox+60:0;const oy=0;
+ const views=[['Front',[0,-1,0],p=>[p[0]-bb[0],p[2]-bb[2]],ox,oy+Dp+gap,W,H],['Top',[0,0,1],p=>[p[0]-bb[0],p[1]-bb[1]],ox,oy,W,Dp],['Right',[1,0,0],p=>[p[1]-bb[1],p[2]-bb[2]],ox+W+gap,oy+Dp+gap,Dp,H]];
+ let nv=0,nh=0;
+ for(const[name,v,pr,x0,y0,vw,vh]of views){
+  // grid of projected triangles for fast visibility rays
+  const N=48,cell=Array.from({length:N*N},()=>[]),gx=x=>Math.max(0,Math.min(N-1,Math.floor(x/(vw||1)*N))),gy=y=>Math.max(0,Math.min(N-1,Math.floor(y/(vh||1)*N)));
+  tris.forEach((t,i)=>{const P=t.map(pr),a=gx(Math.min(P[0][0],P[1][0],P[2][0])),b=gx(Math.max(P[0][0],P[1][0],P[2][0])),c=gy(Math.min(P[0][1],P[1][1],P[2][1])),d=gy(Math.max(P[0][1],P[1][1],P[2][1]));for(let x=a;x<=b;x++)for(let y=c;y<=d;y++)cell[y*N+x].push(i)});
+  const hidden=m=>{const q=pr(m),L=cell[gy(q[1])*N+gx(q[0])],o=[m[0]+v[0]*1e-3,m[1]+v[1]*1e-3,m[2]+v[2]*1e-3];
+   for(const i of L){const[a,b,c]=tris[i],e1=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],e2=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],pv=[v[1]*e2[2]-v[2]*e2[1],v[2]*e2[0]-v[0]*e2[2],v[0]*e2[1]-v[1]*e2[0]],det=e1[0]*pv[0]+e1[1]*pv[1]+e1[2]*pv[2];if(Math.abs(det)<1e-12)continue;
+    const tv=[o[0]-a[0],o[1]-a[1],o[2]-a[2]],u=(tv[0]*pv[0]+tv[1]*pv[1]+tv[2]*pv[2])/det;if(u<-1e-7||u>1+1e-7)continue;const qv=[tv[1]*e1[2]-tv[2]*e1[1],tv[2]*e1[0]-tv[0]*e1[2],tv[0]*e1[1]-tv[1]*e1[0]],w=(v[0]*qv[0]+v[1]*qv[1]+v[2]*qv[2])/det;if(w<-1e-7||u+w>1+1e-7)continue;
+    if((e2[0]*qv[0]+e2[1]*qv[1]+e2[2]*qv[2])/det>0.05)return true}return false};
+  const vis=[],hid=[],seen=new Set(),key=(a,b)=>[a,b].map(p=>p.map(x=>Math.round(x*50)).join(',')).sort().join('|');
+  for(const[a,b]of body.featureEdges(20,v)){const A=pr(a),B=pr(b);if(Math.hypot(A[0]-B[0],A[1]-B[1])<1e-3)continue;const m=[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2];(hidden(m)?hid:vis).push([A,B])}
+  for(const[A,B]of vis){const k=key(A,B);if(seen.has(k))continue;seen.add(k);addE({t:'line',x1:x0+A[0],y1:y0+A[1],x2:x0+B[0],y2:y0+B[1],layer:'Views',gen:'views'},true);nv++}
+  const VG=new Map(),vk=(x,y)=>Math.round(x/4)+','+Math.round(y/4);for(const s of vis){const n=Math.max(1,Math.ceil(Math.hypot(s[1][0]-s[0][0],s[1][1]-s[0][1])/4));for(let i=0;i<=n;i++){const x=s[0][0]+(s[1][0]-s[0][0])*i/n,y=s[0][1]+(s[1][1]-s[0][1])*i/n,k=vk(x,y);(VG.get(k)||VG.set(k,[]).get(k)).push(s)}}
+  const onVis=(x,y)=>{for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const L=VG.get((Math.round(x/4)+dx)+','+(Math.round(y/4)+dy));if(L)for(const[A,B]of L)if(segD(x,y,A[0],A[1],B[0],B[1])<0.02)return true}return false};
+  for(const[A,B]of hid){const k=key(A,B);if(seen.has(k)||(onVis((A[0]+B[0])/2,(A[1]+B[1])/2)&&onVis(A[0],A[1])&&onVis(B[0],B[1])))continue;seen.add(k);addE({t:'line',x1:x0+A[0],y1:y0+A[1],x2:x0+B[0],y2:y0+B[1],layer:'Hidden',gen:'views'},true);nh++}
+  addE({t:'text',x:x0,y:y0-14,h:5,s:name.toUpperCase()+' VIEW',rot:0,layer:'Text',gen:'views'},true);
+  addE({t:'dim',k:'h',x1:x0,y1:y0,x2:x0+vw,y2:y0,off:-7,layer:'Dimension',gen:'views'},true);addE({t:'dim',k:'v',x1:x0+vw,y1:y0,x2:x0+vw,y2:y0+vh,off:8,layer:'Dimension',gen:'views'},true)}
+ toast(`Drawing views updated: ${nv} visible + ${nh} hidden lines`);tab(2);setTimeout(zoomAll,50)}
 
 
 /* ============================ PLOT / PRINT ============================ */
@@ -844,7 +859,7 @@ $('bSide2').onclick=()=>$('side2').classList.toggle('show');$('bSide3').onclick=
 if(PL){$('back').style.display='';$('back').onclick=()=>{clearTimeout(saveT);saveNow();PL.close()};$('sub').textContent='Drawing for “'+PL.name()+'” · saved with the project';try{document.documentElement.dataset.theme=PL.theme()}catch(e){}}
 renderLayers();renderSymbols();new ResizeObserver(()=>draw()).observe($('sheet'));setTool('select');requestAnimationFrame(zoomAll);
 addEventListener('beforeunload',saveNow);
-window.__cad={openPlot,buildPlot,get plotCfg(){return plotCfg},get feats(){return feats},set feats(v){feats=v},evaluate,sketchNow,ents:()=>ents,run,clickPt,setTool,sel:()=>sel,profilesFrom};
+window.__cad={setBody(b){body=b},makeDrawing,openPlot,buildPlot,get plotCfg(){return plotCfg},get feats(){return feats},set feats(v){feats=v},evaluate,sketchNow,ents:()=>ents,run,clickPt,setTool,sel:()=>sel,profilesFrom};
 }
 </script>
 </body></html>

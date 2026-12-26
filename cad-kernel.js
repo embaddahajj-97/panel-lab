@@ -107,13 +107,13 @@ const api={Solid,Poly,Plane,extrude,revolve,box,cylinder,cone,sphere,torus,prism
 
 /* Feature edges: real crease edges only. Seams between coplanar pieces (from boolean splits and
    T-junctions) are ignored by splitting every line into intervals and comparing face normals. */
-Solid.prototype.featureEdges=function(deg){const cosT=Math.cos((deg||20)*Math.PI/180),G=new Map(),q=(x,s)=>Math.round(x*s);
+Solid.prototype.featureEdges=function(deg,view){const cosT=Math.cos((deg||20)*Math.PI/180),G=new Map(),q=(x,s)=>Math.round(x*s);
  for(const P of this.p){const n=P.plane.n,v=P.v;for(let i=0;i<v.length;i++){const a=v[i],b=v[(i+1)%v.length];let d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]];const L=Math.hypot(d[0],d[1],d[2]);if(L<1e-7)continue;d=d.map(x=>x/L);
   const ax=Math.abs(d[0])>1e-9?0:Math.abs(d[1])>1e-9?1:2;if(d[ax]<0)d=d.map(x=>-x);const ta=a[0]*d[0]+a[1]*d[1]+a[2]*d[2],tb=b[0]*d[0]+b[1]*d[1]+b[2]*d[2],f=[a[0]-ta*d[0],a[1]-ta*d[1],a[2]-ta*d[2]];
   const key=q(d[0],2e4)+','+q(d[1],2e4)+','+q(d[2],2e4)+'|'+q(f[0],200)+','+q(f[1],200)+','+q(f[2],200);let g=G.get(key);if(!g){g={d,f,s:[]};G.set(key,g)}g.s.push([Math.min(ta,tb),Math.max(ta,tb),n])}}
  const out=[];for(const g of G.values()){const ts=[];for(const s of g.s)ts.push(s[0],s[1]);ts.sort((x,y)=>x-y);const u=[];for(const t of ts)if(!u.length||t-u[u.length-1]>1e-5)u.push(t);
   let run=null;const flush=()=>{if(run){out.push([run[0],run[1],g]);run=null}};
-  for(let i=0;i<u.length-1;i++){const m=(u[i]+u[i+1])/2,ns=[];for(const s of g.s)if(s[0]<m&&s[1]>m)ns.push(s[2]);let crease=ns.length===1;
+  for(let i=0;i<u.length-1;i++){const m=(u[i]+u[i+1])/2,ns=[];for(const s of g.s)if(s[0]<m&&s[1]>m)ns.push(s[2]);let crease=ns.length===1;if(view&&!crease){let pos=false,neg=false;for(const n of ns){const d=n[0]*view[0]+n[1]*view[1]+n[2]*view[2];if(d>1e-6)pos=true;else if(d<-1e-6)neg=true}crease=pos&&neg}
    for(let a=0;a<ns.length&&!crease;a++)for(let b=a+1;b<ns.length;b++){const c=ns[a][0]*ns[b][0]+ns[a][1]*ns[b][1]+ns[a][2]*ns[b][2];if(c<cosT&&c>-0.9999){crease=true;break}}
    if(crease){if(run&&Math.abs(run[1]-u[i])<1e-6)run[1]=u[i+1];else{flush();run=[u[i],u[i+1]]}}else flush()}flush()}
  return out.map(([t0,t1,g])=>[[g.f[0]+g.d[0]*t0,g.f[1]+g.d[1]*t0,g.f[2]+g.d[2]*t0],[g.f[0]+g.d[0]*t1,g.f[1]+g.d[1]*t1,g.f[2]+g.d[2]*t1]])};
