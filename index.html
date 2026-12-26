@@ -106,6 +106,31 @@ textarea{width:100%;height:90px;margin-top:8px;font-size:13px;border-radius:10px
 #auth input{font-size:16px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 #auth .err{color:#ff8a8c;font-size:13.5px;min-height:18px}
 #printArea{display:none}
+#board .tg{fill:#d6e2f0}#board .tl{fill:#b7c7da}
+body.light{color-scheme:light;--bg:#eceff3;--panel:#ffffff;--panel2:#f2f4f7;--line:#d5dbe3;--ink:#18212d;--muted:#5d6a7b;--acc:#1f6feb;--ok:#16a34a;--bad:#dc2626;--rail:#f6f7f9}
+body.light #stage{background:#fbfcfd}
+body.light .gmin{stroke:#edf0f4}body.light .gmaj{stroke:#dde2e9}
+body.light #board .tg{fill:#1b2532}body.light #board .tl{fill:#4b5a6c}
+body.light #board text[fill="#9fb3c8"],body.light #board text[fill="#9fb3c8"]{fill:#56657a}
+body.light #ovl div{background:#ffffffee;color:#18212d;box-shadow:0 2px 8px #0001}
+body.light #ovl .bad{color:#b91c1c;border-color:#fca5a5;background:#fff5f5ee}body.light #ovl .ok{color:#166534;border-color:#86efac;background:#f0fdf4ee}
+body.light .tool.on{color:var(--acc);background:#1f6feb14}
+body.light .tool:hover{color:var(--ink)}
+body.light #run{color:#fff}
+body.light .ib svg{stroke:var(--ink)}
+body.light .card svg,body.light .lsc{background:#fbfcfd}
+body.light .io span{background:#e7ebf0}body.light .io span.on{background:#16a34a;color:#fff}
+body.light .read b{color:var(--ink)}
+body.light #saved{color:#15803d}
+body.light .btn-bad{background:#fdecec;border-color:#f5b5b5;color:#b42318}
+body.light .rung,body.light .pitem{background:#f7f8fa}
+body.light #auth,body.light #wait{background:radial-gradient(circle at 30% 20%,#dfe9f8,#eef1f5 70%)}
+body.light #auth h2,body.light #wait h2{color:var(--acc)}
+body.light .cat{color:var(--acc)}
+body.light .live{color:#15803d}
+body.light .ust.pending{background:#fef3c7;color:#92400e}body.light .ust.approved{background:#dcfce7;color:#166534}body.light .ust.blocked{background:#fee2e2;color:#991b1b}
+body.light .logo{box-shadow:0 2px 8px #1f6feb33}
+body.light #board circle[fill="#0d1626"],body.light #board rect[fill="#0d1626"]{fill:#ffffff}body.light #board circle[stroke="#4fb3ff"]{stroke:#2563eb}
 @media (max-width:820px){
  header{height:50px;padding:5px 8px;gap:6px}.ttl span{max-width:42vw}
  #main{flex-direction:column}
@@ -146,6 +171,7 @@ textarea{width:100%;height:90px;margin-top:8px;font-size:13px;border-radius:10px
   <div class="brand"><div class="logo"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div><div class="ttl"><b>Panel Lab</b><span id="pname">Control panel &amp; PLC simulation</span></div></div>
   <div class="wset"><span class="hide-m">Cable</span><select id="wSize" aria-label="Cable size"></select><span class="hide-m">Colour</span><select id="wCol" aria-label="Wire colour"></select></div>
   <div class="hact">
+   <button id="theme" class="ib" title="Light / dark theme" aria-label="Theme"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
    <button id="fit" class="ib" title="Fit drawing to screen" aria-label="Fit"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
    <button id="undo" class="ib" title="Undo" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
    <button id="acct" aria-label="Account and projects">…</button>
@@ -887,7 +913,7 @@ function terminalsSvg(c,hl){const d=DEF[c.type];let o='';
  for(const[k,x,y,lb]of d.t){const top=y===0,on=hl&&hl[0]===c.id&&hl[1]===k;
   const ai=d.air&&d.air.includes(k),mi=d.mat&&d.mat.includes(k);if(!ai&&!mi&&!d.noScrew&&d.h>40)o+=screw(x,top?y+15:y-15);
   o+=mi?`<rect x="${x-8}" y="${y-6}" width="16" height="12" rx="2" fill="#3a3f45" stroke="${on?'#ffb020':'#d6a64a'}" stroke-width="${on?3:2.2}"/>`:ai?`<rect x="${x-5.5}" y="${y-5.5}" width="11" height="11" rx="3" fill="#0d1626" stroke="${on?'#ffb020':'#29b6f6'}" stroke-width="${on?3:2.2}"/><circle cx="${x}" cy="${y}" r="2" fill="#29b6f6"/>`:`<circle cx="${x}" cy="${y}" r="${on?7:5}" fill="#0d1626" stroke="${on?'#ffb020':'#4fb3ff'}" stroke-width="${on?3:2}"/>`;
-  const L=lb===undefined?k:lb;if(L)o+=`<text x="${x}" y="${top?y-8:y+15}" text-anchor="middle" font-size="7" font-weight="600" fill="#b7c7da">${esc(L)}</text>`}
+  const L=lb===undefined?k:lb;if(L)o+=`<text class="tl" x="${x}" y="${top?y-8:y+15}" text-anchor="middle" font-size="7" font-weight="600" fill="#b7c7da">${esc(L)}</text>`}
  return o}
 function wireSvg(w,live){const p=wpts(w);if(!p)return'';const d=pstr(p);
  if(w.color==='pipe'){const fl=live&&(w._f||0)>0;let o='';if(sel&&sel.kind==='wire'&&sel.id===w.id)o+=`<path d="${d}" fill="none" stroke="#ffb020" stroke-width="17" opacity=".45" stroke-linejoin="round"/>`;
@@ -905,10 +931,10 @@ function wireSvg(w,live){const p=wpts(w);if(!p)return'';const d=pstr(p);
  if(live&&(w._I||0)>0.001){const sp=Math.min(80,20+Math.log10(1+w._I*100)*25);o+=`<path d="${d}" fill="none" stroke="#fff8c4" stroke-width="3" stroke-dasharray="2 12" stroke-dashoffset="${-anim*sp}" stroke-linecap="round" opacity=".9"/>`}
  return o}
 function render(){updPname();const R=svg.getBoundingClientRect(),{s,tx,ty}=view;const x0=-tx/s,y0=-ty/s;
- let h=`<defs><pattern id="g0" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#131d2c" stroke-width="1"/></pattern><pattern id="g" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#g0)"/><path d="M100 0H0V100" fill="none" stroke="#1a273a" stroke-width="1.2"/></pattern></defs><g transform="translate(${tx},${ty}) scale(${s})"><rect x="${x0}" y="${y0}" width="${R.width/s}" height="${R.height/s}" fill="url(#g)"/>`;
+ let h=`<defs><pattern id="g0" width="20" height="20" patternUnits="userSpaceOnUse"><path class="gmin" d="M20 0H0V20" fill="none" stroke="#131d2c" stroke-width="1"/></pattern><pattern id="g" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#g0)"/><path class="gmaj" d="M100 0H0V100" fill="none" stroke="#1a273a" stroke-width="1.2"/></pattern></defs><g transform="translate(${tx},${ty}) scale(${s})"><rect x="${x0}" y="${y0}" width="${R.width/s}" height="${R.height/s}" fill="url(#g)"/>`;
  for(const c of [...comps].sort((a,b)=>(b.type==='frame')-(a.type==='frame'))){const d=DEF[c.type];h+=`<g transform="translate(${c.x},${c.y})">`;
   if(sel&&sel.kind==='comp'&&sel.id===c.id)h+=`<rect x="-10" y="-14" width="${d.w+20}" height="${d.h+28}" rx="8" fill="#2f8cff22" stroke="#2f8cff" stroke-dasharray="5 4"/>`;
-  h+=body(c,running)+(d.noTag?'':`<text x="${d.w+6}" y="${d.h/2+(d.rail?-12:4)}" font-size="10" font-weight="800" fill="#d6e2f0">${esc(c.tag)}</text>`)+`</g>`}
+  h+=body(c,running)+(d.noTag?'':`<text class="tg" x="${d.w+6}" y="${d.h/2+(d.rail?-12:4)}" font-size="10" font-weight="800" fill="#d6e2f0">${esc(c.tag)}</text>`)+`</g>`}
  for(const w of wires)h+=wireSvg(w,running);
  const hl=pend||probeA;
  for(const c of comps)h+=`<g transform="translate(${c.x},${c.y})">${terminalsSvg(c,hl)}</g>`;
@@ -1328,7 +1354,7 @@ function renderLib(){const q=$('libQ').value.trim().toLowerCase();let h='';
 $('libQ').oninput=renderLib;renderLib();
 $('wSize').innerHTML=Object.keys(AMP).map(k=>`<option value="${k}" ${k==='1.5'?'selected':''}>${k}mm² ${AMP[k]}A</option>`).join('');
 $('wCol').innerHTML=Object.keys(WC).filter(k=>k!=='air'&&k!=='pipe').map(k=>`<option value="${k}">${WC[k][0]}</option>`).join('');
-$('run').onclick=()=>setRun(!running);$('projUsers').onclick=openUsers;
+$('run').onclick=()=>setRun(!running);$('projUsers').onclick=openUsers;{const ap=t=>{document.body.classList.toggle('light',t!=='dark');$('theme').innerHTML=t==='dark'?'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>':'<svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'};let th='light';try{th=localStorage.getItem('pl_theme')||'light'}catch(e){}ap(th);$('theme').onclick=()=>{th=th==='dark'?'light':'dark';try{localStorage.setItem('pl_theme',th)}catch(e){}ap(th);render()}}
 $('undo').onclick=()=>{if(running){toast('Stop the simulation first');return}const u=undoStack.pop();if(!u){toast('Nothing to undo');return}load(JSON.parse(u),false)};
 $('fit').onclick=fitView;
 $('mCopy').onclick=()=>{const t=snap(),b=$('codeBox');b.style.display='block';b.value=t;try{navigator.clipboard.writeText(t).then(()=>toast('Circuit code copied'),()=>b.select())}catch(e){b.select()}};
@@ -1569,7 +1595,7 @@ function bounds(){let a=[1e9,1e9,-1e9,-1e9];for(const c of comps){const d=DEF[c.
  for(const w of wires){const p=wpts(w);if(p)p.forEach(q=>{a[0]=Math.min(a[0],q[0]-12);a[1]=Math.min(a[1],q[1]-12);a[2]=Math.max(a[2],q[0]+12);a[3]=Math.max(a[3],q[1]+12)})}
  if(a[0]>a[2])a=[0,0,400,300];return a}
 function drawingSvg(live){const[x0,y0,x1,y1]=bounds(),W=x1-x0,H=y1-y0,sv=sel;sel=null;let h='';
- for(const c of [...comps].sort((a,b)=>(b.type==='frame')-(a.type==='frame'))){const d=DEF[c.type];h+=`<g transform="translate(${c.x},${c.y})">`+body(c,live)+(d.noTag?'':`<text x="${d.w+6}" y="${d.h/2+(d.rail?-12:4)}" font-size="10" font-weight="800" fill="#d6e2f0">${esc(c.tag)}</text>`)+`</g>`}
+ for(const c of [...comps].sort((a,b)=>(b.type==='frame')-(a.type==='frame'))){const d=DEF[c.type];h+=`<g transform="translate(${c.x},${c.y})">`+body(c,live)+(d.noTag?'':`<text class="tg" x="${d.w+6}" y="${d.h/2+(d.rail?-12:4)}" font-size="10" font-weight="800" fill="#d6e2f0">${esc(c.tag)}</text>`)+`</g>`}
  for(const w of wires)h+=wireSvg(w,live);for(const c of comps)h+=`<g transform="translate(${c.x},${c.y})">${terminalsSvg(c,null)}</g>`;sel=sv;
  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0} ${y0} ${W} ${H}" width="${Math.round(W)}" height="${Math.round(H)}" font-family="Schibsted Grotesk, Arial, sans-serif"><rect x="${x0}" y="${y0}" width="${W}" height="${H}" fill="#0d1626"/>${h}</svg>`}
 function fieldText(c){const d=DEF[c.type];return d.f.filter(f=>c.props[f[0]]!==''&&c.props[f[0]]!=null).map(([k,lab,o,u])=>lab+': '+c.props[k]+(u?' '+u:'')).join(' · ')}
