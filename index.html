@@ -272,7 +272,7 @@ const WC={auto:['Auto',null],pipe:['Product pipe / chute','#9aa3ad'],brown:['Bro
 const LAMPC={green:'#2ee86b',red:'#ff3b3b',amber:'#ffb020',white:'#ffffff',blue:'#3d8bff'};
 const PROT=['mcb1','mcb3','mpcb','fuse3'];
 const rng=(n,f)=>Array.from({length:n},(_,i)=>f(i));
-const CATS=[['power','Power & protection'],['control','Control & relays'],['pilot','Pilot devices & sensors'],['plc','PLC'],['load','Drives & loads'],['pneu','Pneumatics'],['hvac','HVAC'],['solar','Solar & batteries'],['mill','Flour mill & process']];
+const CATS=[['power','Power & protection'],['control','Control & relays'],['pilot','Pilot devices & sensors'],['plc','PLC'],['load','Drives & loads'],['pneu','Pneumatics'],['hvac','HVAC'],['solar','Solar & batteries'],['mill','Flour mill & process'],['pack','Packaging line']];
 const xrefCol=n=>{n=String(n).toUpperCase();return n==='+24V'||n==='24V'||n==='L+'?'#ff8a00':n==='0V'||n==='M'?'#1e4fa8':n==='N'?'#2f7de1':n==='PE'?'#ffd54f':/L1$/.test(n)?'#9a5523':/L2$/.test(n)?'#222':/L3$/.test(n)?'#c9ced4':/^[IE]\d/.test(n)?'#2e7d32':/^[QA]\d/.test(n)?'#c62828':'#546e7a'};
 function mkValve(n,d,vk,la,ra,boxes,extra){const three=vk==='53',PX=three?102:66,w=three?236:164,h=70,t=[];
  const pk=vk==='32'?[['2',18,0],['1',10,70]]:[['4',9,0],['2',27,0],['1',18,70]];pk.forEach(([k,x,y])=>t.push([k,PX+x,y]));const air=pk.map(q=>q[0]);
@@ -281,6 +281,27 @@ function mkValve(n,d,vk,la,ra,boxes,extra){const three=vk==='53',PX=three?102:66
  const sol=la==='sol'||ra==='sol';
  return Object.assign({cat:'pneu',n,d,tag:'V',w,h,noScrew:1,t,air,vk,la,ra,boxes,p:sol?{coil:24}:{},f:sol?[['coil','Coil voltage',[24,220],'V']]:[]},extra||{})}
 const DEF={
+beltConv:{cat:'pack',n:'Belt conveyor',d:'Moves packs from IN to OUT · motor U V W PE',tag:'BC',w:200,h:54,pcs:1,mat:['IN','OUT'],t:[['U',80,0],['V',94,0],['W',108,0],['PE',122,0],['IN',0,36],['OUT',200,36]],p:{r:60,kW:0.37,In:1},f:[['r','Speed','num','packs/min'],['kW','Motor','num','kW'],['In','Rated current','num','A']],buf:12},
+rollerConv:{cat:'pack',n:'Gravity roller conveyor',d:'Free rollers · accumulates packs · no motor',tag:'RC',w:200,h:44,pcs:1,mat:['IN','OUT'],t:[['IN',0,26],['OUT',200,26]],p:{},f:[],buf:20},
+accTable:{cat:'pack',n:'Accumulation table',d:'Rotary table · buffers packs when the line downstream stops · motor U V W PE',tag:'AT',w:150,h:130,pcs:1,mat:['IN','OUT'],t:[['U',12,0],['V',26,0],['W',40,0],['PE',54,0],['IN',0,112],['OUT',150,112]],p:{r:80,kW:0.37,In:1},f:[['r','Speed','num','packs/min'],['kW','Motor','num','kW'],['In','Rated current','num','A']],buf:150},
+sourceFeed:{cat:'pack',n:'Product infeed',d:'Products coming from production (oven, line…) · tap to stop / start',tag:'PF',w:110,h:74,pcs:1,mat:['OUT'],t:[['OUT',110,56]],p:{r:40,prod:'Biscuits'},f:[['prod','Product','text',''],['r','Rate','num','pcs/min']],buf:6},
+flowWrapper:{cat:'pack',n:'Flow wrapper (HFFS)',d:'Horizontal form-fill-seal · wraps each product in film · motor U V W PE',tag:'FW',w:230,h:112,pcs:1,mat:['IN','OUT'],t:[['U',12,0],['V',26,0],['W',40,0],['PE',54,0],['IN',0,94],['OUT',230,94]],p:{r:60,film:500,kW:2.2,In:5},f:[['r','Speed','num','packs/min'],['film','Film left','num','m'],['kW','Motor','num','kW'],['In','Rated current','num','A']],buf:6},
+vffs:{cat:'pack',n:'Vertical bagger (VFFS)',d:'Vertical form-fill-seal · makes bags from the powder or grain fed on top (kg) · motor U V W PE',tag:'VB',w:130,h:210,pcs:1,mat:['IN','OUT'],t:[['U',12,0],['V',26,0],['W',40,0],['PE',54,0],['IN',96,0],['OUT',130,190]],p:{r:30,bagG:1000,film:800,kW:3,In:6.5},f:[['r','Speed','num','bags/min'],['bagG','Bag weight','num','g'],['film','Film left','num','m'],['kW','Motor','num','kW'],['In','Rated current','num','A']],buf:60,kgIn:1},
+multihead:{cat:'pack',n:'Multihead weigher',d:'Weighs exact portions (kg in → kg out) above a bagger · motor U V W PE',tag:'MW',w:130,h:124,pcs:1,mat:['IN','OUT'],t:[['U',12,0],['V',26,0],['W',40,0],['PE',54,0],['IN',96,0],['OUT',65,124]],p:{kgmin:30,kW:1.5,In:3.5},f:[['kgmin','Capacity','num','kg/min'],['kW','Motor','num','kW'],['In','Rated current','num','A']],buf:20,kgIn:1,kgOut:1},
+auger:{cat:'pack',n:'Auger filler',d:'Doses powder into pouches / jars (kg in → pouches out) · motor U V W PE',tag:'AF',w:120,h:170,pcs:1,mat:['IN','OUT'],t:[['U',12,0],['V',26,0],['W',40,0],['PE',54,0],['IN',90,0],['OUT',120,150]],p:{r:25,bagG:500,kW:1.1,In:2.6},f:[['r','Speed','num','pouches/min'],['bagG','Fill weight','num','g'],['kW','Motor','num','kW'],['In','Rated current','num','A']],buf:40,kgIn:1},
+bottleFiller:{cat:'pack',n:'Bottle filler',d:'Fills and outputs bottles from its own stock · motor U V W PE',tag:'BF',w:170,h:124,pcs:1,mat:['OUT'],t:[['U',12,0],['V',26,0],['W',40,0],['PE',54,0],['OUT',170,106]],p:{r:40,stock:600,kW:2.2,In:5},f:[['r','Speed','num','bottles/min'],['stock','Empty bottles','num','pcs'],['kW','Motor','num','kW'],['In','Rated current','num','A']],buf:6},
+capper:{cat:'pack',n:'Capper',d:'Screws caps on bottles · motor U V W PE',tag:'CP',w:130,h:104,pcs:1,mat:['IN','OUT'],t:[['U',12,0],['V',26,0],['W',40,0],['PE',54,0],['IN',0,86],['OUT',130,86]],p:{r:45,kW:0.75,In:1.8},f:[['r','Speed','num','pcs/min'],['kW','Motor','num','kW'],['In','Rated current','num','A']],buf:6},
+checkweigher:{cat:'pack',n:'Checkweigher',d:'Weighs every pack · rejects under / over weight to REJ · motor U V W PE',tag:'CW',w:180,h:94,pcs:1,mat:['IN','OUT','REJ'],t:[['U',12,0],['V',26,0],['W',40,0],['PE',54,0],['IN',0,76],['OUT',180,76],['REJ',120,94,'REJ']],p:{r:80,rej:2,kW:0.37,In:1},f:[['r','Speed','num','packs/min'],['rej','Rejected','num','%'],['kW','Motor','num','kW'],['In','Rated current','num','A']],buf:6},
+metalDet:{cat:'pack',n:'Metal detector',d:'Rejects packs with metal contamination to REJ · motor U V W PE',tag:'MD',w:160,h:104,pcs:1,mat:['IN','OUT','REJ'],t:[['U',12,0],['V',26,0],['W',40,0],['PE',54,0],['IN',0,86],['OUT',160,86],['REJ',110,104,'REJ']],p:{r:80,rej:0.5,kW:0.37,In:1},f:[['r','Speed','num','packs/min'],['rej','Contaminated','num','%'],['kW','Motor','num','kW'],['In','Rated current','num','A']],buf:6},
+coder:{cat:'pack',n:'Inkjet date coder',d:'Prints date / lot on each pack · 220 V L N PE · packs pass unprinted if it has no power',tag:'IJ',w:96,h:96,pcs:1,mat:['IN','OUT'],t:[['L',20,0],['N',38,0],['PE',56,0],['IN',0,78],['OUT',96,78]],p:{ink:100},f:[['ink','Ink','num','%']],buf:4},
+labeler:{cat:'pack',n:'Labeller',d:'Applies a label to each pack · motor U V W PE',tag:'LB',w:150,h:112,pcs:1,mat:['IN','OUT'],t:[['U',12,0],['V',26,0],['W',40,0],['PE',54,0],['IN',0,94],['OUT',150,94]],p:{r:60,labels:3000,kW:0.37,In:1},f:[['r','Speed','num','packs/min'],['labels','Labels on the reel','num','pcs'],['kW','Motor','num','kW'],['In','Rated current','num','A']],buf:6},
+shrinkTunnel:{cat:'pack',n:'Shrink tunnel',d:'Heats shrink film around packs · motor + heaters U V W PE',tag:'ST',w:210,h:94,pcs:1,mat:['IN','OUT'],t:[['U',12,0],['V',26,0],['W',40,0],['PE',54,0],['IN',0,76],['OUT',210,76]],p:{r:40,kW:6,In:10},f:[['r','Speed','num','packs/min'],['kW','Motor','num','kW'],['In','Rated current','num','A']],buf:10},
+caseErector:{cat:'pack',n:'Case erector',d:'Folds cardboard blanks into empty cases · motor U V W PE',tag:'CE',w:160,h:134,pcs:1,mat:['OUT'],t:[['U',12,0],['V',26,0],['W',40,0],['PE',54,0],['OUT',160,116]],p:{r:12,stock:300,kW:1.1,In:2.6},f:[['r','Speed','num','cases/min'],['stock','Cardboard blanks','num','pcs'],['kW','Motor','num','kW'],['In','Rated current','num','A']],buf:4},
+casePacker:{cat:'pack',n:'Case packer',d:'Puts packs from IN into empty cases from CASE · motor U V W PE',tag:'CK',w:190,h:144,pcs:1,mat:['IN','CASE','OUT'],t:[['U',12,0],['V',26,0],['W',40,0],['PE',54,0],['CASE',156,0,'CASE'],['IN',0,126],['OUT',190,126]],p:{r:12,per:6,kW:2.2,In:5},f:[['per','Packs per case','num','pcs'],['r','Speed','num','cases/min'],['kW','Motor','num','kW'],['In','Rated current','num','A']],buf:40},
+caseSealer:{cat:'pack',n:'Case sealer (taper)',d:'Tapes the cases closed · motor U V W PE',tag:'CS',w:160,h:104,pcs:1,mat:['IN','OUT'],t:[['U',12,0],['V',26,0],['W',40,0],['PE',54,0],['IN',0,86],['OUT',160,86]],p:{r:15,kW:0.75,In:1.8},f:[['r','Speed','num','cases/min'],['kW','Motor','num','kW'],['In','Rated current','num','A']],buf:4},
+palletizer:{cat:'pack',n:'Robot palletizer',d:'Stacks cases on a pallet · OUT = full pallet · motor U V W PE',tag:'PL',w:190,h:190,pcs:1,mat:['IN','OUT'],t:[['U',12,0],['V',26,0],['W',40,0],['PE',54,0],['IN',0,172],['OUT',190,172]],p:{r:15,per:10,kW:4,In:8.5},f:[['per','Cases per pallet','num','pcs'],['r','Speed','num','cases/min'],['kW','Motor','num','kW'],['In','Rated current','num','A']],buf:40},
+stretchWrapper:{cat:'pack',n:'Stretch wrapper',d:'Wraps the pallet in stretch film · motor U V W PE',tag:'SW',w:170,h:160,pcs:1,mat:['IN','OUT'],t:[['U',12,0],['V',26,0],['W',40,0],['PE',54,0],['IN',0,142],['OUT',170,142]],p:{r:1,kW:1.5,In:3.5},f:[['r','Speed','num','pallets/min'],['kW','Motor','num','kW'],['In','Rated current','num','A']],buf:2},
+store:{cat:'pack',n:'Warehouse / reject bin',d:'Collects packs, cases or pallets · counts them',tag:'WH',w:130,h:104,pcs:1,mat:['IN'],t:[['IN',0,86]],p:{cap:500,kind:'Warehouse'},f:[['kind','Type',['Warehouse','Reject bin','Pallet store'],''],['cap','Capacity','num','pcs']],buf:500},
 silo:{cat:'mill',n:'Silo (grain / flour)',d:'Storage silo · IN top · OUT bottom · H = high-level switch (closed when full) · L = low-level switch (closed while material present)',tag:'SL',w:120,h:230,mat:['IN','OUT'],t:[['IN',60,0],['OUT',60,230],['HL1',12,0,'H'],['HL2',26,0,'H'],['LL1',94,0,'L'],['LL2',108,0,'L']],p:{cap:200,level:70,prod:'Wheat',hi:90,lo:10},f:[['prod','Product',['Wheat','Tempered wheat','Flour','Semolina','Bran','Waste'],''],['cap','Capacity','num','t'],['level','Level','num','%'],['hi','High-level switch at','num','%'],['lo','Low-level switch at','num','%']]},
 bin:{cat:'mill',n:'Bin / hopper',d:'Tempering, flour or bran bin · IN · OUT · H / L level switches',tag:'BN',w:110,h:160,mat:['IN','OUT'],t:[['IN',55,0],['OUT',55,160],['HL1',10,0,'H'],['HL2',24,0,'H'],['LL1',86,0,'L'],['LL2',100,0,'L']],p:{cap:30,level:0,prod:'Flour',hi:90,lo:10},f:[['prod','Product',['Wheat','Tempered wheat','Flour','Semolina','Bran','Waste'],''],['cap','Capacity','num','t'],['level','Level','num','%'],['hi','High-level switch at','num','%'],['lo','Low-level switch at','num','%']]},
 elevator:{cat:'mill',n:'Bucket elevator',d:'Lifts product · motor U V W PE · IN at the boot · OUT at the head · SM = speed-monitor contact (closed while running)',tag:'EL',w:96,h:260,mat:['IN','OUT'],t:[['U',10,0],['V',24,0],['W',38,0],['PE',52,0],['OUT',82,0],['IN',14,260],['SM1',62,260,'SM'],['SM2',78,260,'SM']],p:{t:30,kW:5.5,In:11},f:[['t','Capacity','num','t/h'],['kW','Motor','num','kW'],['In','Rated current','num','A']]},
@@ -423,8 +444,9 @@ const isPLC=c=>!!DEF[c.type].plc;
 const SEL3=['0','I','0','II'];
 const isAir=(c,k)=>!!(c&&DEF[c.type].air&&DEF[c.type].air.includes(k));
 const CYLS=['cylSA','cylDA','gripper','rotary'];
-const MILLM=new Set(['elevator','screwConv','chainConv','airlock','feeder','microDoser','cleaner','dampener','rollerMill','plansifter','purifier','fan']);
-const MSTORE=new Set(['silo','bin']);
+const PKM=new Set(['beltConv','accTable','flowWrapper','vffs','multihead','auger','bottleFiller','capper','checkweigher','metalDet','labeler','shrinkTunnel','caseErector','casePacker','caseSealer','palletizer','stretchWrapper']);
+const MILLM=new Set([...PKM,'elevator','screwConv','chainConv','airlock','feeder','microDoser','cleaner','dampener','rollerMill','plansifter','purifier','fan']);
+const MSTORE=new Set(['silo','bin','store']);
 const isMat=(c,k)=>!!(c&&DEF[c.type].mat&&DEF[c.type].mat.includes(k));
 function roomT(c){const r=byTag(c.props.room);return r&&r.type==='room'?(r.st.T??+r.props.out):null}
 function airPrevR(key){return S&&S.air?(S.air.P.get(S.air.u.find(key))||0):0}
@@ -649,6 +671,7 @@ function tick(dt){let N;
   if(t==='sun'){const p=c.props;if(p.mode==='Day cycle'){s.min=(s.min??360)+dt*1;if(s.min>=1440)s.min-=1440;const h=s.min/60;s.irr=h>6&&h<18?Math.round((+p.wm2||1000)*Math.sin(Math.PI*(h-6)/12)):0}else{s.irr=+p.wm2||0;s.min=null}}
   if(t==='battery'){if(s.socP!==c.props.soc){s.soc=Math.max(0,Math.min(100,+c.props.soc||0));s.socP=c.props.soc}if(s.I)add(c,'+',Math.abs(s.I))}
   if(t==='acLoad'){const V=volt(N,c,'L','N');if(!s.burn&&V>300){s.burn=true;log(c.tag+' '+c.props.name+' burned — 380 V on a 220 V appliance','bad')}s.run=!s.burn&&s.on!==false&&V>=176;if(s.run){const I=(+c.props.W||0)/220;add(c,'L',I);add(c,'N',I)}}
+  if(t==='coder'){s.run=volt(N,c,'L','N')>=176;if(s.run){add(c,'L',0.3);add(c,'N',0.3)}}
   if(t==='inverter'&&s.gridI){add(c,'GL',s.gridI);add(c,'GN',s.gridI)}
   if(t==='photo')s.pow=potK(N,c,'BN')==='P'&&['M','ZM'].includes(potK(N,c,'BU'));
   if(t==='stackLight'){['R','Y','G','H'].forEach(k=>{s[k]=volt(N,c,k,'C')===24;if(s[k])add(c,k,0.05)})}
@@ -711,7 +734,7 @@ function frame(ts){if(!running)return;const dt=Math.min(0.05,lastTs?(ts-lastTs)/
  if(edPLC&&$('shPlc').classList.contains('show')&&anim-liveT>0.15){liveT=anim;liveLadder()}
  requestAnimationFrame(frame)}
 function setRun(on){running=on;$('run').textContent=on?'Stop':'Run';$('run').classList.toggle('on',on);
- comps.forEach(c=>{c.st={};if(['mcb3','mcb1','mpcb','isolator','rcd','dcIso','battery','inverter','acLoad','slideGate'].includes(c.type))c.st.on=true;if(c.type==='tank')c.st.level=40;if(c.type==='ballValve')c.st.open=true});wires.forEach(w=>{w._I=0;w._hot=0});
+ comps.forEach(c=>{c.st={};if(['mcb3','mcb1','mpcb','isolator','rcd','dcIso','battery','inverter','acLoad','slideGate','sourceFeed'].includes(c.type))c.st.on=true;if(c.type==='tank')c.st.level=40;if(c.type==='ballValve')c.st.open=true});wires.forEach(w=>{w._I=0;w._hot=0});
  logs=[];warns=[];S=null;simT=0;lastTs=0;probeA=null;probeTxt='';
  if(on){if(mode==='wire'||mode==='delete'||mode==='place')setMode('move');log('Power on — breakers closed','ok');requestAnimationFrame(frame)}
  render();renderProps();if(edPLC&&$('shPlc').classList.contains('show'))renderPLC()}
@@ -848,6 +871,18 @@ function body(c,live){const d=DEF[c.type],s=live?c.st:{},p=c.props,w=d.w,h=d.h;l
  case'damper':{const op=s.open||0;o+=`<rect x="4" y="10" width="82" height="44" rx="3" fill="#2a3a52" stroke="#6f7f96"/>`+[22,45,68].map(x=>`<line x1="${x-Math.cos(op*Math.PI/2)*10}" y1="${32-Math.sin(op*Math.PI/2)*16}" x2="${x+Math.cos(op*Math.PI/2)*10}" y2="${32+Math.sin(op*Math.PI/2)*16}" stroke="#cfd8dc" stroke-width="4" stroke-linecap="round"/>`).join('')+T(45,62,Math.round(op*100)+'% open',7,'#9fb3c8',0,400)+led(78,16,s.pwr,'#ffb020');break}
  case'airSupply':o+=`<rect x="10" y="4" width="40" height="46" rx="12" fill="#1565c0" stroke="#90caf9"/><line x1="30" y1="50" x2="30" y2="64" stroke="#9aa5b1" stroke-width="2"/>`+T(30,25,p.bar,12,'#fff')+T(30,38,'bar',7,'#bbdefb');break;
  case'compressor':{const on=!!s.run,tk2=Math.min(10,s.tank||0);o+=`<rect x="20" y="10" width="50" height="28" rx="4" fill="#455a64"/><g transform="translate(45,24) rotate(${on?anim*720:0})"><circle r="9" fill="#37474f" stroke="#90a4ae"/><line x1="-8" y1="0" x2="8" y2="0" stroke="#cfd8dc" stroke-width="2"/><line x1="0" y1="-8" x2="0" y2="8" stroke="#cfd8dc" stroke-width="2"/></g><rect x="6" y="40" width="118" height="40" rx="18" fill="#c62828" stroke="#ef9a9a"/><circle cx="100" cy="24" r="12" fill="#fff" stroke="#888"/><line x1="100" y1="24" x2="${100+Math.cos((-225+tk2*27)*Math.PI/180)*9}" y2="${24+Math.sin((-225+tk2*27)*Math.PI/180)*9}" stroke="#c62828" stroke-width="1.6"/><line x1="115" y1="80" x2="115" y2="96" stroke="#9aa5b1" stroke-width="2"/>`+T(64,64,(live?(s.tank||0).toFixed(1):'0.0')+' bar',11,'#fff')+led(80,16,on)+T(8,92,on?'RUNNING':s.pow?'STANDBY':'',7,'#9fb3c8','start');break}
+ case'store':{const n=Math.round(live?(s.buf||0):0),fr=Math.min(1,n/Math.max(1,+p.cap));o+=`<rect x="4" y="10" width="${w-8}" height="${h-16}" rx="6" fill="${p.kind==='Reject bin'?'#5b2121':'#2f3a48'}" stroke="#8a97a5" stroke-width="2"/><rect x="10" y="${h-12-(h-30)*fr}" width="${w-20}" height="${(h-30)*fr}" fill="${p.kind==='Reject bin'?'#ef5350':'#c08a4e'}" opacity=".8"/>`+T(w/2,30,p.kind,9,'#fff')+T(w/2,54,n+' pcs',13,'#fff')+T(w/2,70,'max '+p.cap,7.5,'#cfd6dd');break}
+ case'beltConv':case'rollerConv':case'accTable':case'sourceFeed':case'flowWrapper':case'vffs':case'multihead':case'auger':case'bottleFiller':case'capper':case'checkweigher':case'metalDet':case'coder':case'labeler':case'shrinkTunnel':case'caseErector':case'casePacker':case'caseSealer':case'palletizer':case'stretchWrapper':{
+  const ty=c.type,run=live&&(ty==='rollerConv'||ty==='coder'||ty==='sourceFeed'?(s.flow||0)>0.5:(s.spd||0)>0.05),cb=live&&s.jam,fl=live&&(s.flow||0)>0.3,col=PCOL[{vffs:'Bag',auger:'Pouch',flowWrapper:'Pack',casePacker:'Case',caseSealer:'Case',palletizer:'Pallet',stretchWrapper:'Pallet',caseErector:'Empty case',bottleFiller:'Bottle',capper:'Bottle'}[ty]||(live&&s.prod)||'Pack']||'#ffb74d';
+  const by=h-26,belt=`<rect x="0" y="${by}" width="${w}" height="12" rx="6" fill="#4a5361"/>`+(fl?rng(Math.floor(w/34),i=>`<rect x="${4+((i*34+anim*40)%(w-14))}" y="${by-9}" width="12" height="9" rx="2" fill="${col}" stroke="#0004"/>`).join(''):'')+(ty==='rollerConv'?rng(Math.floor(w/12),i=>`<circle cx="${6+i*12}" cy="${by+6}" r="4" fill="#9aa5b1"/>`).join(''):'');
+  const lbl={beltConv:'BELT',rollerConv:'ROLLERS',accTable:'ACCUMULATION',sourceFeed:p.prod||'INFEED',flowWrapper:'FLOW WRAPPER',vffs:'VFFS',multihead:'MULTIHEAD',auger:'AUGER',bottleFiller:'FILLER',capper:'CAPPER',checkweigher:'CHECKWEIGHER',metalDet:'METAL DETECTOR',coder:'INKJET',labeler:'LABELLER',shrinkTunnel:'SHRINK TUNNEL',caseErector:'CASE ERECTOR',casePacker:'CASE PACKER',caseSealer:'CASE SEALER',palletizer:'PALLETIZER',stretchWrapper:'STRETCH WRAP'}[ty];
+  if(ty==='beltConv'||ty==='rollerConv'){o+=`<rect x="0" y="${by-2}" width="${w}" height="16" rx="7" fill="#c9d0d8" stroke="#7e8a96"/>`+belt+T(w/2,by-14,lbl+(live&&fl?' · '+Math.round(s.flow)+'/min':''),8,'#56657a',0,600)}
+  else if(ty==='accTable'){const a=fl?anim*60:0;o+=`<circle cx="${w/2}" cy="${h/2+4}" r="${Math.min(w,h)/2-10}" fill="#c9d0d8" stroke="#7e8a96" stroke-width="2"/><g transform="translate(${w/2},${h/2+4}) rotate(${a})">`+rng(Math.min(12,Math.round(live?(s.buf||0)/12:0)),i=>`<rect x="${-4+Math.cos(i*0.52)*(Math.min(w,h)/2-22)}" y="${-4+Math.sin(i*0.52)*(Math.min(w,h)/2-22)}" width="8" height="8" fill="${col}"/>`).join('')+`</g>`+T(w/2,h/2+8,Math.round(live?s.buf||0:0)+' pcs',9,'#1d2633')}
+  else if(ty==='vffs'||ty==='auger'||ty==='multihead'){o+=`<path d="M${w/2-30},4 L${w/2+30},4 L${w/2+12},40 L${w/2-12},40 Z" fill="#c9d0d8" stroke="#7e8a96" stroke-width="2"/><rect x="10" y="40" width="${w-20}" height="${h-80}" rx="8" fill="#d8dee5" stroke="#7e8a96" stroke-width="2"/>`+(ty==='multihead'?rng(8,i=>`<rect x="${18+i*12}" y="60" width="8" height="18" rx="2" fill="${fl&&((i+Math.floor(anim*8))%3===0)?'#2ee86b':'#9aa5b1'}"/>`).join(''):`<rect x="${w/2-10}" y="${h-70}" width="20" height="${fl?22+6*Math.sin(anim*20):22}" rx="3" fill="${col}"/>`)+T(w/2,58,lbl,8,'#1d2633')}
+  else if(ty==='palletizer'){const n=live?Math.round(s.buf||0):0,per=Math.max(1,+p.per);o+=`<rect x="10" y="${h-60}" width="80" height="10" fill="#8d6e63"/>`+rng(Math.min(per,n),i=>`<rect x="${12+(i%3)*26}" y="${h-74-Math.floor(i/3)*14}" width="24" height="13" fill="#c08a4e" stroke="#7a5530"/>`).join('')+`<rect x="120" y="20" width="14" height="${h-60}" fill="#ff9800"/><g transform="translate(127,30) rotate(${fl?Math.sin(anim*3)*40:0})"><rect x="-6" y="0" width="70" height="10" rx="4" fill="#ffb300"/><rect x="58" y="8" width="10" height="20" fill="#5d6b7a"/></g>`+T(60,22,n+' / '+per,9,'#56657a')}
+  else if(ty==='stretchWrapper'){const a=fl?anim*200:0;o+=`<ellipse cx="${w/2}" cy="${h-36}" rx="${w/2-12}" ry="18" fill="#c9d0d8" stroke="#7e8a96" stroke-width="2"/><rect x="${w/2-26}" y="30" width="52" height="${h-70}" fill="#8d6e63" opacity=".8"/><rect x="${w/2-26}" y="30" width="52" height="${h-70}" fill="#cfe8ff" opacity="${fl?0.5:0.2}"/><rect x="${w-24}" y="10" width="10" height="${h-50}" fill="#5d6b7a"/>`+T(w/2,22,lbl,8,'#56657a')}
+  else{o+=`<rect x="6" y="6" width="${w-12}" height="${by-6}" rx="8" fill="${ty==='metalDet'?'#e8eef5':'#d8dee5'}" stroke="#7e8a96" stroke-width="2"/>`+(ty==='metalDet'?`<rect x="${w/2-26}" y="16" width="52" height="${by-20}" rx="6" fill="#1f6feb" opacity=".85"/>`:'')+(ty==='checkweigher'?`<rect x="${w/2-36}" y="22" width="72" height="22" rx="3" fill="#0c1a12"/>`+T(w/2,37,live?(fl?(+p.rej>0&&Math.floor(anim*3)%17===0?'REJECT':'OK '):'---'):'0.000 kg',9,'#41f08a'):'')+(ty==='coder'?`<rect x="18" y="20" width="${w-36}" height="26" rx="4" fill="#263238"/>`+T(w/2,37,live&&s.run?'ON':'OFF',9,live&&s.run?'#41f08a':'#ff6b6b'):'')+(ty==='shrinkTunnel'?`<path d="M14,${by-4} Q${w/2},10 ${w-14},${by-4}" fill="${fl?'#ffb74d':'#aeb8c3'}" opacity=".7"/>`:'')+T(w/2,ty==='checkweigher'||ty==='coder'?by-14:by/2+4,lbl,8.5,'#1d2633')+belt}
+  o+=led(w-14,14,run,cb?'#ff4d4f':'#2ee86b')+(cb?T(w/2,h/2,'STOPPED',10,'#c62828'):'')+(live&&DEF[ty].pcs&&ty!=='beltConv'&&ty!=='rollerConv'?T(w/2,h+2,Math.round(s.cnt||0)+' done'+(fl?' · '+Math.round(s.flow)+'/min':''),8,'#56657a',0,400):'');break}
  case'silo':case'bin':{const lv=live?(s.lv??+p.level):+p.level,fr=Math.max(0,Math.min(1,lv/100)),col=PCOL[(live&&s.prod)||p.prod]||'#e3b85b',silo=c.type==='silo',bw=w-16,top=silo?18:10,bodyH=silo?h-80:h-60,coneH=silo?52:40;
   const body=`M8,${top} L${8+bw},${top} L${8+bw},${top+bodyH} L${w/2+10},${top+bodyH+coneH} L${w/2-10},${top+bodyH+coneH} L8,${top+bodyH} Z`;const fy=top+bodyH*(1-fr);
   o+=(silo?`<path d="M8,${top} Q${w/2},${top-14} ${8+bw},${top}" fill="#b9c2cc" stroke="#7e8a96"/>`:'')+`<path d="${body}" fill="#2a323c" stroke="#8a97a5" stroke-width="2"/>`+`<clipPath id="cp${c.id}"><path d="${body}"/></clipPath><rect x="0" y="${fy}" width="${w}" height="${h}" fill="${col}" opacity=".9" clip-path="url(#cp${c.id})"/>`+(silo?rng(5,i=>`<line x1="8" y1="${top+18+i*28}" x2="${8+bw}" y2="${top+18+i*28}" stroke="#ffffff22"/>`).join(''):'')+`<path d="M${w/2-10},${top+bodyH+coneH} L${w/2-10},${h} M${w/2+10},${top+bodyH+coneH} L${w/2+10},${h}" stroke="#8a97a5" stroke-width="2"/>`+T(w/2,top+24,(live&&s.prod)||p.prod,9,'#fff')+T(w/2,top+40,Math.round(lv)+' %',13,fr>0.35?'#1d2633':'#fff')+T(w/2,top+56,f1((+p.cap)*fr)+' / '+p.cap+' t',8,fr>0.5?'#1d2633':'#cfd6dd')+led(17,top+10,lv>=(+p.hi||90),'#ff4d4f')+led(w-17,top+10,lv>=(+p.lo||10),'#2ee86b');break}
@@ -971,14 +1006,14 @@ function renderProps(){const P=$('props');if(!sel){P.classList.remove('show');P.
   $('pwR').onclick=()=>{pushUndo();w.dy=0;w.pts=null;commit()};bindCommon();return}
  const c=byId(sel.id);if(!c){sel=null;return renderProps()}const d=DEF[c.type],s=c.st,t=c.type;
  let h=`<div class="prow"><span class="pn">${esc(c.tag)} · ${esc(d.n)}<small>${esc(d.d)}</small></span>`;
- const liveEdit=['Ir','Hz','T','open','bar','set','time','out','mode','rpm','sun','wm2','soc','W','prio','gridChg','level','t','flour','semo','bran','waste','water','rate','stock','ctl','fan'];
+ const liveEdit=['r','rej','per','film','labels','ink','prod','kgmin','bagG','cap','Ir','Hz','T','open','bar','set','time','out','mode','rpm','sun','wm2','soc','W','prio','gridChg','level','t','flour','semo','bran','waste','water','rate','stock','ctl','fan'];
  for(const[k,lab,opt,u]of d.f){if(running&&!liveEdit.includes(k))continue;const o=fieldOpts(opt,c);
   if(Array.isArray(o))h+=`<label class="fld">${lab}<select data-k="${k}">${o.map(v=>`<option value="${v}" ${String(c.props[k])===String(v)?'selected':''}>${v===''?'— none —':v+(u?' '+u:'')}</option>`).join('')}</select></label>`;
   else h+=`<label class="fld">${lab} (${u})<input data-k="${k}" inputmode="decimal" value="${esc(c.props[k])}"></label>`}
  if(!running)h+=`<label class="fld">Tag<input id="pTag" value="${esc(c.tag)}"></label>`;
  if(isPLC(c))h+=`<button id="aPlc" class="btn-acc">PLC programming</button>`;
  if(running){
-  if(['mcb3','mcb1','mpcb','isolator','rcd','dcIso','battery','inverter','acLoad','slideGate'].includes(t))h+=`<button id="aTog" class="btn-acc">${s.trip?'Reset & switch ON':s.on!==false?'Switch OFF':'Switch ON'}</button>`;
+  if(['mcb3','mcb1','mpcb','isolator','rcd','dcIso','battery','inverter','acLoad','slideGate','sourceFeed'].includes(t))h+=`<button id="aTog" class="btn-acc">${s.trip?'Reset & switch ON':s.on!==false?'Switch OFF':'Switch ON'}</button>`;
   if(t==='rcd')h+=`<button id="aTest">Press TEST</button>`;
   if(t==='fuse3'&&s.trip)h+=`<button id="aFix" class="btn-acc">Replace fuses</button>`;
   if(t==='overload'&&s.trip)h+=`<button id="aRst" class="btn-acc">Reset relay</button>`;
@@ -1011,6 +1046,8 @@ function renderProps(){const P=$('props');if(!sel){P.classList.remove('show');P.
   else if(t==='vfd')r=`${s.fault?'<b style="color:#ff8a8c">FAULT: '+esc(s.fault)+'</b>':s.pow?'Ready':'No 3-phase input'} · output <b>${(s.f||0).toFixed(1)} Hz</b> · current <b>${f1(s.I||0)} A</b>`;
   else if(t==='tank')r=`Level <b>${Math.round(s.level??40)}%</b>`;
   else if(t==='silo'||t==='bin')r=`<b>${Math.round(s.lv??c.props.level)} %</b> · ${f1((s.buf||0)/1000)} t of ${c.props.cap} t · ${esc(s.prod||c.props.prod)} · high switch ${(s.lv??0)>=(+c.props.hi||90)?'<b style="color:#ff8a8c">ON</b>':'off'} · low switch ${(s.lv??0)>=(+c.props.lo||10)?'<b style="color:#7ee2a8">material</b>':'<b style="color:#ffb020">empty</b>'}<br><small>Change the level field to refill or empty it.</small>`;
+  else if(DEF[t].pcs&&t!=='store')r=`${s.jam&&s.choke?'<b style="color:#ff8a8c">STOPPED</b> — fix the cause, then tap to clear · ':''}${t==='rollerConv'||t==='coder'||t==='sourceFeed'?((s.flow||0)>0.5?'<b style="color:#16a34a">moving</b>':'idle'):(s.spd||0)>0.05?'<b style="color:#16a34a">running</b> · '+f1(s.I||0)+' A':'stopped'} · <b>${Math.round(s.flow||0)}/min</b> · done ${Math.round(s.cnt||0)} · inside ${Math.round(s.buf||0)}${t==='casePacker'?' packs + '+Math.round(s.cbuf||0)+' empty cases':''}${t==='flowWrapper'||t==='vffs'?' · film '+Math.round(s.film??c.props.film)+' m':''}${t==='labeler'?' · labels '+Math.round(s.labels??c.props.labels):''}${t==='coder'?' · power '+(s.run?'ON':'OFF')+' · ink '+Math.round(s.ink??c.props.ink)+' %':''}${t==='caseErector'||t==='bottleFiller'?' · stock '+Math.round(s.stock??c.props.stock):''}${t==='sourceFeed'?' · tap to stop / start':''}`;
+  else if(t==='store')r=`<b>${Math.round(s.buf||0)} pcs</b> of ${c.props.cap} · ${esc(s.prod||'')}`;
   else if(MILLM.has(t))r=`${s.jam&&s.choke?'<b style="color:#ff8a8c">CHOKED</b> — fix the outlet, then tap to clear · ':''}${(s.spd||0)>0.05?'<b style="color:#7ee2a8">running</b>':'stopped'} · ${f1(s.I||0)} A${t==='fan'?'':t==='microDoser'?' · additive '+f1(s.stock??c.props.stock)+' kg':' · flow <b>'+f1(s.flow||0)+' t/h</b> · inside '+Math.round(s.buf||0)+' kg'}`;
   else if(t==='scale')r=`Flow <b>${f1(s.flow||0)} t/h</b> · total <b>${f1((s.total||0)/1000)} t</b>`;
   else if(t==='slideGate')r=`${(s.pos||0)>=0.95?'<b style="color:#7ee2a8">OPEN</b>':(s.pos||0)>0.05?'moving…':'CLOSED'}${c.props.ctl==='Manual (tap)'?' · tap to open / close':' · coil '+(s.en?'ON':'off')}`;
@@ -1114,14 +1151,18 @@ function invTick(c,N,csum,dt){const s=c.st,P=c.props,kWr=(+P.kW||5)*1000,nomV=+P
 }
 
 /* ---------- flour mill: product flow (1 s of simulation = 1 min of production) ---------- */
-const PCOL={'Wheat':'#e3b85b','Tempered wheat':'#d9a441','Ground stock':'#e9d6a8','Flour':'#f4f1e8','Semolina':'#f2d783','Bran':'#a8743f','Waste':'#7b6a58','Additive':'#7fd6a6'};
-const MCAP=c=>MSTORE.has(c.type)?(+c.props.cap||1)*1000:c.type==='elevator'?150:60;
+const PCOL={'Bag':'#f1e3bf','Pouch':'#bfe0f7','Pack':'#ffb74d','Case':'#c08a4e','Empty case':'#d9b27a','Pallet':'#8d6e63','Bottle':'#64b5f6','Reject':'#ef5350','Biscuits':'#e0a458','Wheat':'#e3b85b','Tempered wheat':'#d9a441','Ground stock':'#e9d6a8','Flour':'#f4f1e8','Semolina':'#f2d783','Bran':'#a8743f','Waste':'#7b6a58','Additive':'#7fd6a6'};
+const MCAP=c=>c.type==='store'?(+c.props.cap||1):MSTORE.has(c.type)?(+c.props.cap||1)*1000:DEF[c.type].buf||(c.type==='elevator'?150:60);
 function matOuts(c){const p=c.props;switch(c.type){
  case'cleaner':{const w=Math.max(0,Math.min(50,+p.waste||0))/100;return[['OUT',1-w,null],['WASTE',w,'Waste']]}
  case'plansifter':{const fl=Math.max(0,+p.flour||0)/100,se=Math.max(0,+p.semo||0)/100;return[['FLOUR',fl,'Flour'],['SEMO',se,'Semolina'],['OVERS',Math.max(0,1-fl-se),'Bran']]}
  case'purifier':{const b=Math.max(0,Math.min(100,+p.bran||0))/100;return[['SEMO',1-b,'Semolina'],['BRAN',b,'Bran']]}
  case'diverter':return[[c.st.en?'OUTB':'OUTA',1,null]];
  case'rollerMill':return[['OUT',1,'Ground stock']];
+ case'checkweigher':case'metalDet':{const r=Math.max(0,Math.min(100,+p.rej||0))/100;return[['OUT',1-r,null],['REJ',r,'Reject']]}
+ case'vffs':return[['OUT',1,'Bag']];case'auger':return[['OUT',1,'Pouch']];case'flowWrapper':return[['OUT',1,'Pack']];
+ case'casePacker':return[['OUT',1,'Case']];case'palletizer':return[['OUT',1,'Pallet']];case'caseErector':return[['OUT',1,'Empty case']];
+ case'bottleFiller':return[['OUT',1,'Bottle']];case'sourceFeed':return[['OUT',1,p.prod||'Product']];
  case'dampener':return[['OUT',1,'Tempered wheat']];
  default:return DEF[c.type].mat.includes('OUT')?[['OUT',1,null]]:[]}}
 function matTick(dt){const u=UF(),TS=60;
@@ -1130,28 +1171,41 @@ function matTick(dt){const u=UF(),TS=60;
  const fanOn=tag=>{const f=byTag(tag);return!!(f&&f.type==='fan'&&(f.st.spd||0)>0.3)};
  for(const c of mats){const s=c.st,p=c.props;
   if(MSTORE.has(c.type)){if(s.lvP!==p.level){s.buf=MCAP(c)*Math.max(0,Math.min(100,+p.level||0))/100;s.lvP=p.level;s.prod=p.prod}s.prod=s.prod||p.prod}else{s.buf=s.buf||0}
+  if((c.type==='flowWrapper'||c.type==='vffs')&&s.filmP!==p.film){s.film=+p.film||0;s.filmP=p.film}if(c.type==='labeler'&&s.labP!==p.labels){s.labels=+p.labels||0;s.labP=p.labels}if((c.type==='caseErector'||c.type==='bottleFiller')&&s.stP!==p.stock){s.stock=+p.stock||0;s.stP=p.stock}if(c.type==='coder'&&s.inkP!==p.ink){s.ink=+p.ink||0;s.inkP=p.ink}
   if(c.type==='slideGate'){const want=p.ctl==='Manual (tap)'?s.on!==false:!!s.en;s.pos=Math.max(0,Math.min(1,(s.pos??0)+(want?1:-1)*dt*1.5))}
-  for(const k of DEF[c.type].mat)if(k==='IN'){const r=u.find(tk(c.id,k));if(!ins.has(r))ins.set(r,[]);ins.get(r).push(c)}}
- const accepts=c=>{if(c.type==='slideGate'&&(c.st.pos||0)<0.95)return 0;if((c.type==='cyclone'||c.type==='bagFilter')&&!fanOn(c.props.fan))return 0;if(c.st.jam)return 0;return Math.max(0,MCAP(c)-(c.st.buf||0))};
+  for(const k of DEF[c.type].mat)if(k==='IN'||k==='CASE'){const r=u.find(tk(c.id,k));if(!ins.has(r))ins.set(r,[]);ins.get(r).push(k==='CASE'?{c,cs:1}:c)}}
+ const accepts=c=>{if(c.cs)return c.c.st.jam?0:Math.max(0,20-(c.c.st.cbuf||0));if(c.type==='slideGate'&&(c.st.pos||0)<0.95)return 0;if((c.type==='cyclone'||c.type==='bagFilter')&&!fanOn(c.props.fan))return 0;if(c.st.jam)return 0;return Math.max(0,MCAP(c)-(c.st.buf||0))};
  for(const c of mats){const s=c.st,p=c.props,t=c.type;let rate=0;const run=(s.spd||0)>0.05&&!s.jam;
   if(MSTORE.has(t)||t==='scale'||t==='magnet'||t==='diverter')rate=1e9;
   else if(t==='slideGate')rate=(s.pos||0)>=0.95?1e9:0;
   else if(t==='cyclone'||t==='bagFilter')rate=fanOn(p.fan)?1e9:0;
   else if(t==='microDoser'){if(run&&(s.stock??(s.stock=+p.stock||0))>0){const a=Math.min(s.stock,(+p.rate||0)*TS/3600*dt);s.buf=a;s.stock-=a;s.prod='Additive'}else{s.buf=0;if(run&&s.stock<=0)warns.push(c.tag+': additive hopper is empty')}rate=1e9}
+  else if(t==='rollerConv')rate=1e9;
+  else if(t==='coder'){rate=1e9;if(!s.run&&(s.buf||0)>0)warns.push(c.tag+': coder has no power — packs leave without a date code')}
+  else if(t==='sourceFeed'){if(s.on!==false)s.buf=Math.min(MCAP(c),(s.buf||0)+(+p.r||0)/60*dt);rate=1e9}
+  else if(t==='caseErector'||t==='bottleFiller'){s.stock=s.stock??(+p.stock||0);if(run&&s.stock>0){const a=Math.min(s.stock,(+p.r||0)/60*dt*Math.min(1.2,s.spd||0),MCAP(c)-(s.buf||0));if(a>0){s.buf=(s.buf||0)+a;s.stock-=a}}else if(run&&s.stock<=0)warns.push(c.tag+': '+(t==='caseErector'?'out of cardboard blanks':'out of empty bottles'));rate=1e9}
+  else if(t==='multihead')rate=run?(+p.kgmin||0)/60*dt*Math.min(1.2,s.spd||0):0;
+  else if(PKM.has(t))rate=run?(+p.r||0)/60*dt*Math.min(1.2,s.spd||0):0;
   else if(MILLM.has(t))rate=run?(+p.t||0)*1000/3600*TS*dt*Math.min(1.2,s.spd||0):0;
-  const avail=Math.min(s.buf||0,rate);let moved=0;
-  if(avail>0){for(const[port,ratio,np]of matOuts(c)){const want=avail*ratio;if(want<=0)continue;const r=u.find(tk(c.id,port)),tg=(ins.get(r)||[]).filter(x=>x!==c);let left=want;
-    for(const x of tg){if(left<=0)break;const a=Math.min(left,accepts(x));if(a<=0)continue;const gain=t==='dampener'?a*(1+(+p.water||0)/100):a;x.st.buf=(x.st.buf||0)+gain;const pr=np||s.prod||'Wheat';
-     if(MSTORE.has(x.type)&&pr!=='Additive'&&x.st.prod&&x.st.prod!==pr&&x.st.buf>gain*2)warns.push(x.tag+': '+pr+' is going into the '+x.st.prod+' '+(x.type==='silo'?'silo':'bin')+' — check the routing');
+  const per=(t==='vffs'||t==='auger')?Math.max(0.001,(+p.bagG||0)/1000):(t==='casePacker'||t==='palletizer')?Math.max(1,+p.per||1):1;
+  if(per!==1||t==='casePacker'){s.acc=Math.min(1.5,(s.acc||0)+rate);const mx=Math.min(Math.floor((s.buf||0)/per+1e-9),t==='casePacker'?Math.floor((s.cbuf||0)+1e-9):1e9);rate=Math.min(Math.floor(s.acc),mx)}
+  const avail=per!==1||t==='casePacker'?rate:Math.min(s.buf||0,rate);let moved=0;
+  if(avail>0){for(const[port,ratio,np]of matOuts(c)){const want=avail*ratio;if(want<=0)continue;const r=u.find(tk(c.id,port)),tg=(ins.get(r)||[]).filter(x=>x!==c&&x.c!==c);let left=want;
+    for(const x0 of tg){if(left<=0)break;const a=Math.min(left,accepts(x0));if(a<=0)continue;if(x0.cs){x0.c.st.cbuf=(x0.c.st.cbuf||0)+a;left-=a;moved+=a;netFlow.set(r,(netFlow.get(r)||0)+a);netCol.set(r,PCOL['Empty case']);continue}const x=x0;const gain=t==='dampener'?a*(1+(+p.water||0)/100):a;x.st.buf=(x.st.buf||0)+gain;const pr=np||s.prod||'Wheat';
+     if(MSTORE.has(x.type)&&x.type!=='store'&&pr!=='Additive'&&x.st.prod&&x.st.prod!==pr&&x.st.buf>gain*2)warns.push(x.tag+': '+pr+' is going into the '+x.st.prod+' '+(x.type==='silo'?'silo':'bin')+' — check the routing');
      x.st.prod=MSTORE.has(x.type)?(x.st.prod||pr):pr;left-=a;moved+=a;netFlow.set(r,(netFlow.get(r)||0)+a);netCol.set(r,PCOL[pr]||'#e8c26a')}
     if(left>want*0.5&&tg.length&&tg.every(x=>MSTORE.has(x.type)&&accepts(x)<=0))warns.push(tg[0].tag+' is FULL — '+c.tag+' cannot discharge');
     if(!tg.length&&want>0&&!MSTORE.has(t)&&run)warns.push(c.tag+': '+port+' is not connected — product spilling on the floor')}
-   s.buf=Math.max(0,(s.buf||0)-moved);if(t==='microDoser')s.buf=0}
+   s.buf=Math.max(0,(s.buf||0)-moved*per);if(per!==1||t==='casePacker')s.acc=Math.max(0,(s.acc||0)-moved);if(t==='casePacker')s.cbuf=Math.max(0,(s.cbuf||0)-moved);if(t==='microDoser')s.buf=0;
+   if(t==='flowWrapper'||t==='vffs'){s.film=(s.film??(+p.film||0))-moved*0.25;if(s.film<=0){s.film=0;s.jam=true;s.choke=true;log(c.tag+' film reel EMPTY — line stopped (load a new reel: change “Film left”, then tap)','bad')}}
+   if(t==='labeler'){s.labels=(s.labels??(+p.labels||0))-moved;if(s.labels<=0){s.labels=0;warns.push(c.tag+': label reel empty')}}
+   if(t==='coder'&&s.run){s.ink=Math.max(0,(s.ink??(+p.ink||0))-moved*0.002)}}
+  if(DEF[t].pcs)s.cnt=(s.cnt||0)+moved;
   if(t==='scale')s.total=(s.total||0)+moved;
-  const inst=moved/dt/TS*3600/1000;s.flow=(s.flow||0)*0.85+inst*0.15;
+  const inst=DEF[t].pcs?moved/dt*60:moved/dt/TS*3600/1000;s.flow=(s.flow||0)*0.85+inst*0.15;
   if(MSTORE.has(t))s.lv=(s.buf||0)/MCAP(c)*100;
   // choke: a running conveyor whose outlet is blocked fills up and stalls
-  if(MILLM.has(t)&&t!=='microDoser'&&run&&(s.buf||0)>=MCAP(c)*0.98&&moved<1e-6){s.chk=(s.chk||0)+dt;if(s.chk>3&&!s.jam){s.jam=true;s.choke=true;log(c.tag+' CHOKED — outlet blocked, motor stalled (tap it to clear after fixing the cause)','bad')}}else s.chk=0}
+  if(MILLM.has(t)&&!['microDoser','caseErector','bottleFiller','vffs','auger','casePacker','palletizer','multihead'].includes(t)&&run&&(s.buf||0)>=MCAP(c)*0.98&&moved<1e-6){s.chk=(s.chk||0)+dt;if(s.chk>3&&!s.jam){s.jam=true;s.choke=true;log(c.tag+' CHOKED — outlet blocked, motor stalled (tap it to clear after fixing the cause)','bad')}}else s.chk=0}
  for(const w of wires)if(w.color==='pipe'){const r=u.find(tk(...w.a)),f=netFlow.get(r)||0;w._f=f/dt/TS;w._col=netCol.get(r)}
 }
 function toggleBreaker(c){const s=c.st;if(c.type==='inverter'&&s.fault){s.fault=null;s.ol=0;log(c.tag+' fault reset');return}if(s.trip&&c.type!=='fuse3'){s.trip=false;s.heat=0;s.on=true;log(c.tag+' reset and switched ON')}else if(c.type!=='fuse3'){s.on=s.on===false;log(c.tag+' switched '+(s.on!==false?'ON':'OFF'))}}
@@ -1318,7 +1372,7 @@ function endPtr(e){if(!pointers.has(e.pointerId))return;pointers.delete(e.pointe
  if(g.type==='wshape'){if(g.moved)commit();else{sel=null;render();renderProps()}return}
  if(g.type==='move'){if(g.moved){if(!running)commit();return}
   const c=g.c,s=c.st,t=c.type;sel={kind:'comp',id:c.id};
-  if(running){if(['mcb3','mcb1','mpcb','isolator','rcd','dcIso','battery','inverter','acLoad','slideGate'].includes(t))toggleBreaker(c);
+  if(running){if(['mcb3','mcb1','mpcb','isolator','rcd','dcIso','battery','inverter','acLoad','slideGate','sourceFeed'].includes(t))toggleBreaker(c);
    else if(MILLM.has(t)&&s.choke){s.choke=false;s.jam=false;s.buf=0;s.chk=0;log(c.tag+' choke cleared')}
    else if(t==='overload'&&s.trip){s.trip=false;s.heat=6;log(c.tag+' reset')}
    else if(t==='vfd'&&s.fault){s.fault=null;s.dead=false;log(c.tag+' fault reset')}
@@ -1365,6 +1419,31 @@ $('mClear').onclick=()=>{pushUndo();if(running)setRun(false);load({comps:[],wire
 function B(cs,ws){const tags={};return{comps:cs.map(([id,type,x,y,props])=>{const t=DEF[type].tag;tags[t]=(tags[t]||0)+1;return{id,type,x,y,tag:t+tags[t],props:props||{}}}),wires:ws.map(([a,ak,b,bk,color,size,dy])=>({a:[a,ak],b:[b,bk],color,size:size||'1.5',dy:dy||0}))}}
 const PWR=(s,q)=>[[s,'L1',q,'1','brown'],[s,'L2',q,'3','black'],[s,'L3',q,'5','grey']];
 const C=(a,n)=>({a,n:n?1:0});
+const PACKP=['Packaging line: flour bagging → checkweigher → cases → pallets','A complete end-of-line packaging line: flour bin → vertical bagger (1 kg bags) → belt → checkweigher and metal detector (rejects to the reject bin) → inkjet date coder → belt → case packer (6 bags per case, empty cases from the case erector) → case sealer → labeller → robot palletizer (10 cases per pallet) → stretch wrapper → pallet store. Every machine has its own MPCB in the MCC. Press Run and watch bags, cases and pallets being made in real time. Try: stop the case erector, empty the film reel, or switch off the coder breaker.',()=>{
+ const cs=[],W=[];let nid=1;
+ const D=(type,x,y,tag,props)=>{const id=nid++;cs.push({id,type,x,y,tag:tag||('LB'+id),props:props||{}});return id};
+ const P=(id,k)=>{const c=cs.find(q=>q.id===id),t=DEF[c.type].t.find(q=>q[0]===k);return[c.x+t[1],c.y+t[2],t[2]===0]};
+ const col=n=>/L1$/.test(n)||/\.U$/.test(n)||/\.L$/.test(n)?'brown':/L2$/.test(n)||/\.V$/.test(n)?'black':/L3$/.test(n)||/\.W$/.test(n)?'grey':n==='PE'?'pe':n==='N'?'blue':'orange';
+ const w=(a,ak,b,bk,c,z)=>W.push({a:[a,ak],b:[b,bk],color:c,size:z||'2.5',dy:0});
+ const pipe=(a,ak,b,bk)=>W.push({a:[a,ak],b:[b,bk],color:'pipe',size:'1.5',dy:0});
+ const L=(id,k,name,dx,z)=>{const[x,y,top]=P(id,k),l=D('xref',x-6+(dx||0),top?y-66:y+14,0,{name});w(id,k,l,top?'X':'Y',col(name),z||'2.5')};
+ const F=(x,y,fw,fh,title)=>D('frame',x,y,'FR'+nid,{title,fw,fh});
+ F(20,-50,1380,690,'Bagging, inspection & coding');F(1420,-50,1200,690,'Casing & palletizing');F(20,680,2600,400,'MCC — motor control centre 400 V');
+ const bn=D('bin',40,150,'BN1',{cap:20,level:80,prod:'Flour'}),vb=D('vffs',230,170,'VB1',{r:30,bagG:1000,film:800,kW:3,In:6.5}),
+  b1=D('beltConv',400,324,'BC1',{r:60,kW:0.37,In:1}),cw=D('checkweigher',640,284,'CW1',{r:80,rej:2,kW:0.37,In:1}),md=D('metalDet',860,274,'MD1',{r:80,rej:0.5,kW:0.37,In:1}),
+  rj=D('store',780,460,'RJ1',{kind:'Reject bin',cap:200}),ij=D('coder',1060,282,'IJ1',{ink:100}),b2=D('beltConv',1190,324,'BC2',{r:60,kW:0.37,In:1}),
+  ck=D('casePacker',1430,234,'CK1',{per:6,r:12,kW:2.2,In:5}),ce=D('caseErector',1560,40,'CE1',{r:12,stock:300,kW:1.1,In:2.6}),cs1=D('caseSealer',1660,274,'CS1',{r:15,kW:0.75,In:1.8}),
+  lb=D('labeler',1860,266,'LB1',{r:60,labels:3000,kW:0.37,In:1}),pl=D('palletizer',2050,188,'PL1',{per:10,r:15,kW:4,In:8.5}),sw=D('stretchWrapper',2280,218,'SW1',{r:1,kW:1.5,In:3.5}),
+  wh=D('store',2490,274,'WH1',{kind:'Pallet store',cap:50});
+ pipe(bn,'OUT',vb,'IN');pipe(vb,'OUT',b1,'IN');pipe(b1,'OUT',cw,'IN');pipe(cw,'OUT',md,'IN');pipe(cw,'REJ',rj,'IN');pipe(md,'REJ',rj,'IN');pipe(md,'OUT',ij,'IN');pipe(ij,'OUT',b2,'IN');
+ pipe(b2,'OUT',ck,'IN');pipe(ce,'OUT',ck,'CASE');pipe(ck,'OUT',cs1,'IN');pipe(cs1,'OUT',lb,'IN');pipe(lb,'OUT',pl,'IN');pipe(pl,'OUT',sw,'IN');pipe(sw,'OUT',wh,'IN');
+ const xs=D('supply3',60,740,'XS1'),qs=D('isolator',60,880,'QS1');['L1','L2','L3'].forEach((p,i)=>{w(xs,p,qs,['1','3','5'][i],['brown','black','grey'][i],'10');L(qs,['2','4','6'][i],p,0,'10')});L(xs,'PE','PE',16);L(xs,'N','N',-2);
+ const motors=[[vb,'VB1'],[b1,'BC1'],[cw,'CW1'],[md,'MD1'],[b2,'BC2'],[ce,'CE1'],[ck,'CK1'],[cs1,'CS1'],[lb,'LB1'],[pl,'PL1'],[sw,'SW1']];
+ motors.forEach(([m,tg],i)=>{const In=+cs.find(q=>q.id===m).props.In,q=D('mpcb',230+i*140,800,'Q'+tg,{Ir:In});
+  [['1','L1'],['3','L2'],['5','L3']].forEach(([k,n])=>L(q,k,n));[['2','U'],['4','V'],['6','W']].forEach(([k,ph])=>{L(q,k,tg+'.'+ph);L(m,ph,tg+'.'+ph)});L(m,'PE','PE')});
+ const qc=D('mcb1',230+11*140+20,800,'QIJ1',{In:6});L(qc,'1','L1');L(qc,'2','IJ1.L');L(ij,'L','IJ1.L');L(ij,'N','N');L(ij,'PE','PE');
+ return{comps:cs,wires:W}},'Packaging line'];
+
 const MILLP=['Flour mill line: silo → cleaning → tempering → milling → sifting → bins','A complete small flour-mill line. Product flows through grey pipes: wheat silo → slide gate → dosing screw → bucket elevator → magnet → separator (waste bin) → dampener → tempering bin → roller mill → airlock → pneumatic line to the cyclone (fan FN1) → plansifter → flour scale + micro-doser → flour bin, semolina via the purifier, bran to the bran bin. Each motor has its own motor-protection breaker (MPCB) in the MCC — tap one to stop / start that machine. Press Run and watch the bins fill. Try: switch off QEL1 (elevator) while the feeder runs, or close SG2, or stop fan FN1 — and see the line choke. Refill silos by editing their level. 1 s = 1 min.',()=>{
  const cs=[],W=[];let nid=1;
  const D=(type,x,y,tag,props)=>{const id=nid++;cs.push({id,type,x,y,tag:tag||('LB'+id),props:props||{}});return id};
@@ -1585,7 +1664,7 @@ const CIRC=[
   [[1,'supply1',40,10],[2,'mcb1',58,160,{In:10}],[3,'boiler',160,170,{kW:10,room:'ZONE1'}],[4,'thermostat',300,330,{mode:'Heat',set:21,room:'ZONE1'}],[5,'room',420,10,{out:5,area:80}]],
   [[1,'L',2,'1','brown'],[2,'2',3,'L','brown','1.5',-20],[1,'N',3,'N','blue','1.5',-30],[1,'PE',3,'PE','pe','1.5',-40],[3,'TA1',4,'C','red','1',-30],[4,'H',3,'TA2','red','1',-40]])]
 ];
-CIRC.unshift(FALCON);CIRC.splice(1,0,SOLAR);CIRC.splice(2,0,MILLP);
+CIRC.unshift(FALCON);CIRC.splice(1,0,SOLAR);CIRC.splice(2,0,MILLP);CIRC.splice(3,0,PACKP);
 window.__pl={get comps(){return comps},get warns(){return warns}};
 $('circList').innerHTML=CIRC.map((c,i)=>`<button data-c="${i}"><b>${c[0]}</b><span>${c[1]}</span></button>`).join('');
 document.querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{pushUndo();if(running)setRun(false);const C=CIRC[+b.dataset.c];if(C[3]&&Store){await flushCloud();curProj={id:newPid(),name:C[3]};try{localStorage.setItem(curKey(),curProj.id)}catch(e){}}else if(Store){await flushCloud();curProj=null}load(C[2](),true);closeSh();toast(C[3]?'Loaded “'+C[3]+'” — saved to your projects':'Loaded — press Run to test')});
