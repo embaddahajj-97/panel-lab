@@ -63,6 +63,22 @@ header{display:flex;align-items:center;gap:8px;padding:5px 10px;background:var(-
 #busy{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#1f6feb;color:#fff;padding:5px 12px;border-radius:9px;font-size:12px;display:none}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#1f6feb;color:#fff;padding:8px 14px;border-radius:10px;font-weight:600;display:none;z-index:9;max-width:90vw}
 @media(max-width:820px){.side{display:none}.side.show{display:block;position:absolute;right:0;top:0;bottom:0;z-index:5;box-shadow:-6px 0 20px #0003}#prompt{max-width:100%;width:100%}}
+
+.ovl{position:fixed;inset:0;background:#0008;z-index:20;display:flex;align-items:center;justify-content:center;padding:12px}
+.ovl[hidden]{display:none}
+.dlg{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:min(1180px,100%);max-height:100%;display:flex;flex-direction:column;box-shadow:0 20px 60px #0006}
+.dlgh,.dlgf{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.dlgf{border-top:1px solid var(--line);border-bottom:0;justify-content:flex-end;flex-wrap:wrap}
+.dlgh b{margin-right:auto;font-size:15px}
+.dlgb{display:flex;gap:14px;padding:12px 14px;overflow:auto;min-height:0;flex:1}
+.plset{width:310px;flex:none}
+.plset h4{margin:12px 0 4px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}.plset h4:first-child{margin-top:0}
+.plset .fld input,.plset .fld select{width:160px}
+.chk{display:flex;gap:7px;align-items:center;font-size:13px;margin:6px 0}
+.chk input{width:16px;height:16px}
+.plprev{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--panel2);border-radius:10px;padding:14px;min-height:260px}
+#plPrev{width:100%}#plPrev svg{display:block;width:100%;height:auto;background:#fff;box-shadow:0 4px 18px #0003}
+@media(max-width:820px){.dlgb{flex-direction:column}.plset{width:100%}.ovl{padding:0}.dlg{border-radius:0;height:100%}}
 @media print{header,.ribbon,.bar,#hist,.side,#ws3,#toast{display:none!important}html,body,#app,#ws,.view,#sheet{height:auto!important;overflow:visible!important;background:#fff!important}#sv{position:static;width:100%;height:auto}#sv .gridl{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -110,6 +126,35 @@ header{display:flex;align-items:center;gap:8px;padding:5px 10px;background:var(-
  </aside>
 </div>
 </div>
+<div id="plotOv" class="ovl" hidden><div class="dlg" role="dialog" aria-label="Plot / Print">
+ <div class="dlgh"><b>Plot / Print</b><button id="plX" aria-label="Close">✕</button></div>
+ <div class="dlgb"><div class="plset">
+  <h4>Sheet</h4>
+  <div class="fld">Content<select data-p="content"><option value="2d">2D drawing</option><option value="both">2D drawing + 3D iso view</option><option value="3d">3D model sheet</option></select></div>
+  <div class="fld">Paper size<select data-p="paper"><option>A4</option><option>A3</option><option>A2</option><option>A1</option><option>A0</option><option>Letter</option><option>Tabloid</option></select></div>
+  <div class="fld">Orientation<select data-p="orient"><option value="land">Landscape</option><option value="port">Portrait</option></select></div>
+  <h4>Plot area &amp; scale</h4>
+  <div class="fld">What to plot<select data-p="area"><option value="ext">Extents (everything)</option><option value="view">Current view</option><option value="win">Window</option><option value="sel">Selected objects</option></select></div>
+  <button id="plWin" style="width:100%;margin:2px 0 6px">Pick window on the drawing…</button>
+  <div class="fld">Scale<select data-p="scale"><option>Fit</option><option>10:1</option><option>5:1</option><option>2:1</option><option>1:1</option><option>1:2</option><option>1:5</option><option>1:10</option><option>1:20</option><option>1:25</option><option>1:50</option><option>1:100</option><option>1:200</option></select></div>
+  <h4>Plot style</h4>
+  <div class="fld">Colours<select data-p="style"><option value="color">Colour</option><option value="mono">Monochrome (black)</option><option value="gray">Grayscale</option></select></div>
+  <label class="chk"><input type="checkbox" data-p="lw"> Plot lineweights</label>
+  <label class="chk"><input type="checkbox" data-p="frame"> Border &amp; title block</label>
+  <label class="chk"><input type="checkbox" data-p="zones"> Grid zones (A–F / 1–8)</label>
+  <h4>Title block</h4>
+  <div class="fld">Title<input data-tb="title"></div>
+  <div class="fld">Drawing no.<input data-tb="no"></div>
+  <div class="fld">Company<input data-tb="company"></div>
+  <div class="fld">Drawn by<input data-tb="drawn"></div>
+  <div class="fld">Checked by<input data-tb="checked"></div>
+  <div class="fld">Material<input data-tb="mat"></div>
+  <div class="fld">Revision<input data-tb="rev"></div>
+  <div class="fld">Sheet<input data-tb="sheet"></div>
+ </div>
+ <div class="plprev"><div id="plPrev"></div><p class="note" id="plInfo"></p></div></div>
+ <div class="dlgf"><button id="plSvg">Download SVG</button><button id="plTab">Open as page</button><button id="plGo" class="acc">Print / Save as PDF</button></div>
+</div></div>
 <div id="toast"></div>
 <input type="file" id="fDxf" accept=".dxf" style="display:none">
 
@@ -125,7 +170,7 @@ const f2=x=>Math.round(x*100)/100,D2R=Math.PI/180;
 const download=(txt,fname)=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/octet-stream'}));a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast(fname+' downloaded')}catch(e){navigator.clipboard&&navigator.clipboard.writeText(txt).then(()=>toast('Copied to the clipboard'),()=>toast('Download blocked'))}};
 const PL=(()=>{try{return parent!==window&&parent.PL_CAD?parent.PL_CAD:null}catch(e){return null}})();
 let saveT=null;const persist=()=>{if(!PL)return;clearTimeout(saveT);saveT=setTimeout(saveNow,700)};
-const saveNow=()=>{if(!PL)return;try{PL.set(JSON.parse(JSON.stringify({v:2,ents,layers,feats,nid,fid,pcol:$('pcol').value,mat:$('mat').value})))}catch(e){}};
+const saveNow=()=>{if(!PL)return;try{PL.set(JSON.parse(JSON.stringify({v:2,ents,layers,feats,nid,fid,pcol:$('pcol').value,mat:$('mat').value,plot:plotCfg})))}catch(e){}};
 const hist=m=>{const h=$('hist');h.innerHTML+=esc(m)+'<br>';h.scrollTop=1e9};
 
 /* ============================ 2D DRAFT ============================ */
@@ -427,6 +472,7 @@ function clickPt(x,y,raw){const p=[x,y];const T=TOOLS[tool];
  case'explode':{const e=hit(x,y);if(e)explode(e);break}
  case'dist':if(pts.length){const d=Math.hypot(x-pts[0][0],y-pts[0][1]);hist(`Distance ${f2(d)} mm · ΔX ${f2(x-pts[0][0])} · ΔY ${f2(y-pts[0][1])} · angle ${f2(Math.atan2(y-pts[0][1],x-pts[0][0])/D2R)}°`);toast('Distance '+f2(d)+' mm');pts=[];stage=0}else{pts=[p];stage=1}break;
  case'area':{const e=smallestClosedAt(x,y)||hit(x,y);const c=e&&closedPts(e);if(!c){toast('Click inside a closed shape');break}const A=e.t==='circle'?Math.PI*e.r*e.r:e.t==='ellipse'?Math.PI*e.rx*e.ry:polyArea(c);let per=0;for(let i=0;i<c.length;i++)per+=Math.hypot(c[(i+1)%c.length][0]-c[i][0],c[(i+1)%c.length][1]-c[i][1]);if(e.t==='circle')per=2*Math.PI*e.r;hist(`Area ${f2(A)} mm² (${f2(A/100)} cm²) · perimeter ${f2(per)} mm`);toast('Area '+f2(A)+' mm²');break}
+ case'plotwin':if(pts.length){plotWin=[Math.min(x,pts[0][0]),Math.min(y,pts[0][1]),Math.max(x,pts[0][0]),Math.max(y,pts[0][1])];pts=[];stage=0;plotCfg.area='win';setTool('select');openPlot();return}pts=[p];stage=1;break;
  case'symbol':if(symKey){push();symEnts(symKey,x,y).forEach(e=>addE(e,true))}break}
  prompt2();draw()}
 
@@ -472,7 +518,7 @@ function doRedo(){if(!redo.length)return;undo.push(JSON.stringify({ents,layers})
 function zoomAll(){const R=sv.getBoundingClientRect();let b=[1e9,1e9,-1e9,-1e9];for(const e of ents){if(!layer(e.layer).on)continue;const q=bboxOf(e);if(!q)continue;b=[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[2]),Math.max(b[3],q[3])]}
  if(b[0]>b[2])b=[0,0,200,120];const w=b[2]-b[0]+40,h=b[3]-b[1]+40;view.s=Math.max(0.05,Math.min(R.width/w,R.height/h));view.x=R.width/2-(b[0]+b[2])/2*view.s;view.y=R.height/2+(b[1]+b[3])/2*view.s;draw()}
 function newDrawing(){push();ents=[];sel.clear();draw();toast('Empty drawing — Undo brings the old one back')}
-function printIt(){zoomAll();setTimeout(()=>{try{window.print()}catch(e){toast('Printing is not available here')}},150)}
+function printIt(){openPlot()}
 
 /* ---------- pointer / keys ---------- */
 const ptrs=new Map();let pan=null,pinch=null,downAt=null,box=null,spaceDown=false;
@@ -581,7 +627,7 @@ const RIB2=[['Draw',[['line','Line'],['pline','Polyline'],['rect','Rectangle'],[
  ['Modify',[['select','Select'],['pan','Pan'],['move','Move'],['copy','Copy'],['rotate','Rotate'],['scale','Scale'],['mirror','Mirror'],['offset','Offset'],['trim','Trim'],['extend','Extend'],['fillet','Fillet'],['chamfer','Chamfer'],['array','Array'],['explode','Explode'],['erase','Erase']]],
  ['Annotate',[['dim','Aligned'],['dimh','Linear'],['rdim','Radius/Ø'],['leader','Leader']]],
  ['Measure',[['dist','Distance'],['area','Area']]],
- ['File & view',[['#zoom','Zoom all'],['#undo','Undo'],['#redo','Redo'],['#new','New'],['#open','Import DXF'],['#save','Export DXF'],['#print','Print/PDF']]]];
+ ['File & view',[['#zoom','Zoom all'],['#undo','Undo'],['#redo','Redo'],['#new','New'],['#open','Import DXF'],['#save','Export DXF'],['#print','Plot / Print']]]];
 $('rib2').innerHTML=RIB2.map(([g,items])=>`<div class="grp"><div class="bt">${items.map(([k,l])=>`<button class="rb" ${k[0]==='#'?`data-a="${k.slice(1)}"`:`data-t="${k}"`} title="${l}"><svg viewBox="0 0 24 24">${IC[k.replace('#','')]||''}</svg>${l}</button>`).join('')}</div><small>${g}</small></div>`).join('');
 document.querySelectorAll('#rib2 [data-t]').forEach(b=>b.onclick=()=>{if(b.dataset.t==='rdim')rdimK='D';setTool(b.dataset.t)});
 const ACT={zoom:zoomAll,undo:doUndo,redo:doRedo,new:newDrawing,open:()=>$('fDxf').click(),save:exportDxf,print:printIt};
@@ -680,11 +726,11 @@ function topZ(){if(!body||!body.p.length)return 10;return f2(body.props().bbox[5
 const RIB3=[['Features',[['ext','Extruded Boss'],['cut','Extruded Cut'],['rev','Revolved Boss'],['rcut','Revolved Cut'],['hole','Hole Wizard']]],
  ['Primitives',[['box','Box'],['cyl','Cylinder'],['sph','Sphere'],['cone','Cone'],['tor','Torus']]],
  ['Pattern & body',[['lin','Linear Pattern'],['cir','Circular Pattern'],['mir','Mirror'],['shell','Shell']]],
- ['Output',[['drw','Make Drawing'],['stl','Export STL'],['fit','Zoom to fit']]]];
+ ['Output',[['print','Print'],['drw','Make Drawing'],['stl','Export STL'],['fit','Zoom to fit']]]];
 const IC3={ext:'<path d="M4 16l8 4 8-4M4 16V8l8-4 8 4v8M12 20v-8M4 8l8 4 8-4"/>',cut:'<path d="M4 16l8 4 8-4V8l-8-4-8 4z"/><path d="M9 9.5l3 1.5 3-1.5v4l-3 1.5-3-1.5z" fill="currentColor" opacity=".3"/>',rev:'<path d="M12 3v18"/><ellipse cx="12" cy="8" rx="7" ry="2.5"/><path d="M5 8c0 6 3 9 7 9s7-3 7-9"/>',rcut:'<ellipse cx="12" cy="12" rx="8" ry="3"/><path d="M4 12v4c0 1.7 3.6 3 8 3s8-1.3 8-3v-4"/><ellipse cx="12" cy="12" rx="3" ry="1.2"/>',hole:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
  box:'<path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/>',cyl:'<ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v12c0 1.4 3 2.5 7 2.5s7-1.1 7-2.5V6"/>',sph:'<circle cx="12" cy="12" r="8"/><ellipse cx="12" cy="12" rx="8" ry="3"/>',cone:'<path d="M12 3 5 18c0 1.4 3 2.5 7 2.5s7-1.1 7-2.5z"/>',tor:'<ellipse cx="12" cy="12" rx="9" ry="5"/><ellipse cx="12" cy="11.5" rx="3.5" ry="1.6"/>',
  lin:'<rect x="3" y="9" width="5" height="6"/><rect x="10" y="9" width="5" height="6"/><rect x="17" y="9" width="4" height="6"/>',cir:'<circle cx="12" cy="12" r="8" stroke-dasharray="2 2"/><circle cx="12" cy="4" r="2"/><circle cx="20" cy="12" r="2"/><circle cx="12" cy="20" r="2"/><circle cx="4" cy="12" r="2"/>',mir:'<path d="M12 3v18" stroke-dasharray="2 2"/><path d="M9 6 3 18h6zM15 6l6 12h-6z"/>',shell:'<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M7 9.5l5-2.5 5 2.5v5l-5 2.5-5-2.5z"/>',
- drw:'<rect x="3" y="4" width="18" height="16"/><rect x="6" y="7" width="5" height="4"/><rect x="13" y="7" width="5" height="4"/><rect x="6" y="13" width="5" height="4"/>',stl:'<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'};
+ drw:'<rect x="3" y="4" width="18" height="16"/><rect x="6" y="7" width="5" height="4"/><rect x="13" y="7" width="5" height="4"/><rect x="6" y="13" width="5" height="4"/>',stl:'<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',print:'<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2"/><rect x="6" y="14" width="12" height="7"/>'};
 $('rib3').innerHTML=RIB3.map(([g,items])=>`<div class="grp"><div class="bt">${items.map(([k,l])=>`<button class="rb" data-f3="${k}" title="${l}"><svg viewBox="0 0 24 24">${IC3[k]}</svg>${l}</button>`).join('')}</div><small>${g}</small></div>`).join('');
 const F3={ext:()=>{const p=sketchNow();if(!p.length){toast('Draw a closed shape (rectangle, circle, closed polyline…) on the Outline layer in 2D first');return}newFeat('extrude',{prof:p,depth:10,plane:'Top',offset:0,mid:'no',flip:'no'})},
  cut:()=>{const p=sketchNow();if(!p.length){toast('Draw the cut shape in 2D first (select it before pressing Cut)');return}newFeat('cutExtrude',{prof:p,depth:10,plane:'Top',offset:topZ(),mid:'no',flip:'yes',through:'no'})},
@@ -696,7 +742,7 @@ const F3={ext:()=>{const p=sketchNow();if(!p.length){toast('Draw a closed shape 
  lin:()=>{const t=[...feats].reverse().find(q=>FT[q.k].op||['box','cyl','sphere','cone','torus'].includes(q.k));if(!t){toast('Make a feature first');return}newFeat('linPat',{target:t.id,count:3,dx:30,dy:0,dz:0})},
  cir:()=>{const t=[...feats].reverse().find(q=>FT[q.k].op||['box','cyl','sphere','cone','torus'].includes(q.k));if(!t){toast('Make a feature first');return}newFeat('cirPat',{target:t.id,count:6,angle:360,cx:0,cy:0,axis:'Z'})},
  mir:()=>newFeat('mirror',{plane:'YZ (X = c)',at:0}),shell:()=>newFeat('shell',{t:2,open:'top'}),
- drw:makeDrawing,stl:exportStl,fit:()=>setView('iso')};
+ print:()=>openPlot('3d'),drw:makeDrawing,stl:exportStl,fit:()=>setView('iso')};
 document.querySelectorAll('[data-f3]').forEach(b=>b.onclick=()=>F3[b.dataset.f3]());
 function exportStl(){if(!body||!body.p.length){toast('Nothing to export yet');return}let o='solid panel_lab_part\n';for(const[a,b,c]of body.triangles()){const n=window.CADK.Plane.from(a,b,c).n;o+=`facet normal ${n.map(x=>x.toFixed(6)).join(' ')}\n outer loop\n${[a,b,c].map(p=>`  vertex ${p.map(x=>x.toFixed(5)).join(' ')}`).join('\n')}\n endloop\nendfacet\n`}
  download(o+'endsolid panel_lab_part\n',(PL?PL.name():'part').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')+'.stl')}
@@ -711,6 +757,78 @@ function makeDrawing(){if(!body||!body.p.length){toast('Make a solid first');ret
   addE({t:'dim',k:'h',x1:x0,y1:y0,x2:x0+vw,y2:y0,off:-7,layer:'Dimension'},true);addE({t:'dim',k:'v',x1:x0+vw,y1:y0,x2:x0+vw,y2:y0+vh,off:8,layer:'Dimension'},true)}
  toast('Drawing views added to 2D ('+n+' edges)');tab(2);setTimeout(zoomAll,50)}
 
+
+/* ============================ PLOT / PRINT ============================ */
+const PAPER={A4:[297,210],A3:[420,297],A2:[594,420],A1:[841,594],A0:[1189,841],Letter:[279.4,215.9],Tabloid:[431.8,279.4]},PK=4;
+let plotCfg={paper:'A3',orient:'land',scale:'Fit',area:'ext',style:'color',lw:true,frame:true,zones:true,content:'2d',tb:{title:'',no:'',company:'',drawn:'',checked:'',mat:'',rev:'A',sheet:'1 / 1'}},plotWin=null,plotSnap=null,lastPlot=null;
+TOOLS.plotwin={p:['PLOT WINDOW: first corner','Opposite corner']};
+const paperWH=c=>{const[a,b]=PAPER[c.paper]||PAPER.A3;return c.orient==='land'?[Math.max(a,b),Math.min(a,b)]:[Math.min(a,b),Math.max(a,b)]};
+function plotExt(c){if(c.area==='win'&&plotWin)return plotWin;if(c.area==='view'){const R=sv.getBoundingClientRect(),[a,b]=S2W(0,R.height),[d,e]=S2W(R.width,0);return[a,b,d,e]}
+ let list=ents.filter(e=>layer(e.layer).on);if(c.area==='sel'&&sel.size)list=list.filter(e=>sel.has(e.id));let b=[1e9,1e9,-1e9,-1e9];
+ for(const e of list){const q=bboxOf(e);if(!q)continue;let x=[...q];if(e.t==='dim'){const o=Math.abs(e.off||0)+6;x=[q[0]-o,q[1]-o,q[2]+o,q[3]+o]}if(e.t==='rdim'){x=[q[0]-30,q[1]-16,q[2]+30,q[3]+16]}if(e.t==='leader')x=[q[0]-30,q[1]-6,q[2]+30,q[3]+6];b=[Math.min(b[0],x[0]),Math.min(b[1],x[1]),Math.max(b[2],x[2]),Math.max(b[3],x[3])]}
+ if(b[0]>b[2])return[0,0,100,100];return b}
+const scaleTxt=k=>k>=1?f2(k)+':1':'1:'+f2(1/k);
+function snap3D(w,h){try{if(!init3())return null;if(!body||!body.p.length){if(!feats.length)return null;const r=evaluate();body=r.b;showBody()}if(!body.p.length)return null;
+ const{renderer,cam,scene,ctl}=R3,pr=renderer.getPixelRatio(),old=new THREE.Vector2();renderer.getSize(old);const oc=cam.position.clone(),ot=ctl.target.clone(),oa=cam.aspect,bg=scene.background;
+ renderer.setPixelRatio(1);renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();setView('iso');scene.background=new THREE.Color(0xffffff);
+ const hid=scene.children.filter(o=>o.type==='GridHelper'||o.type==='AxesHelper');hid.forEach(o=>o.visible=false);renderer.render(scene,cam);const url=renderer.domElement.toDataURL('image/png');
+ hid.forEach(o=>o.visible=true);scene.background=bg||null;renderer.setPixelRatio(pr);renderer.setSize(Math.max(1,old.x),Math.max(1,old.y),false);cam.aspect=oa;cam.updateProjectionMatrix();cam.position.copy(oc);ctl.target.copy(ot);ctl.update();return url}catch(e){return null}}
+function styleColors(svg,c){svg=svg.replace(/var\(--ent\)/g,'#000000');
+ if(c.style==='mono')svg=svg.replace(/(stroke|fill)="#[0-9a-fA-F]{6}"/g,(m,a)=>a+'="#000000"');
+ else if(c.style==='gray')svg=svg.replace(/(stroke|fill)="#([0-9a-fA-F]{6})"/g,(m,a,h)=>{const n=parseInt(h,16),l=Math.round((0.3*(n>>16)+0.59*(n>>8&255)+0.11*(n&255))*0.55),x=l.toString(16).padStart(2,'0');return`${a}="#${x}${x}${x}"`});
+ if(!c.lw)svg=svg.replace(/stroke-width="[\d.]+"/g,'stroke-width="1"');return svg}
+function buildPlot(c){const[W,H]=paperWH(c),m=10,z=c.zones?5:0,fx0=m,fy0=m,fx1=W-m,fy1=H-m,ix0=fx0+z,iy0=fy0+z,ix1=fx1-z,iy1=fy1-z;
+ const tbW=Math.min(180,ix1-ix0),tbH=c.frame?(W<250?36:44):0,ax0=ix0+4,ay0=iy0+4,ax1=ix1-4,ay1=iy1-tbH-4;
+ const today=new Date().toLocaleDateString(),T=c.tb,title=T.title||(PL?PL.name():'Drawing');let draw2='',img='',info='',kTxt='—',k=1;
+ const isoBox=c.content==='both'?[ax0+(ax1-ax0)*0.68,ay0,ax1,ay0+(ay1-ay0)*0.5]:null,dx1=isoBox?isoBox[0]-4:ax1;
+ if(c.content!=='3d'){const b=plotExt(c),bw=Math.max(1,b[2]-b[0]),bh=Math.max(1,b[3]-b[1]),aw=dx1-ax0,ah=ay1-ay0,sc=c.scale==='Fit'?null:(()=>{const[p,q]=c.scale.split(':').map(Number);return p/q})();
+  k=sc||Math.min(aw/bw,ah/bh);kTxt=scaleTxt(k)+(sc?'':' (fit)');
+  const sv0=view,sel0=new Set(sel);sel.clear();view={s:k*PK,x:(ax0+aw/2-bw*k/2-b[0]*k)*PK,y:(ay0+ah/2+bh*k/2+b[1]*k)*PK};
+  try{const list=ents.filter(e=>c.area!=='sel'||!sel0.size||sel0.has(e.id));draw2=list.filter(e=>e.t==='hatch').map(e=>entSvg(e)).join('')+list.filter(e=>e.t!=='hatch').map(e=>entSvg(e)).join('')}finally{view=sv0;sel0.forEach(i=>sel.add(i))}
+  draw2=`<defs><clipPath id="pa"><rect x="${ax0*PK}" y="${ay0*PK}" width="${(dx1-ax0)*PK}" height="${(ay1-ay0)*PK}"/></clipPath></defs><g clip-path="url(#pa)">${styleColors(draw2,c)}</g>`;
+  info=`${list2count(c)} objects · scale ${kTxt}`+(sc&&(bw*k>aw+1||bh*k>ah+1)?' · ⚠ does not fit at this scale — choose a smaller scale, bigger paper or Fit':'')}
+ const imgBox=c.content==='3d'?[ax0+(ax1-ax0)*0.22,ay0,ax1,ay1]:isoBox;
+ if(imgBox&&plotSnap){const[x0,y0,x1,y1]=imgBox;img=`<g transform="scale(${PK})"><image href="${plotSnap}" x="${x0}" y="${y0+6}" width="${x1-x0}" height="${y1-y0-6}" preserveAspectRatio="xMidYMid meet"${c.style!=='color'?' filter="url(#gs)"':''}/><text x="${(x0+x1)/2}" y="${y0+4}" text-anchor="middle" font-size="3.5" font-family="Arial,sans-serif" font-weight="700">ISOMETRIC VIEW</text>${c.content==='both'?`<rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>`:''}</g>`}
+ else if(imgBox)img=`<g transform="scale(${PK})"><text x="${(imgBox[0]+imgBox[2])/2}" y="${(imgBox[1]+imgBox[3])/2}" text-anchor="middle" font-size="4" fill="#888" font-family="Arial">No 3D part yet — build one in the 3D Part tab</text></g>`;
+ let props='';if(c.content==='3d'&&body&&body.p.length){const pr=body.props(),bb=pr.bbox,rho=+$('mat').value,L=[['MASS PROPERTIES',''],['Material',$('mat').selectedOptions[0].text],['Density',rho+' g/cm³'],['Size',`${f2(bb[3]-bb[0])} × ${f2(bb[4]-bb[1])} × ${f2(bb[5]-bb[2])} mm`],['Volume',f2(pr.volume/1000)+' cm³'],['Surface',f2(pr.area/100)+' cm²'],['Mass',(pr.volume/1e6*rho).toFixed(3)+' kg'],['Centre of mass',pr.com.map(f2).join(', ')],['',''],['FEATURES','']].concat(feats.filter(f=>f.on).slice(0,14).map((f,i)=>[String(i+1),f.name||FT[f.k].n]));
+  props=`<g transform="scale(${PK})" font-family="Arial,sans-serif">${L.map((r,i)=>`<text x="${ax0+2}" y="${ay0+6+i*5.2}" font-size="${r[1]?3:3.4}" font-weight="${r[1]?400:700}">${esc(r[0])}</text><text x="${ax0+26}" y="${ay0+6+i*5.2}" font-size="3">${esc(r[1])}</text>`).join('')}</g>`;
+  if(c.scale!=='Fit')kTxt='—';else kTxt='—';info=`3D sheet · ${feats.filter(f=>f.on).length} features`}
+ // frame, zones, title block (paper mm)
+ let fr='';if(c.frame){fr+=`<rect x="${fx0}" y="${fy0}" width="${fx1-fx0}" height="${fy1-fy0}" fill="none" stroke="#000" stroke-width="0.7"/>`;
+  if(c.zones){fr+=`<rect x="${ix0}" y="${iy0}" width="${ix1-ix0}" height="${iy1-iy0}" fill="none" stroke="#000" stroke-width="0.35"/>`;const nx=Math.max(4,Math.round((ix1-ix0)/50)),ny=Math.max(3,Math.round((iy1-iy0)/50));
+   for(let i=0;i<nx;i++){const x=ix0+(ix1-ix0)*i/nx,xm=ix0+(ix1-ix0)*(i+.5)/nx;if(i)fr+=`<path d="M${x},${fy0}v${z}M${x},${iy1}v${z}" stroke="#000" stroke-width="0.25"/>`;fr+=`<text x="${xm}" y="${fy0+3.7}" font-size="3" text-anchor="middle">${nx-i}</text><text x="${xm}" y="${fy1-1.3}" font-size="3" text-anchor="middle">${nx-i}</text>`}
+   for(let j=0;j<ny;j++){const y=iy0+(iy1-iy0)*j/ny,ym=iy0+(iy1-iy0)*(j+.5)/ny+1;if(j)fr+=`<path d="M${fx0},${y}h${z}M${ix1},${y}h${z}" stroke="#000" stroke-width="0.25"/>`;const L=String.fromCharCode(65+ny-1-j);fr+=`<text x="${fx0+2.5}" y="${ym}" font-size="3" text-anchor="middle">${L}</text><text x="${fx1-2.5}" y="${ym}" font-size="3" text-anchor="middle">${L}</text>`}}
+  const X=ix1-tbW,Y=iy1-tbH,u=tbW/180,c1=X+60*u,c2=X+130*u,rh=tbH/4;
+  const cell=(x,y,w,h,lab,val,fs,bold)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" stroke="#000" stroke-width="0.35"/><text x="${x+1.2}" y="${y+2.6}" font-size="2" fill="#555">${esc(lab)}</text><text x="${x+1.5}" y="${y+h-1.6}" font-size="${fs||3.2}" ${bold?'font-weight="700"':''}>${esc(val||'')}</text>`;
+  fr+=`<g font-family="Arial,sans-serif">`+cell(X,Y,60*u,rh,'DRAWN',T.drawn)+cell(X,Y+rh,60*u,rh,'CHECKED',T.checked)+cell(X,Y+2*rh,60*u,rh,'DATE',today)+cell(X,Y+3*rh,60*u,rh,'MATERIAL',T.mat||(c.content==='3d'?$('mat').selectedOptions[0].text:''))
+   +cell(c1,Y,70*u,tbH/2,'COMPANY',T.company||'Panel Lab',4.2,true)+cell(c1,Y+tbH/2,70*u,tbH/2,'TITLE',title,Math.min(5,Math.max(3,70*u/Math.max(8,title.length)*1.7)),true)
+   +cell(c2,Y,50*u,rh,'DWG NO.',T.no)+cell(c2,Y+rh,50*u,rh,'SCALE',kTxt)+cell(c2,Y+2*rh,25*u,rh,'SIZE',c.paper)+cell(c2+25*u,Y+2*rh,25*u,rh,'REV',T.rev)+cell(c2,Y+3*rh,50*u,rh,'SHEET',T.sheet)+`</g>`;
+  // projection symbol (first angle ISO) near title
+  fr+=`<g transform="translate(${X-24},${iy1-12})" stroke="#000" stroke-width="0.3" fill="none"><path d="M0,2l8,-2v10l-8,-2z"/><circle cx="15" cy="5" r="4"/><circle cx="15" cy="5" r="1.8"/></g>`}
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${H}mm" viewBox="0 0 ${W*PK} ${H*PK}"><defs><filter id="gs"><feColorMatrix type="saturate" values="0"/></filter></defs><rect width="${W*PK}" height="${H*PK}" fill="#fff"/>${draw2}${img}${props}<g transform="scale(${PK})" font-family="Arial,sans-serif">${fr}</g></svg>`;
+ return{svg,W,H,info:`${c.paper} ${c.orient==='land'?'landscape':'portrait'} ${W}×${H} mm · `+info,title}}
+const list2count=c=>ents.filter(e=>layer(e.layer).on&&(c.area!=='sel'||!sel.size||sel.has(e.id))).length;
+function plotPage(P,auto){return`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(P.title)}</title><style>@page{size:${P.W}mm ${P.H}mm;margin:0}html,body{margin:0;padding:0;background:#fff}svg{display:block;width:${P.W}mm;height:${P.H}mm}
+@media screen{body{background:#5b6573;padding:56px 12px 20px;font-family:system-ui,sans-serif}svg{width:100%;height:auto;max-width:${P.W*4}px;margin:0 auto;box-shadow:0 6px 24px #0006}.np{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:#1f6feb;color:#fff;border:0;border-radius:10px;padding:10px 18px;font-size:15px;font-weight:700;cursor:pointer;z-index:2}}
+@media print{.np{display:none}}</style></head><body><button class="np" onclick="print()">Print / Save as PDF</button>${P.svg}${auto?'<script>addEventListener("load",()=>setTimeout(()=>print(),400))<\/script>':''}</body></html>`}
+const fname=P=>(P.title||'drawing').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')||'drawing';
+function renderPlot(){const c=plotCfg;document.querySelectorAll('[data-p]').forEach(i=>{if(i.type==='checkbox')i.checked=!!c[i.dataset.p];else i.value=c[i.dataset.p]});
+ document.querySelectorAll('[data-tb]').forEach(i=>{if(document.activeElement!==i)i.value=c.tb[i.dataset.tb]||''});$('plWin').style.display=c.area==='win'?'':'none';
+ document.querySelector('[data-tb="title"]').placeholder=PL?PL.name():'Drawing';
+ const P=lastPlot=buildPlot(c);$('plPrev').innerHTML=P.svg.replace(/width="[\d.]+mm" height="[\d.]+mm"/,'');$('plPrev').style.maxWidth=`calc((100dvh - 230px) * ${P.W/P.H})`;$('plInfo').textContent=P.info+(c.area==='win'&&!plotWin?' · pick a window first':'')}
+function openPlot(mode){if(mode)plotCfg.content=mode;if(plotCfg.content!=='2d')plotSnap=snap3D(1400,1000);$('plotOv').hidden=false;renderPlot()}
+function closePlot(){$('plotOv').hidden=true;persist()}
+document.querySelectorAll('[data-p]').forEach(i=>i.onchange=()=>{const k=i.dataset.p;plotCfg[k]=i.type==='checkbox'?i.checked:i.value;if(k==='content'&&i.value!=='2d'&&!plotSnap)plotSnap=snap3D(1400,1000);if(k==='area'&&i.value==='win'&&!plotWin){pickWin();return}renderPlot();persist()});
+document.querySelectorAll('[data-tb]').forEach(i=>i.oninput=()=>{plotCfg.tb[i.dataset.tb]=i.value;clearTimeout(i.t);i.t=setTimeout(()=>{renderPlot();persist()},250)});
+function pickWin(){$('plotOv').hidden=true;if($('ws3').style.display==='flex')tab(2);setTool('plotwin');toast('Pick two corners of the area to print')}
+$('plWin').onclick=pickWin;$('plX').onclick=closePlot;$('plotOv').onclick=e=>{if(e.target.id==='plotOv')closePlot()};
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function openPage(auto){const P=lastPlot||buildPlot(plotCfg),html=plotPage(P,auto);let w=null;try{w=window.open(URL.createObjectURL(new Blob([html],{type:'text/html'})),'_blank')}catch(e){}if(!w)download(html,fname(P)+'.html')}
+$('plTab').onclick=()=>openPage(false);
+$('plSvg').onclick=()=>{const P=lastPlot||buildPlot(plotCfg);download('<?xml version="1.0" encoding="UTF-8"?>\n'+P.svg,fname(P)+'.svg')};
+$('plGo').onclick=()=>{const P=lastPlot||buildPlot(plotCfg);if(IOS){openPage(true);return}let f=$('plFrame');if(f)f.remove();f=document.createElement('iframe');f.id='plFrame';f.title='print';f.style.cssText='position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0';document.body.appendChild(f);
+ const d=f.contentDocument;d.open();d.write(plotPage(P,false).replace('<button class="np" onclick="print()">Print / Save as PDF</button>',''));d.close();setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){openPage(true)}},350)};
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='p'){e.preventDefault();openPlot($('ws3').style.display==='flex'?'3d':null)}else if(e.key==='Escape'&&!$('plotOv').hidden){e.stopImmediatePropagation();closePlot()}},true);
 /* ============================ tabs, state ============================ */
 function tab(n){const two=n===2;$('tab2').classList.toggle('on',two);$('tab3').classList.toggle('on',!two);
  $('rib2').style.display=two?'':'none';$('v2').style.display=two?'':'none';$('side2').style.display=two?'':'none';
@@ -718,7 +836,7 @@ function tab(n){const two=n===2;$('tab2').classList.toggle('on',two);$('tab3').c
  if(!two){if(!init3())return;if(!feats.length){const p=sketchNow();if(p.length)newFeat('extrude',{prof:p,depth:10,plane:'Top',offset:0,mid:'no',flip:'no'});else rebuild()}else if(!body)rebuild();else showBody();renderTree();setTimeout(()=>setView('iso'),60)}else draw()}
 $('tab2').onclick=()=>tab(2);$('tab3').onclick=()=>tab(3);
 $('bSide2').onclick=()=>$('side2').classList.toggle('show');$('bSide3').onclick=()=>$('side3').classList.toggle('show');
-{const st=PL&&PL.get();if(st&&Array.isArray(st.ents)){ents=st.ents;feats=st.feats||[];nid=st.nid||ents.reduce((a,e)=>Math.max(a,e.id||0),0)+1;fid=st.fid||feats.reduce((a,f)=>Math.max(a,f.id||0),0)+1;if(Array.isArray(st.layers)&&st.layers.length)layers=st.layers;else for(const e of ents)if(!layers.some(l=>l.n===e.layer))layers.push({n:e.layer,c:'',lt:'Continuous',w:1.2,on:1,lock:0});if(st.pcol)$('pcol').value=st.pcol;if(st.mat)$('mat').value=st.mat;
+{const st=PL&&PL.get();if(st&&Array.isArray(st.ents)){ents=st.ents;feats=st.feats||[];nid=st.nid||ents.reduce((a,e)=>Math.max(a,e.id||0),0)+1;fid=st.fid||feats.reduce((a,f)=>Math.max(a,f.id||0),0)+1;if(Array.isArray(st.layers)&&st.layers.length)layers=st.layers;else for(const e of ents)if(!layers.some(l=>l.n===e.layer))layers.push({n:e.layer,c:'',lt:'Continuous',w:1.2,on:1,lock:0});if(st.pcol)$('pcol').value=st.pcol;if(st.plot)plotCfg=Object.assign(plotCfg,st.plot,{tb:Object.assign(plotCfg.tb,st.plot.tb||{})});if(st.mat)$('mat').value=st.mat;
   feats.forEach(f=>{if(f.k==='extrude'&&!f.prof){f.prof=profilesFrom(ents.filter(e=>e.layer==='Outline'||e.layer==='0'));f.plane=f.plane||'Top';f.offset=f.offset||0;f.mid=f.mid||'no';f.flip=f.flip||'no'}
    if(f.k==='revolve'&&!f.prof){f.prof=f.pts||[];f.plane='Front';f.offset=0}
    if(f.k==='hole'&&f.dia===undefined){f.dia=(f.r||5)*2;f.depth=f.h||10;f.z=(f.z||0)+(f.h||10);f.cbd=0;f.cbh=3}
@@ -726,7 +844,7 @@ $('bSide2').onclick=()=>$('side2').classList.toggle('show');$('bSide3').onclick=
 if(PL){$('back').style.display='';$('back').onclick=()=>{clearTimeout(saveT);saveNow();PL.close()};$('sub').textContent='Drawing for “'+PL.name()+'” · saved with the project';try{document.documentElement.dataset.theme=PL.theme()}catch(e){}}
 renderLayers();renderSymbols();new ResizeObserver(()=>draw()).observe($('sheet'));setTool('select');requestAnimationFrame(zoomAll);
 addEventListener('beforeunload',saveNow);
-window.__cad={get feats(){return feats},set feats(v){feats=v},evaluate,sketchNow,ents:()=>ents,run,clickPt,setTool,sel:()=>sel,profilesFrom};
+window.__cad={openPlot,buildPlot,get plotCfg(){return plotCfg},get feats(){return feats},set feats(v){feats=v},evaluate,sketchNow,ents:()=>ents,run,clickPt,setTool,sel:()=>sel,profilesFrom};
 }
 </script>
 </body></html>
