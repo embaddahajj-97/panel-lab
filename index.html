@@ -236,6 +236,7 @@ window.PANEL_FIREBASE_CONFIG = {
 };
 </script>
 <script src="admins.js"></script>
+<script src="approved.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1647,7 +1648,12 @@ async function initFirebase(cfg){
   unsubAcc=F.onSnapshot(ref,async d=>{if(!d.exists()){try{await F.setDoc(ref,{email:user.email,status:'pending',requested:Date.now()})}catch(e){}showWait('pending',user);return}
    const st=d.data().status;showWait(st,user);if(st==='approved'&&!done){done=true;res('approved')}
    if(st!=='approved'&&done){if(running)setRun(false);toast('Your access was removed')}},
-   err=>{if(!done){done=true;$('wait').classList.remove('show');res('open')}});// security rules without access control: everyone may enter
+   err=>{if(done)return;// Firestore access rules not active yet: use the approved list in approved.js
+    const em=String(user.email||'').toLowerCase(),list=(window.PANEL_APPROVED||[]).map(x=>String(x).trim().toLowerCase()).filter(Boolean);
+    if(list.includes(em)){done=true;$('wait').classList.remove('show');res('list');return}
+    $('waitMsg').innerHTML='Your account <b>'+esc(user.email)+'</b> is waiting for approval.';
+    $('waitSub').innerHTML='Ask the administrator to approve your email, then open Panel Lab again.'+(ADMINS[0]?' <a style="color:#5fb0ff" href="mailto:'+encodeURIComponent(ADMINS[0])+'?subject='+encodeURIComponent('Panel Lab access request')+'&body='+encodeURIComponent('Please approve my Panel Lab account: '+user.email)+'">Send a request by email</a>':'');
+    $('wait').classList.add('show')});
  });
  let signup=false;
  const msg=c=>({'auth/invalid-email':'That email address is not valid.','auth/missing-password':'Enter your password.','auth/weak-password':'Use at least 6 characters.','auth/email-already-in-use':'An account with this email already exists — sign in instead.','auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'No account with this email.','auth/too-many-requests':'Too many attempts. Wait a minute and try again.','auth/network-request-failed':'No internet connection.'}[c]||'Something went wrong ('+c+').');
@@ -1671,7 +1677,7 @@ async function renderUsers(){const L=$('usrList'),N=$('usrNote');L.innerHTML='<p
   L.querySelectorAll('[data-ua]').forEach(b=>b.onclick=async()=>{await Admin.set(b.dataset.ua,'approved');renderUsers()});
   L.querySelectorAll('[data-ub]').forEach(b=>b.onclick=async()=>{await Admin.set(b.dataset.ub,'blocked');renderUsers()});
   L.querySelectorAll('[data-ud]').forEach(b=>b.onclick=async()=>{await Admin.del(b.dataset.ud);renderUsers()});
- }catch(e){L.innerHTML=`<p style="color:#ff8a8c">Cannot read the user list (${esc(e.code||e.message)}).</p><p style="color:var(--muted);font-size:13px">The access-control security rules are not active on Firebase yet — until they are, everyone who signs up can use the app.</p>`}}
+ }catch(e){const ap=(window.PANEL_APPROVED||[]).filter(Boolean);N.textContent='';L.innerHTML=`<p><b>Approved emails</b> (from the file approved.js in your GitHub repo):</p>${ap.length?ap.map(x=>`<div class="pitem"><div class="pi"><b>${esc(x)}</b><span class="ust approved">approved</span></div></div>`).join(''):'<p style="color:var(--muted)">Nobody yet.</p>'}<p style="color:var(--muted);font-size:13px">To approve someone: open <b>approved.js</b> on GitHub → ✏️ → add their email in quotes, separated by commas → Commit. To remove access, delete the email.<br>After the Firebase security rules are published, approvals move to buttons here.</p>`}}
 function updPname(){const e=$('pname');if(e)e.textContent=curProj&&curProj.name?curProj.name:'Untitled project'}
 function updAcct(){updPname();const b=$('acct');if(!Store){b.textContent=window.PANEL_FIREBASE_CONFIG?'Sign in':'Local';b.title='';return}b.textContent=(Store.name||'?').trim().charAt(0).toUpperCase()||'•';b.title=Store.name;$('stTxt')&&renderOvl()}
 async function afterLogin(){updAcct();let id=null;try{id=localStorage.getItem(curKey())}catch(e){}
