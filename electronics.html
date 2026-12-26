@@ -136,7 +136,8 @@ const topo=()=>{N=ESIM.build(st);simDirty=true;save()};
 const EXT={npn:[-0.6,-1.8,2.6,0.6],pnp:[-0.6,-1.8,2.6,0.6],nmos:[-0.6,-3.9,2.6,0.6],pmos:[-0.6,-3.9,2.6,0.6],reg7805:[-0.6,-3.9,2.6,0.6],ams33:[-0.6,-3.9,2.6,0.6],pot:[-0.6,-3.6,4.6,0.6],spdt:[-0.7,-1.4,2.7,0.6],rgb:[-0.6,-2,3.6,0.6],relay:[-0.7,-3.4,4.7,0.6],seg7:[-0.6,-6.6,4.6,0.6]};
 function lbox(c){const T=C[c.type];if(T.two){const s=c.span||T.span,up={ecap:2,led:1.3,lamp:2,buzzer:2.1,motor:2.4,cap:1.1,button:1,rgb:2}[c.type]||0.6;return[-0.5,-Math.max(0.6,up),s+0.5,0.6]}
  if(EXT[c.type])return EXT[c.type];const f=T.foot;const xs=f.map(p=>p[0]),ys=f.map(p=>p[1]);return[Math.min(...xs)-0.6,Math.min(...ys)-0.6,Math.max(...xs)+0.6,Math.max(...ys)+0.6]}
-const PS=c=>+c.sc||1;function lcen(c){const f=footprint(c);return[f.reduce((a,p)=>a+p[0],0)/f.length,f.reduce((a,p)=>a+p[1],0)/f.length]}
+const PS=c=>+c.sc||1,TOUCH=matchMedia('(pointer:coarse)').matches;
+function scaleCenter(c){if(C[c.type].free)return c.body.slice();const[mx,my]=lcen(c),q=rotP(mx,my,((c.rot||0)%4+4)%4);return[c.x+q[0],c.y+q[1]]}function lcen(c){const f=footprint(c);return[f.reduce((a,p)=>a+p[0],0)/f.length,f.reduce((a,p)=>a+p[1],0)/f.length]}
 function wbox(c){const z=PS(c);if(C[c.type].free){const[w,h]=FSIZE[c.type];return[c.body[0],c.body[1],c.body[0]+w*z,c.body[1]+h*z]}let[a,b,cc,d]=lbox(c);if(z!==1){const[mx,my]=lcen(c);a=Math.min(a,mx+(a-mx)*z);b=Math.min(b,my+(b-my)*z);cc=Math.max(cc,mx+(cc-mx)*z);d=Math.max(d,my+(d-my)*z)}const r=((c.rot||0)%4+4)%4;const P=[[a,b],[cc,b],[cc,d],[a,d]].map(([x,y])=>{const q=rotP(x,y,r);return[c.x+q[0],c.y+q[1]]});return[Math.min(...P.map(p=>p[0])),Math.min(...P.map(p=>p[1])),Math.max(...P.map(p=>p[0])),Math.max(...P.map(p=>p[1]))]}
 const FSIZE={bat9:[5.2,2.8],bat2aa:[6,3.2],bat4aa:[6,5],coin:[3,3],liion:[6.6,2.2],supply:[8.5,5.6],meter:[5.2,8],scope:[12.5,8.6]};
 const FTERM={bat9:[[4.9,0.7],[4.9,2.1]],bat2aa:[[5.7,0.8],[5.7,2.4]],bat4aa:[[5.7,1.2],[5.7,3.8]],coin:[[2.6,0.9],[2.6,2.1]],liion:[[6.3,0.6],[6.3,1.6]],supply:[[6.2,4.9],[7.6,4.9]],meter:[[3.7,7.5],[1.5,7.5]],scope:[[3,8.2],[5,8.2],[7,8.2]]};
@@ -236,7 +237,7 @@ function render(){$('vp').setAttribute('transform',`translate(${view.x},${view.y
  const rigid=st.comps.filter(c=>!C[c.type].free),free=st.comps.filter(c=>C[c.type].free);
  for(const c of rigid){const I=info(c);o+=`<g transform="translate(${c.x},${c.y}) rotate(${90*(c.rot||0)})">${drawRigid(c,I)}</g>`}
  for(const c of free)o+=drawFree(c,info(c));
- if(sel&&sel.kind==='comp'){const c=byId(sel.id);if(c){const b=wbox(c);o+=`<rect x="${b[0]-0.2}" y="${b[1]-0.2}" width="${b[2]-b[0]+0.4}" height="${b[3]-b[1]+0.4}" rx=".3" fill="none" stroke="#1f6feb" stroke-width=".12" stroke-dasharray=".4 .25"/>`;if(C[c.type].free)o+=c.p.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r=".45" fill="none" stroke="#1f6feb" stroke-width=".1"/>`).join('')}}
+ if(sel&&sel.kind==='comp'){const c=byId(sel.id);if(c){const b=wbox(c);o+=`<rect x="${b[0]-0.2}" y="${b[1]-0.2}" width="${b[2]-b[0]+0.4}" height="${b[3]-b[1]+0.4}" rx=".3" fill="none" stroke="#1f6feb" stroke-width=".12" stroke-dasharray=".4 .25"/>`;if(C[c.type].free)o+=c.p.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r=".45" fill="none" stroke="#1f6feb" stroke-width=".1"/>`).join('');const r=(TOUCH?13:8)/view.s;o+=[[b[0]-0.2,b[1]-0.2],[b[2]+0.2,b[1]-0.2],[b[0]-0.2,b[3]+0.2],[b[2]+0.2,b[3]+0.2]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#1f6feb" stroke-width="${2.2/view.s}"/><circle cx="${x}" cy="${y}" r="${r*.45}" fill="#1f6feb"/>`).join('')+`<text x="${(b[0]+b[2])/2}" y="${b[3]+0.2+22/view.s}" font-size="${12/view.s}" text-anchor="middle" fill="#1f6feb" font-weight="700">${Math.round(PS(c)*100)}%</text>`}}
  if(sel&&sel.kind==='board'){const b=st.boards.find(x=>x.id===sel.id);if(b){const B=BOARDS[b.type];o+=`<rect x="${b.x-0.3}" y="${b.y-0.3}" width="${B.w+0.6}" height="${B.h+0.6}" rx=".6" fill="none" stroke="#1f6feb" stroke-width=".14" stroke-dasharray=".5 .3"/>`}}
  // ghost / wire preview
  if(hover&&tool==='place'&&placeType){const g=ghostComp(hover.g);if(g){o+=`<g opacity=".55">`+(BOARDS[placeType]?boardSvg(g):C[placeType].free?drawFree(g,{}):`<g transform="translate(${g.x},${g.y}) rotate(${90*(g.rot||0)})">${drawRigid(g,{})}</g>`)+`</g>`}}
@@ -274,11 +275,13 @@ function fit(){const R=$('stage').getBoundingClientRect();let b=[1e9,1e9,-1e9,-1
 const ptrs=new Map();let pinch=null,down=null;
 const stg=$('stage');
 sv.addEventListener('pointerdown',e=>{sv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.offsetX,e.offsetY]);
+ if(ptrs.size===2&&sel&&sel.kind==='comp'){const c=byId(sel.id);if(c){const[a,b]=[...ptrs.values()],bx=wbox(c),m=40/view.s,ins=q=>{const[x,y]=S2W(q[0],q[1]);return x>=bx[0]-m&&x<=bx[2]+m&&y>=bx[1]-m&&y<=bx[3]+m};if(ins(a)||ins(b)){drag={pz:c,d0:Math.hypot(a[0]-b[0],a[1]-b[1])||1,z0:PS(c),before:drag&&drag.before||clean()};down=null;return}}}
  if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),s:view.s,cx:(a[0]+b[0])/2,cy:(a[1]+b[1])/2,vx:view.x,vy:view.y};down=null;drag=null;return}
  const w=S2W(e.offsetX,e.offsetY),g=[Math.round(w[0]),Math.round(w[1])];down={x:e.offsetX,y:e.offsetY,w,g,moved:false,btn:e.button};
  if(e.button===1||e.button===2){drag={pan:true,vx:view.x,vy:view.y};return}
  if(tool==='wire'){if(!wireStart){wireStart=g;down.wireNew=true}render();return}
  if(tool==='place')return;
+ if(tool==='select'&&sel&&sel.kind==='comp'){const c=byId(sel.id);if(c){const b=wbox(c),R=(TOUCH?22:13)/view.s;for(const[x,y]of[[b[0]-0.2,b[1]-0.2],[b[2]+0.2,b[1]-0.2],[b[0]-0.2,b[3]+0.2],[b[2]+0.2,b[3]+0.2]])if(Math.hypot(w[0]-x,w[1]-y)<R){const ctr=scaleCenter(c);drag={sz:c,ctr,d0:Math.hypot(x-ctr[0],y-ctr[1])||1,z0:PS(c),before:clean()};return}}}
  const h=hitTest(w);
  if(tool==='delete'){if(h){sel=h;delSel()}return}
  if(h&&h.kind==='comp'&&running){const c=byId(h.id);if(c.type==='button'){c._pressed=true;drag={press:c};return}if(c.type==='sw'){c.props.on=!c.props.on;save();renderProps();return}if(c.type==='spdt'){c.props.pos=+c.props.pos?0:1;save();renderProps();return}if(c.type==='pot'){drag={pot:c,x0:e.offsetX,p0:+c.props.pos};return}}
@@ -289,6 +292,8 @@ sv.addEventListener('pointerdown',e=>{sv.setPointerCapture(e.pointerId);ptrs.set
   else drag=null}
  else{sel=null;renderProps();drag={pan:true,vx:view.x,vy:view.y}}render()});
 sv.addEventListener('pointermove',e=>{ptrs.set(e.pointerId,[e.offsetX,e.offsetY]);
+ if(drag&&drag.pz&&ptrs.size===2){const[a,b]=[...ptrs.values()];drag.pz.sc=Math.round(Math.max(.3,Math.min(4,drag.z0*Math.hypot(a[0]-b[0],a[1]-b[1])/drag.d0))*100)/100;drag.moved=true;render();renderProps(true);return}
+ if(drag&&drag.sz){const w=S2W(e.offsetX,e.offsetY);drag.sz.sc=Math.round(Math.max(.3,Math.min(4,drag.z0*Math.hypot(w[0]-drag.ctr[0],w[1]-drag.ctr[1])/drag.d0))*100)/100;drag.moved=true;render();renderProps(true);return}
  if(pinch&&ptrs.size===2){const[a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),cx=(a[0]+b[0])/2,cy=(a[1]+b[1])/2;view.s=Math.max(3,Math.min(60,pinch.s*d/pinch.d));view.x=cx-(pinch.cx-pinch.vx)*view.s/pinch.s;view.y=cy-(pinch.cy-pinch.vy)*view.s/pinch.s;render();return}
  const w=S2W(e.offsetX,e.offsetY),g=[Math.round(w[0]),Math.round(w[1])],hi=holeInfo(g);hover={g,w,...hi};
  if(down&&Math.hypot(e.offsetX-down.x,e.offsetY-down.y)>4)down.moved=true;
@@ -299,7 +304,7 @@ sv.addEventListener('pointermove',e=>{ptrs.set(e.pointerId,[e.offsetX,e.offsetY]
   else if(drag.b){drag.b.x=drag.ob.x+dx;drag.b.y=drag.ob.y+dy;drag.comps.forEach(({c,o})=>{if(C[c.type].free){c.p=o.p.map(p=>[p[0]+dx,p[1]+dy]);c.body=[o.body[0]+dx,o.body[1]+dy]}else{c.x=o.x+dx;c.y=o.y+dy}});drag.wires.forEach(x=>{if(x.a)x.w.a=[x.a[0]+dx,x.a[1]+dy];if(x.b)x.w.b=[x.b[0]+dx,x.b[1]+dy]});drag.changed=dx||dy;if(drag.changed)topoLight()}}
  statusHover();render()});
 let tl=null;const topoLight=()=>{clearTimeout(tl);tl=setTimeout(()=>{N=ESIM.build(st);simDirty=true},60)};
-sv.addEventListener('pointerup',e=>{ptrs.delete(e.pointerId);if(pinch){if(ptrs.size<2)pinch=null;return}if(!down)return;
+sv.addEventListener('pointerup',e=>{ptrs.delete(e.pointerId);if(drag&&(drag.sz||drag.pz)){if(drag.pz&&ptrs.size)return;if(drag.moved){undo.push(drag.before);if(undo.length>60)undo.shift();save()}drag=null;down=null;renderProps();render();return}if(pinch){if(ptrs.size<2)pinch=null;return}if(!down)return;
  const w=S2W(e.offsetX,e.offsetY),g=[Math.round(w[0]),Math.round(w[1])];
  if(drag&&drag.press){drag.press._pressed=false}
  if(drag&&(drag.c||drag.b)&&drag.changed){undo.push(drag.before);if(undo.length>60)undo.shift();topo()}
@@ -342,7 +347,7 @@ function readings(c){const I=info(c);if(!running)return'Press ▶ Run to see liv
  if(I.id!=null)add('Id',SI(I.id,'A')),add('Vgs',SI(I.vgs,'V')),add('Vds',SI(I.vds,'V'));if(I.vin!=null)add('Vin',SI(I.vin,'V')),add('Vout',SI(I.vout,'V'));if(I.out)add('Output',I.out);if(I.out1!=null)add('OUT1',SI(I.out1,'V')),add('OUT2',SI(I.out2,'V'));
  if(I.outs)add('Outputs',I.outs);if(I.coil!=null)add('Coil',SI(I.coil,'A')),add('Contact',I.on?'closed (NO)':'open (NC)');if(I.reading!=null)add('Reading',c.props.mode==='A'?SI(I.reading,'A'):I.reading.toFixed(3)+' V');if(I.v1!=null)add('CH1',SI(I.v1,'V')),add('CH2',SI(I.v2,'V'));if(I.vw!=null)add('Wiper',SI(I.vw,'V'));if(I.speed!=null)add('Speed',Math.round(Math.abs(I.speed)*100)+' %');
  if(c.burnt)L.push('⚠ BURNT — press Repair');if(c.blown)L.push('⚠ BLOWN — press Repair');return L.join('\n')||'—'}
-function renderProps(onlyRead){const P=$('p-part');if(onlyRead){const r=$('rd');if(r&&sel&&sel.kind==='comp'){const c=byId(sel.id);if(c)r.textContent=readings(c)}const pv=document.querySelector('[data-k="pos"][type=range]');if(pv&&sel){const c=byId(sel.id);if(c&&document.activeElement!==pv)pv.value=c.props.pos}return}
+function renderProps(onlyRead){const P=$('p-part');if(onlyRead){const r=$('rd');if(r&&sel&&sel.kind==='comp'){const c=byId(sel.id);if(c)r.textContent=readings(c)}const zc=sel&&sel.kind==='comp'&&byId(sel.id);if(zc&&$('pz')){const pc=Math.round(PS(zc)*100);if(document.activeElement!==$('pz'))$('pz').value=pc;$('pzV').textContent=pc+'%';if($('pzN')&&document.activeElement!==$('pzN'))$('pzN').value=pc}const pv=document.querySelector('[data-k="pos"][type=range]');if(pv&&sel){const c=byId(sel.id);if(c&&document.activeElement!==pv)pv.value=c.props.pos}return}
  if(!sel){P.innerHTML=`<h3>How to build</h3><p class="note">1. Pick a part from the list and tap a hole to place it.<br>2. Use <b>Wire</b> to join holes (pick a colour first).<br>3. Press <b>▶ Run</b> to test. LEDs light, meters read, Arduino code runs.<br><br>On a breadboard each column of 5 holes (a–e, f–j) is connected, and the long red/blue rails are connected along the board.</p><div class="row"><button id="repair">Repair burnt parts</button><button id="clear">Clear all</button></div><h3>Workspace</h3><p class="note">${st.boards.length} board(s) · ${st.comps.length} part(s) · ${st.wires.length} wire(s)</p>`;
   $('repair').onclick=repairAll;$('clear').onclick=()=>{if(!confirm('Remove all parts and wires?'))return;push();st.comps=[];st.wires=[];topo();renderProps();render()};return}
  if(sel.kind==='wire'){P.innerHTML=`<h3>Wire</h3><p class="note">Pick a colour from the toolbar to recolour it.</p><div class="row"><button id="pDel">Delete wire</button></div>`;$('pDel').onclick=delSel;return}
@@ -353,7 +358,7 @@ function renderProps(onlyRead){const P=$('p-part');if(onlyRead){const r=$('rd');
   else if(t==='range')h+=`<div class="fld">${l}<input type="range" min="0" max="1" step="0.01" data-k="${k}" value="${v}"></div>`;
   else if(t==='num')h+=`<div class="fld">${l}<input data-k="${k}" data-t="num" value="${v}" inputmode="decimal"></div>`;
   else h+=`<div class="fld">${l}<select data-k="${k}">${t.map(o=>`<option value="${o}" ${String(v)===o?'selected':''}>${esc((OPTLAB[k]&&OPTLAB[k][o])||o)}</option>`).join('')}</select></div>`}
- h+=`<div class="fld">Size <b id="pzV">${Math.round(PS(c)*100)}%</b></div><input id="pz" type="range" min="50" max="300" step="5" value="${Math.round(PS(c)*100)}" style="width:100%;accent-color:var(--acc)"><div class="row"><button id="pzAll">Use this size for all parts</button><button id="pz1">100%</button></div>`;
+ h+=`<div class="fld">Size <b id="pzV">${Math.round(PS(c)*100)}%</b></div><div style="display:flex;gap:6px;align-items:center"><input id="pz" type="range" min="30" max="400" step="5" value="${Math.round(PS(c)*100)}" style="flex:1;accent-color:var(--acc)"><input id="pzN" type="number" min="30" max="400" value="${Math.round(PS(c)*100)}" style="width:70px;background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:4px 6px">%</div><p class="note">Or drag a blue corner handle, or pinch the part with two fingers.</p><div class="row"><button id="pzAll">Use this size for all parts</button><button id="pz1">100%</button></div>`;
  if(T.two)h+=`<div class="fld">Leg spacing (holes)<input data-span value="${c.span||T.span}" inputmode="numeric"></div>`;
  h+=`<div class="pins">${T.pins.map((p,i)=>`<div>${i+1}. ${esc(p)}</div>`).join('')}</div>`;
  if(c.type==='button')h+=`<div class="row"><button id="press">Hold to press</button></div>`;
@@ -364,7 +369,7 @@ function renderProps(onlyRead){const P=$('p-part');if(onlyRead){const r=$('rd');
  P.innerHTML=h;
  P.querySelectorAll('[data-k]').forEach(i=>{const k=i.dataset.k;const set=()=>{let v=i.value;if(i.dataset.t==='val'){v=parseVal(v);if(!(v>0)){toast('Use values like 470, 4.7k, 1M, 100n, 10u');return}}else if(i.dataset.t==='num'||i.type==='range'){v=+v;if(!isFinite(v))return}else if(v==='true'||v==='false')v=v==='true';else if(k==='pos'||k==='tdiv'||k==='vdiv')v=+v;
    if(i.type!=='range')push();c.props[k]=v;if(k==='tdiv')c._buf=[];save();render();renderProps(true)};i.oninput=i.type==='range'?set:null;i.onchange=set});
- const pz=$('pz');if(pz){let u=0;pz.oninput=()=>{if(!u){push();u=1}c.sc=+pz.value/100;$('pzV').textContent=pz.value+'%';render()};pz.onchange=()=>{u=0;save()};$('pz1').onclick=()=>{push();c.sc=1;save();renderProps();render()};$('pzAll').onclick=()=>{push();st.comps.forEach(q=>q.sc=c.sc);save();render();toast('All parts set to '+Math.round(PS(c)*100)+'%')}}
+ const pz=$('pz');if(pz){let u=0;pz.oninput=()=>{if(!u){push();u=1}c.sc=+pz.value/100;$('pzV').textContent=pz.value+'%';$('pzN').value=pz.value;render()};pz.onchange=()=>{u=0;save()};const pn=$('pzN');pn.oninput=()=>{const v=Math.max(30,Math.min(400,+pn.value));if(!(+pn.value>=30))return;if(!u){push();u=1}c.sc=v/100;$('pzV').textContent=v+'%';pz.value=v;render()};pn.onchange=()=>{u=0;save()};$('pz1').onclick=()=>{push();c.sc=1;save();renderProps();render()};$('pzAll').onclick=()=>{push();st.comps.forEach(q=>q.sc=c.sc);save();render();toast('All parts set to '+Math.round(PS(c)*100)+'%')}}
  const sp=P.querySelector('[data-span]');if(sp)sp.onchange=()=>{const n=Math.round(+sp.value);if(n>=1&&n<=12){push();c.span=n;topo();render()}};
  if($('pRot'))$('pRot').onclick=rotateSel;$('pDel').onclick=delSel;if($('pFix'))$('pFix').onclick=()=>{delete c.burnt;delete c.blown;simDirty=true;save();renderProps();render()};
  if($('press')){const b=$('press');b.onpointerdown=()=>{c._pressed=true};b.onpointerup=b.onpointerleave=()=>{c._pressed=false}}}
