@@ -136,6 +136,9 @@ textarea{width:100%;height:90px;margin-top:8px;font-size:13px;border-radius:10px
 .rp .dw{border:1px solid #999;text-align:center;background:#0d1626}.rp .dw svg{width:auto;max-width:100%;height:150mm;display:inline-block}
 .rp table{border-collapse:collapse;width:100%;font-size:11px}.rp th,.rp td{border:1px solid #bbb;padding:3px 6px;text-align:left;vertical-align:top}.rp th{background:#eee}
 .rp .pg{page-break-before:always;break-before:page}.rp code{font:11px ui-monospace,Consolas,monospace}
+#wait{position:fixed;inset:0;z-index:9;background:radial-gradient(circle at 30% 20%,#17305a,#0b1220 70%);display:none;align-items:center;justify-content:center;padding:20px}#wait.show{display:flex}
+#wait .wbox{width:min(400px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 60px #000a}#wait h2{margin:0;font-size:24px;color:#5fb0ff}#wait p{margin:0;font-size:15px}#wait .wsub{color:var(--muted);font-size:13.5px}
+.ust{font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;margin-left:6px}.ust.pending{background:#5a4510;color:#ffd166}.ust.approved{background:#14532d;color:#86efac}.ust.blocked{background:#5f1d1d;color:#fca5a5}
 #auth .lnk{background:none;border:0;color:#5fb0ff;min-height:36px;padding:4px}
 </style>
 <div id="app">
@@ -176,6 +179,7 @@ textarea{width:100%;height:90px;margin-top:8px;font-size:13px;border-radius:10px
   <p class="acc-line" id="accLine"></p>
   <div class="nrow"><input id="projName" placeholder="Project name" autocomplete="off"><button id="projSave" class="btn-acc">Save</button></div>
   <div class="nrow" style="margin-top:8px"><button id="projNew" style="flex:1">New blank project</button><button id="projCopy" style="flex:1">Save as copy</button><button id="projOut" style="display:none">Sign out</button></div>
+  <button id="projUsers" class="btn-acc" style="display:none;width:100%;margin-top:8px">Users &amp; access</button>
   <div class="plist" id="projList"></div>
 </div></div>
 <div id="printArea"></div>
@@ -188,6 +192,8 @@ textarea{width:100%;height:90px;margin-top:8px;font-size:13px;border-radius:10px
   <button type="button" class="lnk" id="aMode">New here? Create an account</button>
   <button type="button" class="lnk" id="aForgot">Forgot password?</button>
 </form></div>
+<div id="wait"><div class="wbox"><h2>Panel Lab</h2><p id="waitMsg">Your account is waiting for approval.</p><p class="wsub" id="waitSub"></p><div class="nrow"><button id="waitOut" style="flex:1">Sign out</button></div></div></div>
+<div class="sheet" id="shUsers"><div class="in"><div class="shd"><b>Users &amp; access</b><button data-close>Close</button></div><p class="acc-line" id="usrNote"></p><div class="plist" id="usrList"></div></div></div>
 <div class="sheet" id="shPlc"><div class="in" id="plcIn"></div></div>
 <div class="sheet" id="shPrint"><div class="in"><div class="shd"><b>Print &amp; export</b><button data-close>Close</button></div>
   <p style="color:var(--muted);font-size:13px;margin-top:0">The report has a title block, the full panel drawing, the bill of materials, the wiring list and every PLC ladder program.</p>
@@ -229,6 +235,7 @@ window.PANEL_FIREBASE_CONFIG = {
   appId: "1:1075830690299:web:6ec38058637277233c7b5e"
 };
 </script>
+<script src="admins.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1320,7 +1327,7 @@ function renderLib(){const q=$('libQ').value.trim().toLowerCase();let h='';
 $('libQ').oninput=renderLib;renderLib();
 $('wSize').innerHTML=Object.keys(AMP).map(k=>`<option value="${k}" ${k==='1.5'?'selected':''}>${k}mm² ${AMP[k]}A</option>`).join('');
 $('wCol').innerHTML=Object.keys(WC).filter(k=>k!=='air'&&k!=='pipe').map(k=>`<option value="${k}">${WC[k][0]}</option>`).join('');
-$('run').onclick=()=>setRun(!running);
+$('run').onclick=()=>setRun(!running);$('projUsers').onclick=openUsers;
 $('undo').onclick=()=>{if(running){toast('Stop the simulation first');return}const u=undoStack.pop();if(!u){toast('Nothing to undo');return}load(JSON.parse(u),false)};
 $('fit').onclick=fitView;
 $('mCopy').onclick=()=>{const t=snap(),b=$('codeBox');b.style.display='block';b.value=t;try{navigator.clipboard.writeText(t).then(()=>toast('Circuit code copied'),()=>b.select())}catch(e){b.select()}};
@@ -1611,6 +1618,7 @@ async function initClaudeStore(){if(!window.claude||!claude.use)return null;
   async get(id){const d=await col.doc(id).get();return d.exists?{id,...d.data()}:null},
   async put(id,o){await col.doc(id).set(o)},
   async del(id){await col.doc(id).delete()}}}
+let Admin=null;
 async function initFirebase(cfg){
  const base='https://www.gstatic.com/firebasejs/'+FB_V+'/';
  const[A,Au,F]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
@@ -1621,6 +1629,26 @@ async function initFirebase(cfg){
   async put(id,o){await F.setDoc(F.doc(col,id),o)},
   async del(id){await F.deleteDoc(F.doc(col,id))},
   async signOut(){await Au.signOut(auth)}}};
+ const ADMINS=(window.PANEL_ADMINS||[]).map(x=>String(x).trim().toLowerCase());let unsubAcc=null;
+ const isAdm=u=>!!u&&ADMINS.includes(String(u.email||'').toLowerCase());
+ Admin={isAdmin:()=>isAdm(auth.currentUser),verified:()=>!!(auth.currentUser&&auth.currentUser.emailVerified),
+  async sendVerify(){await Au.sendEmailVerification(auth.currentUser)},async refresh(){await auth.currentUser.reload();await auth.currentUser.getIdToken(true)},
+  async list(){const q=await F.getDocs(F.collection(fs,'access'));return q.docs.map(d=>({uid:d.id,...d.data()})).sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1)||(b.requested||0)-(a.requested||0))},
+  async set(uid,status){await F.updateDoc(F.doc(fs,'access',uid),{status,decided:Date.now()})},
+  async del(uid){await F.deleteDoc(F.doc(fs,'access',uid))}};
+ const showWait=(st,u)=>{const w=$('wait');if(st==='approved'){w.classList.remove('show');return}
+  $('waitMsg').innerHTML=st==='blocked'?'Access to Panel Lab was <b>refused</b> for '+esc(u.email)+'.':'Your account <b>'+esc(u.email)+'</b> is waiting for approval.';
+  $('waitSub').textContent=st==='blocked'?'Contact the administrator if you think this is a mistake.':'The administrator will approve you. This page opens by itself as soon as you are approved.';w.classList.add('show')};
+ $('waitOut').onclick=()=>{$('wait').classList.remove('show');Au.signOut(auth)};
+ // resolves once the user may use the app
+ const gate=user=>new Promise(res=>{if(unsubAcc){unsubAcc();unsubAcc=null}
+  if(isAdm(user)){res('admin');return}
+  const ref=F.doc(fs,'access',user.uid);let done=false;
+  unsubAcc=F.onSnapshot(ref,async d=>{if(!d.exists()){try{await F.setDoc(ref,{email:user.email,status:'pending',requested:Date.now()})}catch(e){}showWait('pending',user);return}
+   const st=d.data().status;showWait(st,user);if(st==='approved'&&!done){done=true;res('approved')}
+   if(st!=='approved'&&done){if(running)setRun(false);toast('Your access was removed')}},
+   err=>{if(!done){done=true;$('wait').classList.remove('show');res('open')}});// security rules without access control: everyone may enter
+ });
  let signup=false;
  const msg=c=>({'auth/invalid-email':'That email address is not valid.','auth/missing-password':'Enter your password.','auth/weak-password':'Use at least 6 characters.','auth/email-already-in-use':'An account with this email already exists — sign in instead.','auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'No account with this email.','auth/too-many-requests':'Too many attempts. Wait a minute and try again.','auth/network-request-failed':'No internet connection.'}[c]||'Something went wrong ('+c+').');
  const setMode=()=>{$('aGo').textContent=signup?'Create account':'Sign in';$('aMode').textContent=signup?'Have an account? Sign in':'New here? Create an account';$('authSub').textContent=signup?'Create your account — your projects stay private to you':'Sign in to open your projects';$('aPass').autocomplete=signup?'new-password':'current-password';$('aErr').textContent=''};
@@ -1631,7 +1659,19 @@ async function initFirebase(cfg){
   const em=$('aEmail').value.trim(),pw=$('aPass').value;
   try{if(signup)await Au.createUserWithEmailAndPassword(auth,em,pw);else await Au.signInWithEmailAndPassword(auth,em,pw)}catch(err){$('aErr').textContent=msg(err.code)}finally{$('aGo').disabled=false}};
  setMode();
- Au.onAuthStateChanged(auth,async user=>{if(user){$('auth').classList.remove('show');Store=make(user);await afterLogin()}else{const was=!!Store;Store=null;curProj=null;if(was){if(running)setRun(false);try{localStorage.removeItem('panellab_v1')}catch(e){}undoStack=[];load({comps:[],wires:[]},true)}$('auth').classList.add('show');updAcct()}})}
+ Au.onAuthStateChanged(auth,async user=>{if(user){$('auth').classList.remove('show');const g=await gate(user);Admin.mode=g;Store=make(user);await afterLogin()}else{if(unsubAcc){unsubAcc();unsubAcc=null}$('wait').classList.remove('show');const was=!!Store;Store=null;curProj=null;if(was){if(running)setRun(false);try{localStorage.removeItem('panellab_v1')}catch(e){}undoStack=[];load({comps:[],wires:[]},true)}$('auth').classList.add('show');updAcct()}})}
+
+function openUsers(){if(!Admin||!Admin.isAdmin())return;document.querySelectorAll('.sheet').forEach(x=>x.classList.remove('show'));$('shUsers').classList.add('show');renderUsers()}
+async function renderUsers(){const L=$('usrList'),N=$('usrNote');L.innerHTML='<p style="color:var(--muted)">Loading…</p>';
+ if(!Admin.verified()){N.innerHTML='To manage users, first verify your email address. <button id="uVer" class="btn-acc">Send verification email</button> <button id="uRef">I verified — refresh</button>';
+  $('uVer').onclick=async()=>{try{await Admin.sendVerify();toast('Verification email sent — open it, then tap “I verified”')}catch(e){toast('Could not send: '+e.code)}};$('uRef').onclick=async()=>{await Admin.refresh();renderUsers()}}
+ else N.textContent='New accounts wait here until you approve them. Approved users can open and save their own projects.';
+ try{const us=await Admin.list();if(!us.length){L.innerHTML='<p style="color:var(--muted)">No users have asked for access yet.</p>';return}
+  L.innerHTML=us.map(u=>`<div class="pitem"><div class="pi"><b>${esc(u.email||u.uid)}<span class="ust ${esc(u.status)}">${esc(u.status)}</span></b><span>asked ${u.requested?new Date(u.requested).toLocaleString():'—'}</span></div>${u.status!=='approved'?`<button class="btn-acc" data-ua="${u.uid}">Approve</button>`:''}${u.status!=='blocked'?`<button class="btn-bad" data-ub="${u.uid}">Block</button>`:''}<button data-ud="${u.uid}" title="Remove the request">✕</button></div>`).join('');
+  L.querySelectorAll('[data-ua]').forEach(b=>b.onclick=async()=>{await Admin.set(b.dataset.ua,'approved');renderUsers()});
+  L.querySelectorAll('[data-ub]').forEach(b=>b.onclick=async()=>{await Admin.set(b.dataset.ub,'blocked');renderUsers()});
+  L.querySelectorAll('[data-ud]').forEach(b=>b.onclick=async()=>{await Admin.del(b.dataset.ud);renderUsers()});
+ }catch(e){L.innerHTML=`<p style="color:#ff8a8c">Cannot read the user list (${esc(e.code||e.message)}).</p><p style="color:var(--muted);font-size:13px">The access-control security rules are not active on Firebase yet — until they are, everyone who signs up can use the app.</p>`}}
 function updPname(){const e=$('pname');if(e)e.textContent=curProj&&curProj.name?curProj.name:'Untitled project'}
 function updAcct(){updPname();const b=$('acct');if(!Store){b.textContent=window.PANEL_FIREBASE_CONFIG?'Sign in':'Local';b.title='';return}b.textContent=(Store.name||'?').trim().charAt(0).toUpperCase()||'•';b.title=Store.name;$('stTxt')&&renderOvl()}
 async function afterLogin(){updAcct();let id=null;try{id=localStorage.getItem(curKey())}catch(e){}
@@ -1644,7 +1684,7 @@ async function renderProjects(){const L=$('projList');
   ['projName','projSave','projNew','projCopy'].forEach(i=>$(i).disabled=true);L.innerHTML='';return}
  ['projName','projSave','projNew','projCopy'].forEach(i=>$(i).disabled=false);
  $('accLine').textContent='Signed in as '+Store.name+(Store.kind==='claude'?' · projects are private to you':'')+(curProj?' · editing “'+curProj.name+'”':' · current board is not saved to a project yet');
- $('projOut').style.display=Store.signOut?'':'none';renderProjHead();
+ $('projOut').style.display=Store.signOut?'':'none';$('projUsers').style.display=Admin&&Admin.isAdmin()?'':'none';renderProjHead();
  L.innerHTML='<p style="color:var(--muted)">Loading your projects…</p>';
  const t=setTimeout(()=>{if(L.textContent.startsWith('Loading'))L.innerHTML='<p style="color:#ff8a8c">Your projects can’t be reached right now.</p>'},10000);
  try{projCache=await Store.list();clearTimeout(t);
