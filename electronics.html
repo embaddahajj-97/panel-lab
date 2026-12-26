@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Panel Lab · Electronics</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eceff3,#0b1018);--panel:light-dark(#fff,#111823);--panel2:light-dark(#f3f5f8,#18212f);--line:light-dark(#d5dbe3,#263243);--ink:light-dark(#18212d,#e6edf6);--muted:light-dark(#5d6a7b,#8b9bb0);--acc:#1f6feb;--stage:light-dark(#e3e7ec,#0e141d);--ok:#2b8a3e;--warn:#e8590c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.4 Inter,system-ui,sans-serif}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:var(--panel2);border:1px solid var(--line);border-radius:8px;min-height:32px;padding:4px 10px;cursor:pointer;white-space:nowrap}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button.on{background:#1f6feb1f;border-color:var(--acc);color:var(--acc);font-weight:700}
+.acc{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important;font-weight:700}
+#app{display:flex;flex-direction:column;height:100dvh}
+header{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--line);flex:none;flex-wrap:wrap}
+.logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#2bd47a,#0f8a5f);display:grid;place-items:center;flex:none}
+.logo svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2.2}
+.ttl{line-height:1.15;margin-right:auto}.ttl b{display:block;font-size:14px}.ttl span{font-size:11.5px;color:var(--muted)}
+#run{min-width:92px;font-weight:800}
+#run.going{background:#e03131!important;border-color:#e03131!important;color:#fff!important}
+#clock{font:12px "JetBrains Mono",monospace;color:var(--muted);min-width:64px}
+#ws{flex:1;display:flex;min-height:0;position:relative}
+#pal{width:232px;flex:none;background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;padding:8px}
+#pal input{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 9px;margin-bottom:6px}
+#pal h4{margin:10px 2px 5px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.pg{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.pi{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 3px;min-height:0;font-size:10.5px;line-height:1.15;text-align:center;white-space:normal}
+.pi svg{width:62px;height:34px}
+.pi.on{border-color:var(--acc);background:#1f6feb14}
+#stage{flex:1;position:relative;background:var(--stage);overflow:hidden;touch-action:none}
+#stage svg#sv{position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-select:none}
+.tb{position:absolute;left:8px;top:8px;display:flex;gap:4px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px;box-shadow:0 2px 10px #0002;max-width:calc(100% - 16px)}
+.tb button{min-height:30px;padding:3px 8px;font-size:12.5px}
+.sw{width:20px;height:20px;border-radius:50%;border:2px solid var(--panel);box-shadow:0 0 0 1px var(--line);padding:0;min-height:0;cursor:pointer}
+.sw.on{box-shadow:0 0 0 2px var(--acc)}
+#status{position:absolute;left:8px;bottom:8px;right:8px;display:flex;gap:8px;align-items:center;pointer-events:none}
+#hint{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:5px 10px;font-size:12.5px;max-width:100%;box-shadow:0 2px 8px #0002}
+#warns{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px;max-width:min(380px,60%);pointer-events:auto}
+#warns div{background:#fff4e6;color:#a33b00;border:1px solid #ffc078;border-radius:9px;padding:6px 10px;font-size:12.5px;font-weight:600;box-shadow:0 2px 8px #0002}
+:root[data-theme=dark] #warns div{background:#3b2410;color:#ffc078;border-color:#7a4a1c}
+#side{width:310px;flex:none;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;gap:3px;padding:6px;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;border:0;background:none;min-height:30px}.tabs button.on{background:var(--panel2);color:var(--ink)}
+.pane{flex:1;overflow-y:auto;padding:10px;min-height:0;display:none}.pane.on{display:block}
+.pane h3{font-size:12px;margin:12px 0 6px;color:var(--muted);font-weight:700}.pane h3:first-child{margin-top:0}
+.fld{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:5px 0;font-size:13px}
+.fld input,.fld select{width:130px;background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:4px 7px;font-size:14px}
+.fld input[type=range]{padding:0}
+.rd{font:12px "JetBrains Mono",monospace;background:var(--panel2);border-radius:8px;padding:8px;line-height:1.65;white-space:pre-wrap}
+.note{font-size:12.5px;color:var(--muted)}
+.pins{font-size:12px;color:var(--muted);columns:2;margin:4px 0}
+#code{width:100%;height:46vh;min-height:220px;font:12.5px/1.45 "JetBrains Mono",monospace;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px;resize:vertical;tab-size:2;white-space:pre}
+#serial{font:12px/1.45 "JetBrains Mono",monospace;background:#0b1018;color:#9ef0b0;border-radius:8px;padding:8px;height:52vh;overflow:auto;white-space:pre-wrap;margin:0}
+#serial .err{color:#ff8787}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+#toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:#1f6feb;color:#fff;padding:8px 14px;border-radius:10px;font-weight:600;display:none;z-index:9;max-width:90vw}
+#exDesc{font-size:12.5px}
+.mob{display:none}
+@media(max-width:860px){
+ #pal{position:absolute;left:0;right:0;bottom:0;width:auto;height:46%;z-index:6;border-right:0;border-top:1px solid var(--line);box-shadow:0 -6px 20px #0003;display:none}
+ #pal.show{display:block}.pg{grid-template-columns:repeat(4,1fr)}
+ #side{position:absolute;right:0;top:0;bottom:0;z-index:5;box-shadow:-6px 0 20px #0003;display:none;width:min(340px,92vw)}#side.show{display:flex}
+ .mob{display:inline-block}.ttl span{display:none}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="app">
+<header>
+ <button id="back" style="display:none">← Panel Lab</button>
+ <div class="logo"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></div>
+ <div class="ttl"><b>Panel Lab · Electronics</b><span id="sub">Breadboard, parts and Arduino — build it and test it</span></div>
+ <select id="ex" aria-label="Examples"><option value="">Examples…</option></select>
+ <button id="undo" title="Undo (Ctrl+Z)">Undo</button>
+ <select id="speed" aria-label="Simulation speed"><option value="1">1× real time</option><option value="0.25">0.25× slow</option><option value="0.05">0.05× very slow</option></select>
+ <span id="clock">0.00 s</span>
+ <button id="run" class="acc">▶ Run</button>
+ <button id="bSide" class="mob">Panel</button>
+</header>
+<div id="ws">
+ <aside id="pal"><input id="q" placeholder="Search parts…" aria-label="Search parts"><div id="palList"></div></aside>
+ <main id="stage">
+  <svg id="sv"><defs id="defs"></defs><g id="vp"><g id="gB"></g><g id="gD"></g></g></svg>
+  <div class="tb">
+   <button id="tSel" class="on" title="Select & move (V)">Select</button>
+   <button id="tWire" title="Draw wires (W)">Wire</button>
+   <span id="wcols" style="display:flex;gap:4px;align-items:center;padding:0 4px"></span>
+   <button id="tRot" title="Rotate (R)">Rotate</button>
+   <button id="tDel" title="Delete (Del)">Delete</button>
+   <button id="tFit" title="Fit to screen">Fit</button>
+   <button id="tParts" class="mob acc">+ Parts</button>
+  </div>
+  <div id="warns"></div>
+  <div id="status"><div id="hint">Pick a part on the left, then tap a hole on the breadboard to place it.</div></div>
+ </main>
+ <aside id="side">
+  <div class="tabs"><button data-tab="part" class="on">Part</button><button data-tab="code">Arduino code</button><button data-tab="serial">Serial</button></div>
+  <div class="pane on" id="p-part"></div>
+  <div class="pane" id="p-code"><div id="codeNote" class="note"></div><textarea id="code" spellcheck="false" aria-label="Arduino code"></textarea><div class="row"><button id="upload" class="acc">Upload &amp; run</button><button id="codeReset">Blink example</button></div><div id="cstat" class="note"></div>
+   <h3>Supported</h3><p class="note">setup(), loop(), pinMode, digitalWrite, digitalRead, analogRead, analogWrite (PWM pins 3 5 6 9 10 11), delay, millis, map, constrain, random, tone, Serial.print / println, if / for / while, your own functions and arrays.</p></div>
+  <div class="pane" id="p-serial"><div class="row"><button id="serClr">Clear</button><span class="note" id="serNote">Serial monitor · 9600 baud</span></div><pre id="serial"></pre></div>
+ </aside>
+</div>
+</div>
+<div id="toast"></div>
+<script src="elec-sim.js?v=20261226e"></script>
+<script src="elec-examples.js?v=20261226e"></script>
+<script>
+{
+const $=i=>document.getElementById(i),{BOARDS,C,LEDC,pinsOf,footprint,rotP,fmtR}=ESIM;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2600)};
+const PL=(()=>{try{return parent!==window&&parent.PL_ELEC?parent.PL_ELEC:null}catch(e){return null}})();
+const SI=(v,u)=>{if(v==null||!isFinite(v))return'—';const a=Math.abs(v);const[k,p]=a>=1e6?[1e-6,'M']:a>=1e3?[1e-3,'k']:a>=1||a===0?[1,'']:a>=1e-3?[1e3,'m']:a>=1e-6?[1e6,'µ']:[1e9,'n'];return(+(v*k).toPrecision(3))+' '+p+u};
+const parseVal=s=>{const m=String(s).trim().match(/^([-+]?[\d.]+(?:e[-+]?\d+)?)\s*([pnuµmkKM]?)/);if(!m)return NaN;return +m[1]*({p:1e-12,n:1e-9,u:1e-6,'µ':1e-6,m:1e-3,k:1e3,K:1e3,M:1e6}[m[2]]||1)};
+
+/* ============================== state ============================== */
+let st={boards:[{id:'b1',type:'bb_full',x:0,y:0}],comps:[],wires:[],code:EEX.BLINK},uid=100,undo=[];
+const clean=()=>JSON.stringify(st,(k,v)=>k[0]==='_'?undefined:v);
+const push=()=>{undo.push(clean());if(undo.length>60)undo.shift()};
+let saveT=null;const save=()=>{clearTimeout(saveT);saveT=setTimeout(saveNow,600)};
+const saveNow=()=>{const d=JSON.parse(clean());if(PL)try{PL.set(d)}catch(e){}else try{localStorage.setItem('pl_elec',JSON.stringify(d))}catch(e){}};
+function loadState(d){if(!d||!Array.isArray(d.comps))return false;st={boards:d.boards||[],comps:d.comps.filter(c=>C[c.type]),wires:d.wires||[],code:d.code||EEX.BLINK};
+ st.comps.forEach(c=>c.props=Object.assign({},C[c.type].def,c.props||{}));uid=1+Math.max(100,...[...st.boards,...st.comps,...st.wires].map(o=>+String(o.id).slice(1)||0));return true}
+const nid=p=>p+(uid++);
+let N=null,sim=null,simDirty=true,running=false,simT=0,sel=null,tool='select',placeType=null,ghostRot=0,wireCol='#e03131',view={s:14,x:40,y:40},hover=null,wireStart=null,drag=null,boardsKey='';
+const topo=()=>{N=ESIM.build(st);simDirty=true;save()};
+
+/* ============================== geometry ============================== */
+const EXT={npn:[-0.6,-1.8,2.6,0.6],pnp:[-0.6,-1.8,2.6,0.6],nmos:[-0.6,-3.9,2.6,0.6],pmos:[-0.6,-3.9,2.6,0.6],reg7805:[-0.6,-3.9,2.6,0.6],ams33:[-0.6,-3.9,2.6,0.6],pot:[-0.6,-3.6,4.6,0.6],spdt:[-0.7,-1.4,2.7,0.6],rgb:[-0.6,-2,3.6,0.6],relay:[-0.7,-3.4,4.7,0.6],seg7:[-0.6,-6.6,4.6,0.6]};
+function lbox(c){const T=C[c.type];if(T.two){const s=c.span||T.span,up={ecap:2,led:1.3,lamp:2,buzzer:2.1,motor:2.4,cap:1.1,button:1,rgb:2}[c.type]||0.6;return[-0.5,-Math.max(0.6,up),s+0.5,0.6]}
+ if(EXT[c.type])return EXT[c.type];const f=T.foot;const xs=f.map(p=>p[0]),ys=f.map(p=>p[1]);return[Math.min(...xs)-0.6,Math.min(...ys)-0.6,Math.max(...xs)+0.6,Math.max(...ys)+0.6]}
+function wbox(c){if(C[c.type].free){const[w,h]=FSIZE[c.type];return[c.body[0],c.body[1],c.body[0]+w,c.body[1]+h]}const[a,b,cc,d]=lbox(c),r=((c.rot||0)%4+4)%4;const P=[[a,b],[cc,b],[cc,d],[a,d]].map(([x,y])=>{const q=rotP(x,y,r);return[c.x+q[0],c.y+q[1]]});return[Math.min(...P.map(p=>p[0])),Math.min(...P.map(p=>p[1])),Math.max(...P.map(p=>p[0])),Math.max(...P.map(p=>p[1]))]}
+const FSIZE={bat9:[5.2,2.8],bat2aa:[6,3.2],bat4aa:[6,5],coin:[3,3],liion:[6.6,2.2],supply:[8.5,5.6],meter:[5.2,8],scope:[12.5,8.6]};
+const FTERM={bat9:[[4.9,0.7],[4.9,2.1]],bat2aa:[[5.7,0.8],[5.7,2.4]],bat4aa:[[5.7,1.2],[5.7,3.8]],coin:[[2.6,0.9],[2.6,2.1]],liion:[[6.3,0.6],[6.3,1.6]],supply:[[6.2,4.9],[7.6,4.9]],meter:[[3.7,7.5],[1.5,7.5]],scope:[[3,8.2],[5,8.2],[7,8.2]]};
+
+/* ============================== drawing ============================== */
+const LEG='#a2a9b2';
+const leg=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${LEG}" stroke-width=".11" stroke-linecap="round"/>`;
+const dot=(x,y)=>`<circle cx="${x}" cy="${y}" r=".13" fill="#8c939c"/>`;
+const BAND=['#111','#7b3f00','#e03131','#f76707','#fcc419','#2b8a3e','#1971c2','#7048e8','#868e96','#f8f9fa'];
+function bands(R){if(!(R>0))return['#111','#111','#111'];let e=Math.floor(Math.log10(R))-1,sig=Math.round(R/Math.pow(10,e));if(sig>=100){sig=Math.round(sig/10);e++}return[BAND[Math.floor(sig/10)%10],BAND[sig%10],e>=0?BAND[e]:e===-1?'#c9a227':'#ced4da']}
+const lab=(x,y,t,s,f)=>`<text x="${x}" y="${y}" font-size="${s||.5}" text-anchor="middle" fill="${f||'#fff'}" font-family="Inter,Arial" font-weight="700">${esc(t)}</text>`;
+const glow=(x,y,col,b,r)=>b>0.02?`<circle cx="${x}" cy="${y}" r="${r||1.9}" fill="url(#gl${col.slice(1)})" opacity="${Math.min(1,b)}"/>`:'';
+const mix=(hex,k)=>{const n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,m=v=>Math.round(v*k+40*(1-k));return`rgb(${m(r)},${m(g)},${m(b)})`};
+const info=c=>(sim&&sim.byId[c.id]&&sim.byId[c.id].info)||{};
+const smooth=(c,v)=>{c._b=(c._b??v)*0.75+v*0.25;return c._b};
+function drawTwo(c,I){const s=c.span||C[c.type].span,m=s/2;let o='';const L=(a,b)=>o+=leg(0,0,a,0)+leg(b,0,s,0);
+ switch(c.type){
+ case'res':{const bl=Math.min(2.3,Math.max(1.2,s-0.3)),x0=m-bl/2,b=bands(+c.props.R);L(x0,x0+bl);
+  o+=`<rect x="${x0}" y="-.36" width="${bl}" height=".72" rx=".3" fill="${c.burnt?'#2b2118':'#e9d6ad'}" stroke="${c.burnt?'#111':'#b99a64'}" stroke-width=".05"/>`;if(!c.burnt){o+=[0.22,0.38,0.54].map((f,i)=>`<rect x="${x0+bl*f-0.08}" y="-.36" width=".16" height=".72" fill="${b[i]}"/>`).join('')+`<rect x="${x0+bl*0.8-0.08}" y="-.36" width=".16" height=".72" fill="#c9a227"/>`}else o+=`<circle cx="${m}" cy="-1" r=".5" fill="#8889" /><circle cx="${m+0.4}" cy="-1.6" r=".4" fill="#8887"/>`;
+  if(I.hot&&!c.burnt)o+=`<rect x="${x0-0.1}" y="-.46" width="${bl+0.2}" height=".92" rx=".35" fill="none" stroke="#ff6b00" stroke-width=".12" opacity=".8"/>`;break}
+ case'diode':case'zener':{L(m-0.8,m+0.8);o+=`<rect x="${m-0.8}" y="-.3" width="1.6" height=".6" rx=".12" fill="${c.type==='zener'?'#e8a24a':'#1d1d1f'}"/><rect x="${m+0.45}" y="-.3" width=".2" height=".6" fill="${c.type==='zener'?'#222':'#ced4da'}"/>`;break}
+ case'ind':{L(m-0.9,m+0.9);o+=`<rect x="${m-0.9}" y="-.38" width="1.8" height=".76" rx=".3" fill="#3f8f4f"/>`+[0,1,2,3].map(i=>`<line x1="${m-0.55+i*0.37}" y1="-.38" x2="${m-0.55+i*0.37}" y2=".38" stroke="#bfe3c6" stroke-width=".07"/>`).join('');break}
+ case'fuse':{L(m-0.9,m+0.9);o+=`<rect x="${m-0.9}" y="-.3" width="1.8" height=".6" rx=".2" fill="#dbe7f1" stroke="#9fb3c4" stroke-width=".05"/><rect x="${m-0.9}" y="-.3" width=".3" height=".6" fill="#bfc6cd"/><rect x="${m+0.6}" y="-.3" width=".3" height=".6" fill="#bfc6cd"/>`+(c.blown?`<path d="M${m-0.6},0 L${m-0.1},.05 M${m+0.15},-.05 L${m+0.6},0" stroke="#444" stroke-width=".05"/>`:`<line x1="${m-0.6}" y1="0" x2="${m+0.6}" y2="0" stroke="#666" stroke-width=".05"/>`);break}
+ case'cap':{o+=leg(0,0,m-0.15,-0.6)+leg(s,0,m+0.15,-0.6)+`<ellipse cx="${m}" cy="-.75" rx=".62" ry=".42" fill="#e5892f"/>`+lab(m,-.62,capTxt(+c.props.C),.32,'#4a2500');break}
+ case'ecap':{const r=0.85,cy=-1.15;o+=leg(0,0,m-0.35,cy+0.5)+leg(s,0,m+0.35,cy+0.5)+`<circle cx="${m}" cy="${cy}" r="${r}" fill="${c.burnt?'#333':'#2050a8'}" stroke="#13336e" stroke-width=".06"/><path d="M${m+0.25},${cy-r*0.97} A${r},${r} 0 0 1 ${m+0.25},${cy+r*0.97} Z" fill="#c5cdd8" opacity=".85"/>`+lab(m-0.35,cy+0.18,'+',.55)+lab(m+0.55,cy+0.15,'−',.5,'#13336e');if(I.rev)o+=lab(m,cy-1.1,'REVERSED!',.45,'#e03131');break}
+ case'led':{const col=(LEDC[c.props.color]||LEDC.red).col,b=c.burnt?0:smooth(c,I.bright||0),cx=m,cy=-0.65;o+=leg(0,0,cx-0.22,cy+0.4)+leg(s,0,cx+0.22,cy+0.4)+glow(cx,cy,col,b)+`<circle cx="${cx}" cy="${cy}" r=".55" fill="${c.burnt?'#3a3a3a':b>0.05?col:mix(col,0.45)}" stroke="${mix(col,0.7)}" stroke-width=".06" opacity="${c.burnt?1:0.95}"/><line x1="${cx+0.42}" y1="${cy-0.36}" x2="${cx+0.42}" y2="${cy+0.36}" stroke="${mix(col,0.6)}" stroke-width=".08"/>`+(c.burnt?`<path d="M${cx-0.3},${cy-0.3} l.6,.6 M${cx+0.3},${cy-0.3} l-.6,.6" stroke="#e03131" stroke-width=".1"/>`:'');break}
+ case'button':{L(m-0.75,m+0.75);o+=`<rect x="${m-0.75}" y="-.75" width="1.5" height="1.5" rx=".18" fill="#2a2d33"/><circle cx="${m}" cy="0" r=".46" fill="${c._pressed?'#a51111':'#e03131'}"/>`;break}
+ case'sw':{L(m-0.8,m+0.8);o+=`<rect x="${m-0.8}" y="-.45" width="1.6" height=".9" rx=".15" fill="#30343b"/><line x1="${m}" y1="0" x2="${m+(c.props.on?0.55:-0.55)}" y2="-.75" stroke="#dee2e6" stroke-width=".22" stroke-linecap="round"/>`+lab(m,0.18,c.props.on?'ON':'OFF',.32,c.props.on?'#69db7c':'#adb5bd');break}
+ case'ldr':{L(m-0.55,m+0.55);o+=`<circle cx="${m}" cy="0" r=".55" fill="#e9dca4" stroke="#b9a660" stroke-width=".05"/><path d="M${m-0.35},-.2 h.2 v.4 h.2 v-.4 h.2 v.4" fill="none" stroke="#c0392b" stroke-width=".07"/>`;break}
+ case'ntc':{L(m-0.3,m+0.3);o+=`<circle cx="${m}" cy="0" r=".34" fill="#222"/>`;break}
+ case'lamp':{const b=smooth(c,I.bright||0);o+=leg(0,0,m-0.3,-0.7)+leg(s,0,m+0.3,-0.7)+glow(m,-1.1,'#ffd43b',b,2.4)+`<circle cx="${m}" cy="-1.1" r=".85" fill="${b>0.05?'#fff3bf':'#f1f3f5'}" stroke="#adb5bd" stroke-width=".06" opacity=".95"/><path d="M${m-0.3},-.8 q.15,-.6 .3,0 q.15,-.6 .3,0" fill="none" stroke="${b>0.05?'#f08c00':'#868e96'}" stroke-width=".07"/>`;break}
+ case'buzzer':{o+=leg(0,0,m-0.3,-0.6)+leg(s,0,m+0.3,-0.6)+`<circle cx="${m}" cy="-1.15" r=".95" fill="#1d1f23"/><circle cx="${m}" cy="-1.15" r=".18" fill="#555"/>`+(I.on?`<path d="M${m+1.1},-1.7 q.4,.55 0,1.1 M${m+1.4},-1.95 q.65,.8 0,1.6" fill="none" stroke="#1f6feb" stroke-width=".09"/>`:'')+lab(m-0.55,-1.8,'+',.45);break}
+ case'motor':{const a=c._ang||0;o+=leg(0,0,m-0.3,-0.7)+leg(s,0,m+0.3,-0.7)+`<circle cx="${m}" cy="-1.3" r="1.05" fill="#9aa3ad" stroke="#6b737c" stroke-width=".06"/><g transform="rotate(${a} ${m} -1.3)"><path d="M${m},-1.3 l0,-.9 M${m},-1.3 l.78,.45 M${m},-1.3 l-.78,.45" stroke="#343a40" stroke-width=".22" stroke-linecap="round"/></g><circle cx="${m}" cy="-1.3" r=".16" fill="#212529"/>`+lab(m-0.85,-2.15,'M',.5,'#343a40');break}
+ }return o+dot(0,0)+dot(s,0)}
+const capTxt=v=>v>=1e-6?+(v*1e6).toPrecision(3)+'µ':v>=1e-9?+(v*1e9).toPrecision(3)+'n':+(v*1e12).toPrecision(3)+'p';
+function drawRigid(c,I){const T=C[c.type];if(T.two)return drawTwo(c,I);const f=T.foot;let o='';
+ const pinsDots=()=>f.map(([x,y])=>`<rect x="${x-0.13}" y="${y-0.13}" width=".26" height=".26" fill="#c0c6cd"/>`).join('');
+ switch(c.type){
+ case'npn':case'pnp':o=f.map(([x])=>leg(x,0,x,-0.5)).join('')+`<path d="M-.15,-.45 H2.15 V-1 A1.15,.8 0 0 0 -.15,-1 Z" fill="#1f2125"/>`+lab(1,-.8,c.type==='npn'?'BC547':'BC557',.38,'#ced4da')+lab(0,.75,'C',.38,'#868e96')+lab(1,.75,'B',.38,'#868e96')+lab(2,.75,'E',.38,'#868e96');break;
+ case'nmos':case'pmos':case'reg7805':case'ams33':{const t={nmos:'IRLZ44N',pmos:'IRF9540',reg7805:'7805',ams33:'AMS1117'}[c.type];o=f.map(([x])=>leg(x,0,x,-0.6)).join('')+`<rect x="-.45" y="-2.5" width="2.9" height="1.95" rx=".12" fill="#1f2125"/><rect x="-.45" y="-3.8" width="2.9" height="1.35" rx=".1" fill="#c3c9d0"/><circle cx="1" cy="-3.15" r=".32" fill="#868e96"/>`+lab(1,-1.35,t,.42,'#ced4da')+lab(0,.75,T.pins[0][0],.38,'#868e96')+lab(1,.75,T.pins[1][0],.38,'#868e96')+lab(2,.75,T.pins[2][0],.38,'#868e96');break}
+ case'pot':{const a=-135+270*(+c.props.pos);o=f.map(([x])=>leg(x,0,x,-0.6)).join('')+`<rect x="-.5" y="-3.5" width="5" height="2.95" rx=".25" fill="#2468c4"/><circle cx="2" cy="-2" r="1.05" fill="#e9ecef" stroke="#adb5bd" stroke-width=".06"/><line x1="2" y1="-2" x2="${2+0.85*Math.sin(a*Math.PI/180)}" y2="${-2-0.85*Math.cos(a*Math.PI/180)}" stroke="#343a40" stroke-width=".16" stroke-linecap="round"/>`+lab(4,-2.9,fmtR(+c.props.R).replace(' ',''),.4);break}
+ case'spdt':{const p=+c.props.pos;o=f.map(([x])=>leg(x,0,x,-0.4)).join('')+`<rect x="-.6" y="-1.3" width="3.2" height=".95" rx=".15" fill="#30343b"/><rect x="${p?1.15:-0.25}" y="-1.2" width="1.1" height=".75" rx=".1" fill="#dee2e6"/>`;break}
+ case'rgb':{const b=(I.b||[0,0,0]).map((v,i)=>smooth2(c,i,v)),col=`rgb(${Math.round(60+195*Math.min(1,b[0]))},${Math.round(60+195*Math.min(1,b[1]))},${Math.round(60+195*Math.min(1,b[2]))})`,mx=Math.max(...b);o=f.map(([x])=>leg(x,0,1.5,-0.9)).join('')+(mx>0.03?`<circle cx="1.5" cy="-1.3" r="2.2" fill="${col}" opacity="${Math.min(.55,mx*.5)}" filter="url(#blur)"/>`:'')+`<circle cx="1.5" cy="-1.3" r=".75" fill="${mx>0.03?col:'#e9ecef'}" stroke="#adb5bd" stroke-width=".06" opacity=".95"/>`+lab(0,.75,'R',.38,'#e03131')+lab(1,.75,'−',.45,'#868e96')+lab(2,.75,'G',.38,'#2b8a3e')+lab(3,.75,'B',.38,'#1971c2');break}
+ case'relay':{o=f.map(([x])=>leg(x,0,x,-0.5)).join('')+`<rect x="-.6" y="-3.3" width="5.2" height="2.85" rx=".2" fill="#1c5fbf"/>`+lab(2,-2.15,'RELAY 5V',.52)+lab(2,-1.3,(I.on?'● CLOSED':'○ open'),.42,I.on?'#8ce99a':'#a5d8ff')+['C1','C2','COM','NO','NC'].map((t,i)=>lab(i,.75,t,.3,'#868e96')).join('');break}
+ case'seg7':{const b=(I.b||[]).map((v,i)=>smooth2(c,i,v)),on=i=>b[i]>0.05?'#ff3b30':'#3a2224';
+  // order a b c d e f g dp
+  const S=[[0.9,-5.35,2.2,0.32],[3.15,-5.1,0.32,1.95],[3.15,-2.75,0.32,1.95],[0.9,-0.95,2.2,0.32],[0.6,-2.75,0.32,1.95],[0.6,-5.1,0.32,1.95],[0.9,-3.15,2.2,0.32]];
+  o=`<rect x="-.45" y="-5.75" width="4.9" height="5.5" rx=".2" fill="#1b1b1d"/>`+S.map((r,i)=>`<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx=".1" fill="${on(i)}"/>`).join('')+`<circle cx="3.85" cy="-.8" r=".2" fill="${on(7)}"/>`+(Math.max(0,...b)>0.05?`<rect x=".4" y="-5.6" width="3.3" height="5.1" fill="#ff3b30" opacity=".12" filter="url(#blur)"/>`:'');break}
+ default:{// DIP ICs
+  const n=f.length,w=n/2;o=`<rect x="-.42" y="-2.62" width="${w-1+0.84}" height="2.24" rx=".14" fill="#1c1c1e"/><path d="M-.42,-1.85 a.35,.35 0 0 1 0,.7" fill="#3a3a3c"/><circle cx="-.05" cy="-.75" r=".13" fill="#555"/>`+lab((w-1)/2,-1.35,{ic555:'NE555',lm358:'LM358',and7408:'74HC08',or7432:'74HC32',nand7400:'74HC00',xor7486:'74HC86',not7404:'74HC04'}[c.type]||'IC',.55,'#dee2e6');
+  if(c.type==='ic555'&&I.out)o+=lab((w-1)/2,-.75,'OUT '+I.out,.36,I.out==='HIGH'?'#8ce99a':'#868e96');}
+ }return o+pinsDots()}
+const smooth2=(c,i,v)=>{c._bb=c._bb||[];c._bb[i]=(c._bb[i]??v)*0.75+v*0.25;return c._bb[i]};
+function lead(x1,y1,x2,y2,col){const dx=x2-x1,dy=y2-y1;return`<path d="M${x1},${y1} C${x1},${y1+Math.max(2,Math.abs(dy)*0.5)} ${x2},${y2-Math.max(1.5,Math.abs(dy)*0.3)} ${x2},${y2}" fill="none" stroke="${col}" stroke-width=".2" stroke-linecap="round"/><circle cx="${x2}" cy="${y2}" r=".22" fill="${col}"/>`}
+function drawFree(c,I){const[bx,by]=c.body,[w,h]=FSIZE[c.type],T=FTERM[c.type].map(([x,y])=>[bx+x,by+y]);let o=`<g transform="translate(${bx},${by})">`;
+ switch(c.type){
+ case'bat9':o+=`<rect width="${w}" height="${h}" rx=".25" fill="#212529"/><rect x="${w*0.55}" width="${w*0.45-0.5}" height="${h}" fill="#f08c00"/><rect x="${w-0.5}" y=".35" width=".5" height=".7" fill="#ced4da"/><rect x="${w-0.5}" y="1.75" width=".5" height=".7" fill="#ced4da"/>`+lab(w*0.27,h/2+0.35,'9V',1)+lab(w-0.95,1.05,'+',.6,'#212529')+lab(w-0.95,2.45,'−',.6,'#212529');break;
+ case'bat2aa':case'bat4aa':{const n=c.type==='bat2aa'?2:4;o+=`<rect width="${w}" height="${h}" rx=".3" fill="#2b2d31"/>`;for(let i=0;i<n;i++)o+=`<rect x=".35" y="${0.3+i*(h-0.6)/n}" width="${w-1}" height="${(h-0.6)/n-0.15}" rx=".3" fill="${i%2?'#c92a2a':'#1c7ed6'}"/>`;o+=lab(w/2-0.3,h/2+0.3,c.type==='bat2aa'?'2×AA 3V':'4×AA 6V',.7);break}
+ case'coin':o+=`<circle cx="1.5" cy="1.5" r="1.45" fill="#ced4da" stroke="#868e96" stroke-width=".08"/>`+lab(1.5,1.75,'CR2032',.42,'#343a40');break;
+ case'liion':o+=`<rect width="${w}" height="${h}" rx=".9" fill="#1c7ed6"/><rect x="${w-0.4}" y=".5" width=".4" height="1.2" fill="#ced4da"/>`+lab(w/2,h/2+0.3,'18650 3.7V',.65);break;
+ case'supply':o+=`<rect width="${w}" height="${h}" rx=".35" fill="#495057"/><rect x=".4" y=".4" width="${w-0.8}" height="2.2" rx=".2" fill="#0b1f12"/>`+`<text x="1" y="1.9" font-size="1.05" fill="#69db7c" font-family="JetBrains Mono,monospace">${(+c.props.V).toFixed(2)}V</text><text x="${w-0.7}" y="1.9" font-size=".8" fill="#ffd43b" text-anchor="end" font-family="JetBrains Mono,monospace">${Math.abs(I.i||0).toFixed(3)}A</text>`+`<circle cx="2" cy="4.1" r=".9" fill="#ced4da"/><circle cx="6.2" cy="4.9" r=".45" fill="#e03131"/><circle cx="7.6" cy="4.9" r=".45" fill="#212529"/>`+lab(4,3.9,'POWER',.42,'#dee2e6');break;
+ case'meter':{const v=I.reading,m=c.props.mode;o+=`<rect width="${w}" height="${h}" rx=".5" fill="#f2c94c" stroke="#b08800" stroke-width=".08"/><rect x=".45" y=".5" width="${w-0.9}" height="2.2" rx=".15" fill="#b8c4a0"/>`+`<text x="${w-0.7}" y="2.1" font-size="1.05" text-anchor="end" fill="#1d2318" font-family="JetBrains Mono,monospace">${running&&v!=null?(m==='A'?SI(v,'A'):(v>=0?' ':'')+v.toFixed(Math.abs(v)<10?3:2)):'----'}</text>`+lab(1.1,1.2,m==='A'?'DC A':'DC V',.38,'#1d2318')+`<circle cx="${w/2}" cy="4.6" r="1.1" fill="#343a40"/>`+lab(w/2,4.75,m==='A'?'A':'V⎓',.55)+`<circle cx="3.7" cy="7.5" r=".33" fill="#e03131"/><circle cx="1.5" cy="7.5" r=".33" fill="#212529"/>`;break}
+ case'scope':{const sx=0.5,sy=0.5,sw=w-1,sh=h-1.6,buf=c._buf||[],td=+c.props.tdiv||0.2,vd=+c.props.vdiv||2;o+=`<rect width="${w}" height="${h}" rx=".4" fill="#25292e"/><rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" fill="#06140c"/>`;
+  for(let i=1;i<10;i++)o+=`<line x1="${sx+sw*i/10}" y1="${sy}" x2="${sx+sw*i/10}" y2="${sy+sh}" stroke="#1c3a28" stroke-width=".03"/>`;for(let i=1;i<8;i++)o+=`<line x1="${sx}" y1="${sy+sh*i/8}" x2="${sx+sw}" y2="${sy+sh*i/8}" stroke="${i===4?'#2f5c40':'#1c3a28'}" stroke-width=".03"/>`;
+  if(buf.length>1){const t1=buf[buf.length-1][0],t0=t1-td*10,X=t=>sx+sw*(t-t0)/(td*10),Yv=v=>Math.max(sy,Math.min(sy+sh,sy+sh/2-v/vd*sh/8));for(const[k,col]of[[1,'#ffd43b'],[2,'#22b8cf']])o+=`<polyline points="${buf.map(p=>X(p[0]).toFixed(2)+','+Yv(p[k]).toFixed(2)).join(' ')}" fill="none" stroke="${col}" stroke-width=".07"/>`}
+  o+=`<text x="${sx+0.2}" y="${sy+sh+0.75}" font-size=".5" fill="#ffd43b" font-family="JetBrains Mono,monospace">CH1 ${SI(I.v1,'V')}</text><text x="${sx+4.2}" y="${sy+sh+0.75}" font-size=".5" fill="#22b8cf" font-family="JetBrains Mono,monospace">CH2 ${SI(I.v2,'V')}</text><text x="${sx+sw}" y="${sy+sh+0.75}" font-size=".45" fill="#adb5bd" text-anchor="end" font-family="JetBrains Mono,monospace">${td}s/div ${vd}V/div</text>`;break}
+ }o+='</g>';const cols=c.type==='scope'?['#ffd43b','#22b8cf','#212529']:['#e03131','#212529'];c.p.forEach((p,i)=>o+=lead(T[i][0],T[i][1],p[0],p[1],cols[i]));return o}
+function boardSvg(b){const B=BOARDS[b.type];let o=`<g transform="translate(${b.x},${b.y})">`;const H=B.holes();
+ if(b.type==='bb_full'||b.type==='bb_half'){const w=B.w;o+=`<rect x=".2" y="0" width="${w-0.4}" height="19.6" rx=".6" fill="#f6f3ec" stroke="#d6cfbf" stroke-width=".08"/><rect x=".6" y="9.15" width="${w-1.2}" height=".7" rx=".2" fill="#e4ddcd"/>`;
+  for(const[y,c]of[[0.45,'#e03131'],[2.55,'#1971c2'],[16.45,'#e03131'],[18.55,'#1971c2']])o+=`<line x1="2.3" y1="${y}" x2="${w-2.3}" y2="${y}" stroke="${c}" stroke-width=".09"/>`;
+  o+=lab(1.4,1.25,'+',.7,'#e03131')+lab(1.4,2.3,'−',.75,'#1971c2')+lab(1.4,17.25,'+',.7,'#e03131')+lab(1.4,18.3,'−',.75,'#1971c2');
+  for(const[r,y]of[['a',4],['b',5],['c',6],['d',7],['e',8],['f',11],['g',12],['h',13],['i',14],['j',15]])o+=lab(0.95,y+0.18,r,.48,'#9a9184')+lab(w-0.95,y+0.18,r,.48,'#9a9184');
+  const cols=b.type==='bb_full'?63:30;for(let c=1;c<=cols;c++)if(c===1||c%5===0)o+=lab(c+1,3.25,c,.42,'#9a9184')+lab(c+1,16.05,c,.42,'#9a9184');
+  o+=H.map(h=>`<rect x="${h.x-0.17}" y="${h.y-0.17}" width=".34" height=".34" rx=".06" fill="#4c525a"/>`).join('')}
+ else if(b.type==='perf'||b.type==='strip'){o+=`<rect width="${B.w}" height="${B.h}" rx=".4" fill="#c9a065" stroke="#a07b44" stroke-width=".08"/>`;if(b.type==='strip')for(let y=1;y<=20;y++)o+=`<rect x=".55" y="${y-0.36}" width="${B.w-1.1}" height=".72" fill="#cf7b3e"/>`;o+=H.map(h=>(b.type==='perf'?`<circle cx="${h.x}" cy="${h.y}" r=".3" fill="#d58b4c"/>`:'')+`<circle cx="${h.x}" cy="${h.y}" r=".11" fill="#3b2a16"/>`).join('')}
+ else if(b.type==='uno'){o+=`<rect width="${B.w}" height="${B.h}" rx=".9" fill="#0f7f8c" stroke="#0a5d67" stroke-width=".1"/><rect x="-1.4" y="2.6" width="4.6" height="3.8" rx=".2" fill="#c3c9cf"/><rect x="-1" y="13.6" width="4" height="3.8" rx=".3" fill="#212529"/>`+
+  `<rect x="10.5" y="10.6" width="13" height="3.3" rx=".2" fill="#1c1c1e"/>`+lab(17,12.6,'ATMEGA328P',.6,'#868e96')+`<text x="9" y="8.2" font-size="2.2" fill="#fff" font-family="Inter,Arial" font-weight="800" font-style="italic">UNO</text><text x="9" y="9.3" font-size=".75" fill="#d8f3f6" font-family="Inter,Arial" font-weight="700">ARDUINO</text>`+
+  `<rect x="7.45" y=".45" width="10.1" height="1.1" fill="#16181b"/><rect x="18.45" y=".45" width="8.1" height="1.1" fill="#16181b"/><rect x="9.45" y="19.45" width="7.1" height="1.1" fill="#16181b"/><rect x="17.45" y="19.45" width="6.1" height="1.1" fill="#16181b"/><circle cx="3" cy="1.6" r=".55" fill="#c9cdd2"/>`;
+  ESIM.UNO_TOP.forEach(([l,x])=>o+=`<text x="${x+0.15}" y="2.1" font-size=".42" fill="#fff" font-family="Inter,Arial" transform="rotate(90 ${x+0.15} 2.1)">${l.replace(/^D/,'~'.repeat(['D3','D5','D6','D9','D10','D11'].includes(l)?1:0))}</text>`);
+  ESIM.UNO_BOT.forEach(([l,x])=>o+=`<text x="${x+0.15}" y="18.9" font-size=".42" fill="#fff" font-family="Inter,Arial" text-anchor="end" transform="rotate(90 ${x+0.15} 18.9)">${l}</text>`);
+  o+=H.map(h=>`<rect x="${h.x-0.2}" y="${h.y-0.2}" width=".4" height=".4" fill="#000" stroke="#555" stroke-width=".04"/>`).join('')}
+ return o+'</g>'}
+
+/* ============================== render ============================== */
+const sv=$('sv');
+function defs(){let d='<filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".5"/></filter>';const cols=new Set([...Object.values(LEDC).map(l=>l.col),'#ffd43b']);for(const c of cols)d+=`<radialGradient id="gl${c.slice(1)}"><stop offset="0" stop-color="${c}" stop-opacity=".9"/><stop offset=".35" stop-color="${c}" stop-opacity=".45"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;$('defs').innerHTML=d}
+function wirePath(w){const[x1,y1]=w.a,[x2,y2]=w.b,dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,k=Math.min(1.6,L*0.18),mx=(x1+x2)/2-dy/L*k,my=(y1+y2)/2+dx/L*k-Math.min(1.2,L*0.08);return`M${x1},${y1} Q${mx},${my} ${x2},${y2}`}
+function render(){$('vp').setAttribute('transform',`translate(${view.x},${view.y}) scale(${view.s})`);
+ const bk=JSON.stringify(st.boards);if(bk!==boardsKey){boardsKey=bk;$('gB').innerHTML=st.boards.map(boardSvg).join('')}
+ let o='';
+ // net highlight
+ if(hover&&hover.net!=null&&hover.net>=0&&N){const keys=N.groups.get(hover.net)||[];if(keys.length>1)o+=keys.map(k=>{const[x,y]=k.split(',').map(Number);return`<circle cx="${x}" cy="${y}" r=".3" fill="none" stroke="#2bd47a" stroke-width=".1"/>`}).join('')}
+ // Arduino on-board LEDs
+ for(const b of st.boards)if(b.type==='uno'){const p13=ard.pins[13],on13=p13&&p13.mode===1&&(p13.pwm!=null?p13.pwm>10:p13.val),pw=running;o+=`<rect x="${b.x+7.4}" y="${b.y+3.6}" width=".9" height=".55" rx=".1" fill="${on13&&pw?'#ffd43b':'#6b5a1e'}"/>`+lab(b.x+7.85,b.y+3.35,'L',.45)+`<rect x="${b.x+23.5}" y="${b.y+7.6}" width=".9" height=".55" rx=".1" fill="${pw?'#51cf66':'#24502c'}"/>`+lab(b.x+23.95,b.y+7.35,'ON',.42)+(pw&&on13?glow(b.x+7.85,b.y+3.9,'#ffd43b',0.8,1.2):'')}
+ for(const w of st.wires){const s=sel&&sel.kind==='wire'&&sel.id===w.id;o+=`<path d="${wirePath(w)}" fill="none" stroke="${s?'#1f6feb':'#0006'}" stroke-width="${s?0.5:0.36}" stroke-linecap="round"/><path d="${wirePath(w)}" fill="none" stroke="${w.color||'#2f6fdf'}" stroke-width=".26" stroke-linecap="round"/><circle cx="${w.a[0]}" cy="${w.a[1]}" r=".2" fill="${w.color}"/><circle cx="${w.b[0]}" cy="${w.b[1]}" r=".2" fill="${w.color}"/>`}
+ const rigid=st.comps.filter(c=>!C[c.type].free),free=st.comps.filter(c=>C[c.type].free);
+ for(const c of rigid){const I=info(c);o+=`<g transform="translate(${c.x},${c.y}) rotate(${90*(c.rot||0)})">${drawRigid(c,I)}</g>`}
+ for(const c of free)o+=drawFree(c,info(c));
+ if(sel&&sel.kind==='comp'){const c=byId(sel.id);if(c){const b=wbox(c);o+=`<rect x="${b[0]-0.2}" y="${b[1]-0.2}" width="${b[2]-b[0]+0.4}" height="${b[3]-b[1]+0.4}" rx=".3" fill="none" stroke="#1f6feb" stroke-width=".12" stroke-dasharray=".4 .25"/>`;if(C[c.type].free)o+=c.p.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r=".45" fill="none" stroke="#1f6feb" stroke-width=".1"/>`).join('')}}
+ if(sel&&sel.kind==='board'){const b=st.boards.find(x=>x.id===sel.id);if(b){const B=BOARDS[b.type];o+=`<rect x="${b.x-0.3}" y="${b.y-0.3}" width="${B.w+0.6}" height="${B.h+0.6}" rx=".6" fill="none" stroke="#1f6feb" stroke-width=".14" stroke-dasharray=".5 .3"/>`}}
+ // ghost / wire preview
+ if(hover&&tool==='place'&&placeType){const g=ghostComp(hover.g);if(g){o+=`<g opacity=".55">`+(BOARDS[placeType]?boardSvg(g):C[placeType].free?drawFree(g,{}):`<g transform="translate(${g.x},${g.y}) rotate(${90*(g.rot||0)})">${drawRigid(g,{})}</g>`)+`</g>`}}
+ if(tool==='wire'&&wireStart&&hover)o+=`<path d="${wirePath({a:wireStart,b:hover.g})}" fill="none" stroke="${wireCol}" stroke-width=".26" stroke-dasharray=".5 .3" stroke-linecap="round"/>`;
+ if(hover&&(tool!=='select'||hover.hole)){const[x,y]=hover.g;o+=`<circle cx="${x}" cy="${y}" r=".38" fill="none" stroke="${hover.hole?'#1f6feb':'#adb5bd'}" stroke-width=".1"/>`}
+ $('gD').innerHTML=o;$('clock').textContent=simT.toFixed(2)+' s'}
+
+/* ============================== helpers ============================== */
+const byId=id=>st.comps.find(c=>c.id===id);
+const S2W=(X,Y)=>[(X-view.x)/view.s,(Y-view.y)/view.s];
+function ghostComp(g){const T=C[placeType];if(BOARDS[placeType])return{id:'ghost',type:placeType,x:g[0],y:g[1]};if(!T)return null;
+ if(T.free){const n=T.pins.length,p=Array.from({length:n},(_,i)=>[g[0]+i*2,g[1]]),[w,h]=FSIZE[placeType];return{id:'ghost',type:placeType,p,body:[g[0]-w-2,g[1]-h-3],props:{...T.def}}}
+ return{id:'ghost',type:placeType,x:g[0],y:g[1],rot:ghostRot,span:T.two?T.span:undefined,props:{...T.def}}}
+function holeInfo(g){const k=g[0]+','+g[1];const h=N&&N.holes.get(k);let pin=null;for(const c of st.comps){const P=pinsOf(c);const i=P.findIndex(p=>p[0]===g[0]&&p[1]===g[1]);if(i>=0){pin={c,i};break}}return{hole:h||null,pin,net:N?N.net(k):-1}}
+function hitTest(w){const[x,y]=w;
+ for(let i=st.comps.length-1;i>=0;i--){const c=st.comps[i];if(!C[c.type].free)continue;const k=c.p.findIndex(p=>Math.hypot(p[0]-x,p[1]-y)<0.55);if(k>=0)return{kind:'comp',id:c.id,pin:k};const b=wbox(c);if(x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3])return{kind:'comp',id:c.id,body:true}}
+ for(let i=st.comps.length-1;i>=0;i--){const c=st.comps[i];if(C[c.type].free)continue;const b=wbox(c);if(x>=b[0]-0.1&&x<=b[2]+0.1&&y>=b[1]-0.1&&y<=b[3]+0.1)return{kind:'comp',id:c.id}}
+ for(let i=st.wires.length-1;i>=0;i--){const w=st.wires[i],[x1,y1]=w.a,[x2,y2]=w.b,dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,k=Math.min(1.6,L*0.18),mx=(x1+x2)/2-dy/L*k,my=(y1+y2)/2+dx/L*k-Math.min(1.2,L*0.08);
+  for(let t=0;t<=1;t+=0.05){const px=(1-t)*(1-t)*x1+2*(1-t)*t*mx+t*t*x2,py=(1-t)*(1-t)*y1+2*(1-t)*t*my+t*t*y2;if(Math.hypot(px-x,py-y)<0.4&&Math.hypot(x-x1,y-y1)>0.35&&Math.hypot(x-x2,y-y2)>0.35)return{kind:'wire',id:w.id}}}
+ for(let i=st.boards.length-1;i>=0;i--){const b=st.boards[i],B=BOARDS[b.type];if(x>=b.x&&x<=b.x+B.w&&y>=b.y&&y<=b.y+B.h)return{kind:'board',id:b.id}}return null}
+
+/* ============================== tools ============================== */
+function setTool(t,type){tool=t;placeType=type||null;wireStart=null;$('tSel').classList.toggle('on',t==='select');$('tWire').classList.toggle('on',t==='wire');document.querySelectorAll('.pi').forEach(b=>b.classList.toggle('on',b.dataset.t===placeType));hint();render()}
+function hint(){let h;if(tool==='place'){const T=C[placeType]||BOARDS[placeType];h=`Placing ${T.n} — tap a hole for ${C[placeType]&&!C[placeType].free&&!BOARDS[placeType]?'its first pin ('+C[placeType].pins[0]+')':'its position'}. R = rotate · Esc = cancel`}else if(tool==='wire')h=wireStart?'Tap the second hole to finish the wire (Esc to cancel)':'Wire: tap (or drag from) the first hole';else h=running?'Running — press buttons, flip switches, turn knobs. Hover a hole to see its voltage.':'Select: drag parts to move them · drag empty space to pan · tap a hole to see what it connects to';$('hint').textContent=h}
+function place(g){push();if(BOARDS[placeType]){st.boards.push({id:nid('b'),type:placeType,x:g[0],y:g[1]});setTool('select');topo();sel=null;renderProps();return}
+ const gc=ghostComp(g),c={id:nid('c'),type:placeType,props:{...C[placeType].def}};if(C[placeType].free){c.p=gc.p;c.body=gc.body}else{c.x=gc.x;c.y=gc.y;c.rot=gc.rot;if(C[placeType].two)c.span=C[placeType].span}
+ st.comps.push(c);sel={kind:'comp',id:c.id};setTool('select');topo();renderProps();toast(C[c.type].n+' placed')}
+function rotateSel(){if(tool==='place'){ghostRot=(ghostRot+1)%4;render();return}if(!sel||sel.kind!=='comp')return;const c=byId(sel.id);if(!c||C[c.type].free)return;push();c.rot=((c.rot||0)+1)%4;topo();render()}
+function delSel(){if(!sel)return;push();if(sel.kind==='comp')st.comps=st.comps.filter(c=>c.id!==sel.id);if(sel.kind==='wire')st.wires=st.wires.filter(w=>w.id!==sel.id);if(sel.kind==='board')st.boards=st.boards.filter(b=>b.id!==sel.id);sel=null;topo();renderProps();render()}
+function fit(){const R=$('stage').getBoundingClientRect();let b=[1e9,1e9,-1e9,-1e9];const add=(x0,y0,x1,y1)=>{b=[Math.min(b[0],x0),Math.min(b[1],y0),Math.max(b[2],x1),Math.max(b[3],y1)]};
+ st.boards.forEach(o=>{const B=BOARDS[o.type];add(o.x,o.y,o.x+B.w,o.y+B.h)});st.comps.forEach(c=>{const q=wbox(c);add(...q);pinsOf(c).forEach(p=>add(p[0],p[1],p[0],p[1]))});if(b[0]>b[2])b=[0,0,66,20];
+ const pad=2,top=60;view.s=Math.max(4,Math.min(40,Math.min((R.width-20)/(b[2]-b[0]+pad*2),(R.height-top-50)/(b[3]-b[1]+pad*2))));view.x=R.width/2-(b[0]+b[2])/2*view.s;view.y=top+(R.height-top-40)/2-(b[1]+b[3])/2*view.s;render()}
+
+/* ============================== pointer ============================== */
+const ptrs=new Map();let pinch=null,down=null;
+const stg=$('stage');
+sv.addEventListener('pointerdown',e=>{sv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.offsetX,e.offsetY]);
+ if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),s:view.s,cx:(a[0]+b[0])/2,cy:(a[1]+b[1])/2,vx:view.x,vy:view.y};down=null;drag=null;return}
+ const w=S2W(e.offsetX,e.offsetY),g=[Math.round(w[0]),Math.round(w[1])];down={x:e.offsetX,y:e.offsetY,w,g,moved:false,btn:e.button};
+ if(e.button===1||e.button===2){drag={pan:true,vx:view.x,vy:view.y};return}
+ if(tool==='wire'){if(!wireStart){wireStart=g;down.wireNew=true}render();return}
+ if(tool==='place')return;
+ const h=hitTest(w);
+ if(tool==='delete'){if(h){sel=h;delSel()}return}
+ if(h&&h.kind==='comp'&&running){const c=byId(h.id);if(c.type==='button'){c._pressed=true;drag={press:c};return}if(c.type==='sw'){c.props.on=!c.props.on;save();renderProps();return}if(c.type==='spdt'){c.props.pos=+c.props.pos?0:1;save();renderProps();return}if(c.type==='pot'){drag={pot:c,x0:e.offsetX,p0:+c.props.pos};return}}
+ if(h){sel={kind:h.kind,id:h.id};renderProps();
+  if(h.kind==='comp'){const c=byId(h.id);drag={c,pin:h.pin,body:h.body,g0:g,orig:JSON.parse(JSON.stringify(c)),before:clean()}}
+  else if(h.kind==='board'){const b=st.boards.find(x=>x.id===h.id),B=BOARDS[b.type],inside=k=>{const[x,y]=k;return x>=b.x&&x<=b.x+B.w&&y>=b.y&&y<=b.y+B.h};
+   drag={b,g0:g,ob:{x:b.x,y:b.y},before:clean(),comps:st.comps.filter(c=>pinsOf(c).every(inside)).map(c=>({c,o:JSON.parse(JSON.stringify(c))})),wires:st.wires.map(w=>({w,a:inside(w.a)?w.a.slice():null,b:inside(w.b)?w.b.slice():null})).filter(x=>x.a||x.b)}}
+  else drag=null}
+ else{sel=null;renderProps();drag={pan:true,vx:view.x,vy:view.y}}render()});
+sv.addEventListener('pointermove',e=>{ptrs.set(e.pointerId,[e.offsetX,e.offsetY]);
+ if(pinch&&ptrs.size===2){const[a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),cx=(a[0]+b[0])/2,cy=(a[1]+b[1])/2;view.s=Math.max(3,Math.min(60,pinch.s*d/pinch.d));view.x=cx-(pinch.cx-pinch.vx)*view.s/pinch.s;view.y=cy-(pinch.cy-pinch.vy)*view.s/pinch.s;render();return}
+ const w=S2W(e.offsetX,e.offsetY),g=[Math.round(w[0]),Math.round(w[1])],hi=holeInfo(g);hover={g,w,...hi};
+ if(down&&Math.hypot(e.offsetX-down.x,e.offsetY-down.y)>4)down.moved=true;
+ if(drag&&down&&down.moved){const dx=g[0]-down.g[0],dy=g[1]-down.g[1];
+  if(drag.pan){view.x=drag.vx+e.offsetX-down.x;view.y=drag.vy+e.offsetY-down.y}
+  else if(drag.pot){drag.pot.props.pos=Math.max(0,Math.min(1,drag.p0+(e.offsetX-drag.x0)/150));renderProps(true)}
+  else if(drag.c){const c=drag.c,o=drag.orig;if(C[c.type].free){if(drag.pin!=null){c.p[drag.pin]=[o.p[drag.pin][0]+dx,o.p[drag.pin][1]+dy]}else c.body=[o.body[0]+dx,o.body[1]+dy]}else{c.x=o.x+dx;c.y=o.y+dy}drag.changed=dx||dy;if(drag.changed)topoLight()}
+  else if(drag.b){drag.b.x=drag.ob.x+dx;drag.b.y=drag.ob.y+dy;drag.comps.forEach(({c,o})=>{if(C[c.type].free){c.p=o.p.map(p=>[p[0]+dx,p[1]+dy]);c.body=[o.body[0]+dx,o.body[1]+dy]}else{c.x=o.x+dx;c.y=o.y+dy}});drag.wires.forEach(x=>{if(x.a)x.w.a=[x.a[0]+dx,x.a[1]+dy];if(x.b)x.w.b=[x.b[0]+dx,x.b[1]+dy]});drag.changed=dx||dy;if(drag.changed)topoLight()}}
+ statusHover();render()});
+let tl=null;const topoLight=()=>{clearTimeout(tl);tl=setTimeout(()=>{N=ESIM.build(st);simDirty=true},60)};
+sv.addEventListener('pointerup',e=>{ptrs.delete(e.pointerId);if(pinch){if(ptrs.size<2)pinch=null;return}if(!down)return;
+ const w=S2W(e.offsetX,e.offsetY),g=[Math.round(w[0]),Math.round(w[1])];
+ if(drag&&drag.press){drag.press._pressed=false}
+ if(drag&&(drag.c||drag.b)&&drag.changed){undo.push(drag.before);if(undo.length>60)undo.shift();topo()}
+ if(drag&&drag.pot){save()}
+ if(tool==='place'&&!down.moved&&down.btn===0)place(g);
+ else if(tool==='wire'&&down.btn===0){if(wireStart&&(g[0]!==wireStart[0]||g[1]!==wireStart[1])&&(down.moved||!down.wireNew)){push();st.wires.push({id:nid('w'),a:wireStart,b:g,color:wireCol});wireStart=null;topo();toast('Wire added')}}
+ drag=null;down=null;renderProps(true);render()});
+sv.addEventListener('pointerleave',()=>{if(!down){hover=null;render()}});
+sv.addEventListener('contextmenu',e=>e.preventDefault());
+sv.addEventListener('wheel',e=>{e.preventDefault();const k=e.deltaY<0?1.12:1/1.12,ns=Math.max(3,Math.min(60,view.s*k));view.x=e.offsetX-(e.offsetX-view.x)*ns/view.s;view.y=e.offsetY-(e.offsetY-view.y)*ns/view.s;view.s=ns;render()},{passive:false});
+function statusHover(){if(!hover||tool==='place'||(tool==='wire'&&!hover.hole&&!hover.pin)){hint();return}let s='';
+ if(hover.pin){const c=hover.pin.c;s+=`${C[c.type].n} · pin ${C[c.type].pins[hover.pin.i]}`}
+ if(hover.hole){const h=hover.hole.h,b=hover.hole.b;s+=(s?' · ':'')+(b.type==='uno'?'Arduino pin '+h.lab:BOARDS[b.type].n.split(' (')[0]+' '+h.lab)}
+ if(!s){hint();return}
+ if(N&&hover.net>=0){const n=(N.groups.get(hover.net)||[]).length;if(n>1)s+=` · connected to ${n-1} other point${n>2?'s':''}`}
+ if(running&&sim&&hover.net>=0){const v=sim.netV(hover.net);if(v!=null)s+=` · ${v.toFixed(3)} V`}
+ $('hint').textContent=s}
+
+/* ============================== keys ============================== */
+addEventListener('keydown',e=>{const tag=e.target.tagName;if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')return;
+ if(e.key==='Escape'){setTool('select');sel=null;renderProps()}else if(e.key==='r'||e.key==='R')rotateSel();else if(e.key==='w'||e.key==='W')setTool('wire');else if(e.key==='v'||e.key==='V')setTool('select');
+ else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();delSel()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();doUndo()}else if(e.key===' '){e.preventDefault();toggleRun()}});
+function doUndo(){if(!undo.length){toast('Nothing to undo');return}const d=JSON.parse(undo.pop());loadState(d);sel=null;topo();renderProps();render()}
+$('undo').onclick=doUndo;
+$('tSel').onclick=()=>setTool('select');$('tWire').onclick=()=>setTool(tool==='wire'?'select':'wire');$('tRot').onclick=rotateSel;$('tDel').onclick=()=>{if(sel)delSel();else{tool='delete';toast('Tap a part or wire to delete it')}};$('tFit').onclick=fit;
+$('tParts').onclick=()=>$('pal').classList.toggle('show');$('bSide').onclick=()=>$('side').classList.toggle('show');
+const WC=['#e03131','#1f2328','#1971c2','#2b8a3e','#e8b400','#f08c00','#f1f3f5','#7048e8'];
+$('wcols').innerHTML=WC.map(c=>`<button class="sw${c===wireCol?' on':''}" data-c="${c}" style="background:${c}" aria-label="Wire colour"></button>`).join('');
+document.querySelectorAll('#wcols .sw').forEach(b=>b.onclick=()=>{wireCol=b.dataset.c;document.querySelectorAll('#wcols .sw').forEach(x=>x.classList.toggle('on',x===b));if(sel&&sel.kind==='wire'){const w=st.wires.find(x=>x.id===sel.id);if(w){push();w.color=wireCol;save();render()}}if(tool!=='wire')setTool('wire')});
+
+/* ============================== properties ============================== */
+const PROPS={res:[['R','Resistance','val','Ω'],['W','Power rating',['0.125','0.25','0.5','1','2','5']]],pot:[['R','Resistance','val','Ω'],['pos','Knob position','range']],ldr:[['light','Light level','range']],ntc:[['temp','Temperature °C','num']],
+ cap:[['C','Capacitance','val','F']],ecap:[['C','Capacitance','val','F']],ind:[['L','Inductance','val','H']],fuse:[['A','Rating (A)','num']],zener:[['Vz','Zener voltage','num']],led:[['color','Colour',Object.keys(LEDC)]],
+ npn:[['beta','Gain (β)','num']],pnp:[['beta','Gain (β)','num']],sw:[['on','Switch',['false','true']]],spdt:[['pos','Position',['0','1']]],seg7:[['ca','Type',['false','true']]],supply:[['V','Voltage (V)','num']],meter:[['mode','Mode',['V','A']]],scope:[['tdiv','Time / div (s)',['0.001','0.005','0.01','0.05','0.1','0.2','0.5','1']],['vdiv','Volts / div',['0.5','1','2','5']]]};
+const OPTLAB={on:{false:'Off',true:'On'},ca:{false:'Common cathode',true:'Common anode'},pos:{0:'A ↔ COM',1:'COM ↔ B'},mode:{V:'DC voltage',A:'DC current (in series)'}};
+function readings(c){const I=info(c);if(!running)return'Press ▶ Run to see live values.';const L=[];
+ const add=(k,v)=>L.push(k.padEnd(11)+v);
+ if(I.v!=null)add('Voltage',SI(I.v,'V'));if(I.i!=null)add('Current',SI(I.i,'A'));if(I.p!=null)add('Power',SI(I.p,'W')+(I.hot?'  ⚠ too hot':''));
+ if(I.bright!=null)add('Brightness',Math.round(Math.min(1,I.bright)*100)+' %');if(I.mode)add('State',I.mode);if(I.ic!=null)add('Ic',SI(I.ic,'A')),add('Ib',SI(I.ib,'A')),add('Vbe',SI(I.vbe,'V')),add('Vce',SI(I.vce,'V'));
+ if(I.id!=null)add('Id',SI(I.id,'A')),add('Vgs',SI(I.vgs,'V')),add('Vds',SI(I.vds,'V'));if(I.vin!=null)add('Vin',SI(I.vin,'V')),add('Vout',SI(I.vout,'V'));if(I.out)add('Output',I.out);if(I.out1!=null)add('OUT1',SI(I.out1,'V')),add('OUT2',SI(I.out2,'V'));
+ if(I.outs)add('Outputs',I.outs);if(I.coil!=null)add('Coil',SI(I.coil,'A')),add('Contact',I.on?'closed (NO)':'open (NC)');if(I.reading!=null)add('Reading',c.props.mode==='A'?SI(I.reading,'A'):I.reading.toFixed(3)+' V');if(I.v1!=null)add('CH1',SI(I.v1,'V')),add('CH2',SI(I.v2,'V'));if(I.vw!=null)add('Wiper',SI(I.vw,'V'));if(I.speed!=null)add('Speed',Math.round(Math.abs(I.speed)*100)+' %');
+ if(c.burnt)L.push('⚠ BURNT — press Repair');if(c.blown)L.push('⚠ BLOWN — press Repair');return L.join('\n')||'—'}
+function renderProps(onlyRead){const P=$('p-part');if(onlyRead){const r=$('rd');if(r&&sel&&sel.kind==='comp'){const c=byId(sel.id);if(c)r.textContent=readings(c)}const pv=document.querySelector('[data-k="pos"][type=range]');if(pv&&sel){const c=byId(sel.id);if(c&&document.activeElement!==pv)pv.value=c.props.pos}return}
+ if(!sel){P.innerHTML=`<h3>How to build</h3><p class="note">1. Pick a part from the list and tap a hole to place it.<br>2. Use <b>Wire</b> to join holes (pick a colour first).<br>3. Press <b>▶ Run</b> to test. LEDs light, meters read, Arduino code runs.<br><br>On a breadboard each column of 5 holes (a–e, f–j) is connected, and the long red/blue rails are connected along the board.</p><div class="row"><button id="repair">Repair burnt parts</button><button id="clear">Clear all</button></div><h3>Workspace</h3><p class="note">${st.boards.length} board(s) · ${st.comps.length} part(s) · ${st.wires.length} wire(s)</p>`;
+  $('repair').onclick=repairAll;$('clear').onclick=()=>{if(!confirm('Remove all parts and wires?'))return;push();st.comps=[];st.wires=[];topo();renderProps();render()};return}
+ if(sel.kind==='wire'){P.innerHTML=`<h3>Wire</h3><p class="note">Pick a colour from the toolbar to recolour it.</p><div class="row"><button id="pDel">Delete wire</button></div>`;$('pDel').onclick=delSel;return}
+ if(sel.kind==='board'){const b=st.boards.find(x=>x.id===sel.id);P.innerHTML=`<h3>${esc(BOARDS[b.type].n)}</h3><p class="note">Drag the board to move it — parts plugged into it move too.${b.type==='uno'?' Write the program in the <b>Arduino code</b> tab.':''}</p><div class="row"><button id="pDel">Delete board</button>${b.type==='uno'?'<button id="toCode" class="acc">Open code</button>':''}</div>`;$('pDel').onclick=delSel;if($('toCode'))$('toCode').onclick=()=>tab('code');return}
+ const c=byId(sel.id);if(!c){sel=null;renderProps();return}const T=C[c.type];
+ let h=`<h3>${esc(T.n)}</h3>`;for(const[k,l,t,u]of PROPS[c.type]||[]){const v=c.props[k];
+  if(t==='val')h+=`<div class="fld">${l}<input data-k="${k}" data-t="val" value="${esc(u==='Ω'?fmtR(+v).replace(/ ?Ω/,'').replace(' ',''):SI(+v,'').replace(' ',''))}" title="e.g. 4.7k, 100n, 10u"></div>`;
+  else if(t==='range')h+=`<div class="fld">${l}<input type="range" min="0" max="1" step="0.01" data-k="${k}" value="${v}"></div>`;
+  else if(t==='num')h+=`<div class="fld">${l}<input data-k="${k}" data-t="num" value="${v}" inputmode="decimal"></div>`;
+  else h+=`<div class="fld">${l}<select data-k="${k}">${t.map(o=>`<option value="${o}" ${String(v)===o?'selected':''}>${esc((OPTLAB[k]&&OPTLAB[k][o])||o)}</option>`).join('')}</select></div>`}
+ if(T.two)h+=`<div class="fld">Leg spacing (holes)<input data-span value="${c.span||T.span}" inputmode="numeric"></div>`;
+ h+=`<div class="pins">${T.pins.map((p,i)=>`<div>${i+1}. ${esc(p)}</div>`).join('')}</div>`;
+ if(c.type==='button')h+=`<div class="row"><button id="press">Hold to press</button></div>`;
+ h+=`<h3>Live values</h3><div class="rd" id="rd">${esc(readings(c))}</div><div class="row">${T.free?'':'<button id="pRot">Rotate</button>'}<button id="pDel">Delete</button>${c.burnt||c.blown?'<button id="pFix" class="acc">Repair</button>':''}</div>`;
+ if(c.type==='led')h+='<p class="note">Long leg (+) = anode, flat side = cathode (−). Always use a resistor (220–1k Ω).</p>';
+ if(c.type==='meter')h+='<p class="note">Voltage: touch red and black probes across the part. Current: put the meter in series (break the circuit).</p>';
+ if(T.free)h+='<p class="note">Drag the coloured probe/lead ends to holes. Drag the body to move it.</p>';
+ P.innerHTML=h;
+ P.querySelectorAll('[data-k]').forEach(i=>{const k=i.dataset.k;const set=()=>{let v=i.value;if(i.dataset.t==='val'){v=parseVal(v);if(!(v>0)){toast('Use values like 470, 4.7k, 1M, 100n, 10u');return}}else if(i.dataset.t==='num'||i.type==='range'){v=+v;if(!isFinite(v))return}else if(v==='true'||v==='false')v=v==='true';else if(k==='pos'||k==='tdiv'||k==='vdiv')v=+v;
+   if(i.type!=='range')push();c.props[k]=v;if(k==='tdiv')c._buf=[];save();render();renderProps(true)};i.oninput=i.type==='range'?set:null;i.onchange=set});
+ const sp=P.querySelector('[data-span]');if(sp)sp.onchange=()=>{const n=Math.round(+sp.value);if(n>=1&&n<=12){push();c.span=n;topo();render()}};
+ if($('pRot'))$('pRot').onclick=rotateSel;$('pDel').onclick=delSel;if($('pFix'))$('pFix').onclick=()=>{delete c.burnt;delete c.blown;simDirty=true;save();renderProps();render()};
+ if($('press')){const b=$('press');b.onpointerdown=()=>{c._pressed=true};b.onpointerup=b.onpointerleave=()=>{c._pressed=false}}}
+function repairAll(){let n=0;st.comps.forEach(c=>{if(c.burnt||c.blown){delete c.burnt;delete c.blown;n++}});simDirty=true;save();render();toast(n?n+' part(s) repaired':'Nothing to repair')}
+function tab(t){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));if(t==='code')codeNote();if(innerWidth<=860)$('side').classList.add('show')}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+const codeNote=()=>{$('codeNote').innerHTML=st.boards.some(b=>b.type==='uno')?'':'<p>Add an <b>Arduino Uno</b> board from the parts list to run code.</p>'};
+
+/* ============================== palette ============================== */
+const CATS=['Boards','Power','Passive','Semiconductors','ICs','Output','Input','Instruments'];
+function icon(type){if(BOARDS[type]){const col={bb_full:'#f6f3ec',bb_half:'#f6f3ec',perf:'#c9a065',strip:'#cf7b3e',uno:'#0f7f8c'}[type];return`<svg viewBox="0 0 62 34"><rect x="4" y="4" width="54" height="26" rx="3" fill="${col}" stroke="#0003"/>${type==='uno'?'<text x="31" y="22" font-size="10" fill="#fff" text-anchor="middle" font-weight="800">UNO</text>':Array.from({length:30},(_,i)=>`<rect x="${8+(i%10)*5}" y="${9+Math.floor(i/10)*6}" width="2" height="2" fill="#4c525a"/>`).join('')}</svg>`}
+ const T=C[type];let g,vb;if(T.free){const c={type,p:FTERM[type].map(()=>[0,0]),body:[0,0],props:{...T.def}};const[w,h]=FSIZE[type];g=drawFree(c,{}).replace(/<path d="M[^"]*C[^"]*"[^>]*\/><circle[^>]*\/>/g,'');vb=`-0.5 -0.5 ${w+1} ${h+1}`}
+ else{const c={id:'i',type,x:0,y:0,rot:0,props:{...T.def}},b=lbox(c);g=drawRigid(c,{});vb=`${b[0]-0.2} ${b[1]-0.2} ${b[2]-b[0]+0.4} ${b[3]-b[1]+0.4}`}return`<svg viewBox="${vb}" preserveAspectRatio="xMidYMid meet">${g}</svg>`}
+function palette(){const q=$('q').value.trim().toLowerCase();let h='';const items=[...Object.keys(BOARDS).map(k=>[k,BOARDS[k].n,'Boards']),...Object.keys(C).map(k=>[k,C[k].n,C[k].cat])];
+ for(const cat of CATS){const list=items.filter(i=>i[2]===cat&&(!q||i[1].toLowerCase().includes(q)||cat.toLowerCase().includes(q)));if(!list.length)continue;h+=`<h4>${cat}</h4><div class="pg">${list.map(([k,n])=>`<button class="pi" data-t="${k}" title="${esc(n)}">${icon(k)}${esc(n)}</button>`).join('')}</div>`}
+ $('palList').innerHTML=h||'<p class="note">No parts match.</p>';document.querySelectorAll('.pi').forEach(b=>b.onclick=()=>{ghostRot=0;setTool('place',b.dataset.t);if(innerWidth<=860)$('pal').classList.remove('show')})}
+$('q').oninput=palette;
+
+/* ============================== examples ============================== */
+$('ex').innerHTML+=EEX.EX.map((e,i)=>`<option value="${i}">${esc(e.n)}</option>`).join('');
+$('ex').onchange=()=>{const i=$('ex').value;$('ex').value='';if(i==='')return;if(st.comps.length&&!confirm('Replace the current circuit with this example?'))return;push();stopRun();loadState(EEX.EX[i].f());sel=null;topo();renderProps();resetArd();simT=0;fit();toast(EEX.EX[i].n+' — '+EEX.EX[i].d);$('code').value=st.code;$('serial').textContent=''};
+
+/* ============================== Arduino ============================== */
+let ard={pins:{}},prog=null,progTok=null,timers=[],progStart=0;
+const STOP={stop:1};
+function resetArd(){if(progTok)progTok.alive=false;timers.forEach(t=>t.rej(STOP));timers=[];ard.pins={};prog=null}
+function serial(t,err){const s=$('serial');const span=document.createElement('span');if(err)span.className='err';span.textContent=t;s.appendChild(span);while(s.childNodes.length>600)s.removeChild(s.firstChild);s.scrollTop=1e9}
+function transpile(src){const strs=[];let s=src.replace(/"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])+'/g,m=>{strs.push(m);return'\u0001'+(strs.length-1)+'\u0002'});
+ s=s.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/[^\n]*/g,'');
+ s=s.replace(/^\s*#include[^\n]*/gm,'').replace(/^\s*#define\s+(\w+)\s+([^\n]+)/gm,'const $1 = $2;');
+ const T='(?:(?:unsigned|signed|static|volatile)\\s+)*(?:void|int|long|short|float|double|byte|bool|boolean|char|String|word|size_t|uint8_t|uint16_t|uint32_t|int8_t|int16_t|int32_t|unsigned)\\b(?:\\s+long)?';
+ s=s.replace(new RegExp('^\\s*'+T+'\\s+\\w+\\s*\\([^)]*\\)\\s*;','gm'),'');
+ const fn=[];s=s.replace(new RegExp('(^|[\\n;}])(\\s*)'+T+'\\s*\\*?\\s*(\\w+)\\s*\\(([^)]*)\\)\\s*\\{','g'),(m,pre,sp,name,params)=>{fn.push(name);const ps=params.split(',').map(x=>x.trim()).filter(x=>x&&x!=='void').map(x=>x.replace(/\[\s*\]/g,'').replace(/=.*$/,'').trim().split(/\s+/).pop().replace(/^[*&]+/,''));return pre+sp+'async function '+name+'('+ps.join(', ')+') {'});
+ s=s.replace(new RegExp('(?:const\\s+)?'+T+'\\s+(\\w+)\\s*\\[[^\\]]*\\]\\s*=\\s*\\{([^}]*)\\}','g'),'let $1 = [$2]');
+ s=s.replace(new RegExp(T+'\\s+(\\w+)\\s*\\[([^\\]]+)\\]\\s*;','g'),'let $1 = new Array($2).fill(0);');
+ s=s.replace(/\(\s*(?:int|long|byte|unsigned\s+int|unsigned\s+long)\s*\)\s*(\w+(?:\.\w+)?(?:\([^()]*\))?|\([^()]*\))/g,'Math.trunc($1)').replace(/\(\s*(?:float|double)\s*\)/g,'');
+ s=s.replace(new RegExp('\\bconst\\s+'+T+'\\s+','g'),'const ').replace(new RegExp('\\b'+T+'\\s+(?=[A-Za-z_])','g'),'let ');
+ s=s.replace(/\blet\s+(\w+)\s*;/g,'let $1 = 0;');
+ for(const f of fn)s=s.replace(new RegExp('(?<!function\\s)\\b'+f+'\\s*\\(','g'),'await '+f+'(');
+ s=s.replace(/\bdelay\s*\(/g,'await __delay(').replace(/\bdelayMicroseconds\s*\(/g,'await __delayUs(');
+ // loop guards
+ let out='',i=0;const re=/\b(while|for)\s*\(/g;let m;while((m=re.exec(s))){let j=m.index+m[0].length,d=1;while(j<s.length&&d){if(s[j]==='(')d++;else if(s[j]===')')d--;j++}let k=j;while(k<s.length&&/\s/.test(s[k]))k++;
+  if(s[k]==='{'){out+=s.slice(i,k+1)+' if(++__ops>20000){__ops=0;await __yield();}';i=k+1;re.lastIndex=k+1}else if(s[k]===';'&&!/\}\s*$/.test(s.slice(0,m.index))){out+=s.slice(i,k)+'{if(++__ops>20000){__ops=0;await __yield();}}';i=k+1;re.lastIndex=k+1}else re.lastIndex=j}
+ s=out+s.slice(i);s=s.replace(/\u0001(\d+)\u0002/g,(m,n)=>strs[+n]);return s}
+function compile(){const src=$('code').value;st.code=src;save();let js;try{js=transpile(src)}catch(e){return{err:'Could not read the code: '+e.message}}
+ const pinNo=p=>{p=Math.round(+p);return p},q=p=>ard.pins[p]||(ard.pins[p]={mode:0,val:0,pwm:null});
+ const api={pinMode:(p,m)=>{const x=q(pinNo(p));x.mode=m===1?1:m===2?2:0;if(x.mode!==1)x.pwm=null},
+  digitalWrite:(p,v)=>{const x=q(pinNo(p));x.val=v?1:0;x.pwm=null;if(x.mode!==1)x.mode=v?2:0},
+  digitalRead:p=>{p=pinNo(p);return sim&&sim.pinRead(p)>2.5?1:(sim?0:(ard.pins[p]&&ard.pins[p].mode===2?1:0))},
+  analogRead:p=>{p=pinNo(p);if(p<14)p+=14;const v=sim?sim.pinRead(p):0;return Math.round(Math.max(0,Math.min(1,v/5))*1023)},
+  analogWrite:(p,v)=>{const x=q(pinNo(p));x.mode=1;v=Math.max(0,Math.min(255,Math.round(+v||0)));if(v===0){x.pwm=null;x.val=0}else if(v===255){x.pwm=null;x.val=1}else x.pwm=v},
+  millis:()=>Math.floor((simT-progStart)*1000),micros:()=>Math.floor((simT-progStart)*1e6),
+  map:(x,a,b,c,d)=>Math.trunc((x-a)*(d-c)/(b-a)+c),constrain:(x,a,b)=>Math.max(a,Math.min(b,x)),random:(a,b)=>b===undefined?Math.floor(Math.random()*a):Math.floor(a+Math.random()*(b-a)),randomSeed:()=>{},
+  abs:Math.abs,min:Math.min,max:Math.max,pow:Math.pow,sqrt:Math.sqrt,sq:x=>x*x,sin:Math.sin,cos:Math.cos,tan:Math.tan,floor:Math.floor,ceil:Math.ceil,round:Math.round,
+  tone:(p)=>{const x=q(pinNo(p));x.mode=1;x.pwm=128},noTone:p=>{const x=q(pinNo(p));x.pwm=null;x.val=0},
+  Serial:{begin:()=>{},print:(v,f)=>serial(typeof v==='number'&&f===undefined&&!Number.isInteger(v)?v.toFixed(2):String(v)),println:(v='',f)=>serial((typeof v==='number'&&!Number.isInteger(v)?v.toFixed(2):String(v))+'\n'),write:v=>serial(String(v)),available:()=>0,read:()=>-1,flush:()=>{}},
+  HIGH:1,LOW:0,INPUT:0,OUTPUT:1,INPUT_PULLUP:2,LED_BUILTIN:13,A0:14,A1:15,A2:16,A3:17,A4:18,A5:19,PI:Math.PI,
+  __delay:ms=>new Promise((res,rej)=>{if(!progTok||!progTok.alive)return rej(STOP);timers.push({at:simT+Math.max(0,+ms||0)/1000,res,rej})}),
+  __delayUs:us=>new Promise((res,rej)=>{if(!progTok||!progTok.alive)return rej(STOP);timers.push({at:simT+Math.max(0,+us||0)/1e6,res,rej})}),
+  __yield:()=>new Promise((res,rej)=>{if(!progTok||!progTok.alive)return rej(STOP);timers.push({at:-1,res,rej})})};
+ try{const names=Object.keys(api),f=new Function(...names,'let __ops=0;\n'+js+'\n;return{setup:typeof setup==="function"?setup:null,loop:typeof loop==="function"?loop:null};');const p=f(...names.map(k=>api[k]));if(!p.setup&&!p.loop)return{err:'No setup() or loop() found.'};return{prog:p}}
+ catch(e){return{err:'Code error: '+e.message+' (check brackets and semicolons)'}}}
+function startProgram(){resetArd();if(!st.boards.some(b=>b.type==='uno'))return;const r=compile();if(r.err){$('cstat').textContent='⚠ '+r.err;serial(r.err+'\n',true);return}
+ $('cstat').textContent='✓ Uploaded — running';prog=r.prog;const tok=progTok={alive:true};progStart=simT;
+ (async()=>{try{if(prog.setup)await prog.setup();while(tok.alive&&prog.loop){await prog.loop();await new Promise((res,rej)=>{if(!tok.alive)return rej(STOP);timers.push({at:-1,res,rej})})}}catch(e){if(e!==STOP){serial('Runtime error: '+e.message+'\n',true);$('cstat').textContent='⚠ Runtime error: '+e.message}}})()}
+$('upload').onclick=()=>{if(!st.boards.some(b=>b.type==='uno')){toast('Add an Arduino Uno board first');return}if(!running)toggleRun();else startProgram();tab('serial')};
+$('codeReset').onclick=()=>{if(confirm('Replace the code with the Blink example?')){$('code').value=EEX.BLINK;st.code=EEX.BLINK;save()}};
+$('code').addEventListener('input',()=>{st.code=$('code').value;save()});
+$('code').addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();const t=e.target,a=t.selectionStart;t.setRangeText('  ',a,t.selectionEnd,'end')}});
+$('serClr').onclick=()=>$('serial').textContent='';
+const tick=()=>new Promise(r=>{const ch=new MessageChannel();ch.port1.onmessage=()=>r();ch.port2.postMessage(0)});
+
+/* ============================== simulation ============================== */
+function rebuildSim(){N=ESIM.build(st);sim=new ESIM.Sim(st,ard);simDirty=false}
+function toggleRun(){running?stopRun():startRun()}
+function startRun(){rebuildSim();running=true;$('run').textContent='■ Stop';$('run').classList.add('going');startProgram();hint();renderProps()}
+function stopRun(){running=false;$('run').textContent='▶ Run';$('run').classList.remove('going');resetArd();st.comps.forEach(c=>{c._b=0;c._bb=null});hint();renderProps();render();$('cstat').textContent=''}
+$('run').onclick=toggleRun;
+let last=0,busy=false,lastWarn='';
+async function frame(ts){requestAnimationFrame(frame);const real=last?Math.min(0.05,(ts-last)/1000):0;last=ts;if(busy)return;
+ if(running){busy=true;try{if(simDirty)rebuildSim();const T=real*(+$('speed').value);let dtMax=T;if(sim.reactive)dtMax=1e-4;if(sim.uno)dtMax=Math.min(dtMax,1e-3);if(Object.values(ard.pins).some(p=>p&&p.pwm!=null))dtMax=Math.min(dtMax,T/24);
+  let steps=Math.min(800,Math.max(1,Math.ceil(T/Math.max(dtMax,1e-6))));const h=T/steps,t0=performance.now();
+  for(let k=0;k<steps&&T>0;k++){sim.step(h);simT+=h;let fired=false;for(let i=timers.length-1;i>=0;i--){const t=timers[i];if(t.at<0||t.at<=simT){timers.splice(i,1);t.res();fired=true}}if(fired)await tick();if(performance.now()-t0>14)break;if(!running||simDirty)break}
+  const w=sim.warns.slice(-3).join('|');if(w!==lastWarn){lastWarn=w;$('warns').innerHTML=sim.warns.slice(-3).map(m=>`<div>⚠ ${esc(m)}</div>`).join('')}
+  if(Math.floor(ts/250)!==frame.r){frame.r=Math.floor(ts/250);renderProps(true);statusHover()}}catch(e){console.error(e)}busy=false}
+ else if(lastWarn){lastWarn='';$('warns').innerHTML=''}
+ if(running||frame.dirty){render();frame.dirty=false}}
+requestAnimationFrame(frame);
+
+/* ============================== init ============================== */
+{const d=PL?PL.get():(()=>{try{return JSON.parse(localStorage.getItem('pl_elec'))}catch(e){return null}})();if(d)loadState(d)}
+if(PL){$('back').style.display='';$('back').onclick=()=>{stopRun();clearTimeout(saveT);saveNow();PL.close()};$('sub').textContent='Circuit for “'+PL.name()+'” · saved with the project';try{document.documentElement.dataset.theme=PL.theme()}catch(e){}}
+$('code').value=st.code;defs();palette();N=ESIM.build(st);renderProps();new ResizeObserver(()=>render()).observe($('stage'));requestAnimationFrame(fit);hint();
+addEventListener('beforeunload',saveNow);
+window.__el={get st(){return st},set st(v){loadState(v);topo()},sim:()=>sim,toggleRun,transpile,fit,EX:EEX.EX,setTool,place,render};
+}
+</script>
+</body></html>
