@@ -19,7 +19,7 @@ It is a single file: open `index.html` in a browser.
 
 Live site (GitHub Pages): https://embaddahajj-97.github.io/panel-lab/
 
-This build runs without Firebase: projects are saved on each device (browser storage). To turn on accounts later, paste a Firebase web config at the `<!--FIREBASE_CONFIG-->` marker in `index.html`.
+Accounts: users sign up / sign in with email + password (Firebase Auth, project `panel-lab-bybado`); each user's projects are stored in Firestore under their own account.
 
 ## Deploy to Firebase
 
