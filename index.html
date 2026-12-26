@@ -1648,11 +1648,13 @@ async function initFirebase(cfg){
   unsubAcc=F.onSnapshot(ref,async d=>{if(!d.exists()){try{await F.setDoc(ref,{email:user.email,status:'pending',requested:Date.now()})}catch(e){}showWait('pending',user);return}
    const st=d.data().status;showWait(st,user);if(st==='approved'&&!done){done=true;res('approved')}
    if(st!=='approved'&&done){if(running)setRun(false);toast('Your access was removed')}},
-   err=>{if(done)return;// Firestore access rules not active yet: use the approved list in approved.js
-    const em=String(user.email||'').toLowerCase(),list=(window.PANEL_APPROVED||[]).map(x=>String(x).trim().toLowerCase()).filter(Boolean);
-    if(list.includes(em)){done=true;$('wait').classList.remove('show');res('list');return}
+   async err=>{if(done)return;// Firestore access rules not active yet: use the approved list in approved.js (always fetched fresh)
+    const em=String(user.email||'').toLowerCase();
+    const check=async()=>{let list=(window.PANEL_APPROVED||[]).map(x=>String(x).trim().toLowerCase());try{const r=await fetch('approved.js?t='+Date.now(),{cache:'no-store'});if(r.ok){const tx=(await r.text()).split('\n').filter(l=>!l.trim().startsWith('//')).join('\n');list=(tx.match(/['"]([^'"\s]+@[^'"\s]+)['"]/g)||[]).map(x=>x.slice(1,-1).trim().toLowerCase());window.PANEL_APPROVED=list}}catch(e){}return list.includes(em)};
+    if(await check()){done=true;$('wait').classList.remove('show');res('list');return}
+    const poll=setInterval(async()=>{if(done||!auth.currentUser){clearInterval(poll);return}if(await check()){clearInterval(poll);done=true;$('wait').classList.remove('show');res('list')}},15000);
     $('waitMsg').innerHTML='Your account <b>'+esc(user.email)+'</b> is waiting for approval.';
-    $('waitSub').innerHTML='Ask the administrator to approve your email, then open Panel Lab again.'+(ADMINS[0]?' <a style="color:#5fb0ff" href="mailto:'+encodeURIComponent(ADMINS[0])+'?subject='+encodeURIComponent('Panel Lab access request')+'&body='+encodeURIComponent('Please approve my Panel Lab account: '+user.email)+'">Send a request by email</a>':'');
+    $('waitSub').innerHTML='Ask the administrator to approve your email. This page checks every 15 seconds and opens by itself once you are approved.'+(ADMINS[0]?' <a style="color:#5fb0ff" href="mailto:'+encodeURIComponent(ADMINS[0])+'?subject='+encodeURIComponent('Panel Lab access request')+'&body='+encodeURIComponent('Please approve my Panel Lab account: '+user.email)+'">Send a request by email</a>':'');
     $('wait').classList.add('show')});
  });
  let signup=false;
