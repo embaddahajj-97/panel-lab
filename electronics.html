@@ -23,7 +23,7 @@ header{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(-
 #run.going{background:#e03131!important;border-color:#e03131!important;color:#fff!important}
 #clock{font:12px "JetBrains Mono",monospace;color:var(--muted);min-width:64px}
 #ws{flex:1;display:flex;min-height:0;position:relative}
-#pal{width:232px;flex:none;background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;padding:8px}
+#pal{width:var(--palw,232px);flex:none;background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;padding:8px}
 #pal input{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 9px;margin-bottom:6px}
 #pal h4{margin:10px 2px 5px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 .pg{display:grid;grid-template-columns:1fr 1fr;gap:5px}
@@ -41,7 +41,7 @@ header{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(-
 #warns{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px;max-width:min(380px,60%);pointer-events:auto}
 #warns div{background:#fff4e6;color:#a33b00;border:1px solid #ffc078;border-radius:9px;padding:6px 10px;font-size:12.5px;font-weight:600;box-shadow:0 2px 8px #0002}
 :root[data-theme=dark] #warns div{background:#3b2410;color:#ffc078;border-color:#7a4a1c}
-#side{width:310px;flex:none;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+#side{width:var(--sidew,310px);flex:none;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
 .tabs{display:flex;gap:3px;padding:6px;border-bottom:1px solid var(--line)}
 .tabs button{flex:1;border:0;background:none;min-height:30px}.tabs button.on{background:var(--panel2);color:var(--ink)}
 .pane{flex:1;overflow-y:auto;padding:10px;min-height:0;display:none}.pane.on{display:block}
@@ -59,11 +59,12 @@ header{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(-
 #toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:#1f6feb;color:#fff;padding:8px 14px;border-radius:10px;font-weight:600;display:none;z-index:9;max-width:90vw}
 #exDesc{font-size:12.5px}
 .mob{display:none}
+.vgrip{width:7px;flex:none;cursor:col-resize;background:transparent;position:relative;z-index:3;margin:0 -3px;touch-action:none}.vgrip::after{content:"";position:absolute;inset:0;margin:auto;width:4px;height:44px;border-radius:3px;background:var(--acc);opacity:0;transition:opacity .15s}.vgrip:hover::after,.vgrip.drag::after{opacity:.75}
 @media(max-width:860px){
  #pal{position:absolute;left:0;right:0;bottom:0;width:auto;height:46%;z-index:6;border-right:0;border-top:1px solid var(--line);box-shadow:0 -6px 20px #0003;display:none}
  #pal.show{display:block}.pg{grid-template-columns:repeat(4,1fr)}
  #side{position:absolute;right:0;top:0;bottom:0;z-index:5;box-shadow:-6px 0 20px #0003;display:none;width:min(340px,92vw)}#side.show{display:flex}
- .mob{display:inline-block}.ttl span{display:none}
+ .mob{display:inline-block}.ttl span{display:none}.vgrip{display:none}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -81,6 +82,7 @@ header{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(-
 </header>
 <div id="ws">
  <aside id="pal"><input id="q" placeholder="Search parts…" aria-label="Search parts"><div id="palList"></div></aside>
+ <div class="vgrip" id="gPal" title="Drag to resize · double-click to reset"></div>
  <main id="stage">
   <svg id="sv"><defs id="defs"></defs><g id="vp"><g id="gB"></g><g id="gD"></g></g></svg>
   <div class="tb">
@@ -95,6 +97,7 @@ header{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(-
   <div id="warns"></div>
   <div id="status"><div id="hint">Pick a part on the left, then tap a hole on the breadboard to place it.</div></div>
  </main>
+ <div class="vgrip" id="gSide" title="Drag to resize · double-click to reset"></div>
  <aside id="side">
   <div class="tabs"><button data-tab="part" class="on">Part</button><button data-tab="code">Arduino code</button><button data-tab="serial">Serial</button></div>
   <div class="pane on" id="p-part"></div>
@@ -450,6 +453,10 @@ requestAnimationFrame(frame);
 {const d=PL?PL.get():(()=>{try{return JSON.parse(localStorage.getItem('pl_elec'))}catch(e){return null}})();if(d)loadState(d)}
 if(PL){$('back').style.display='';$('back').onclick=()=>{stopRun();clearTimeout(saveT);saveNow();PL.close()};$('sub').textContent='Circuit for “'+PL.name()+'” · saved with the project';try{document.documentElement.dataset.theme=PL.theme()}catch(e){}}
 $('code').value=st.code;defs();palette();N=ESIM.build(st);renderProps();new ResizeObserver(()=>render()).observe($('stage'));requestAnimationFrame(fit);hint();
+{const K='pl_elec_layout';let L={palw:232,sidew:310};try{Object.assign(L,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+ const ap=()=>{document.documentElement.style.setProperty('--palw',L.palw+'px');document.documentElement.style.setProperty('--sidew',L.sidew+'px');try{localStorage.setItem(K,JSON.stringify(L))}catch(e){}render()};ap();
+ const grip=(el,k,sg,mn,mx,def)=>{el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);el.classList.add('drag');const x0=e.clientX,v0=L[k];const mv=ev=>{L[k]=Math.round(Math.max(mn,Math.min(mx,v0+sg*(ev.clientX-x0))));ap()},up=()=>{el.classList.remove('drag');el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up)};el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up)});el.addEventListener('dblclick',()=>{L[k]=def;ap()})};
+ grip($('gPal'),'palw',1,150,520,232);grip($('gSide'),'sidew',-1,220,760,310)}
 addEventListener('beforeunload',saveNow);
 window.__el={get st(){return st},set st(v){loadState(v);topo()},sim:()=>sim,toggleRun,transpile,fit,EX:EEX.EX,setTool,place,render};
 }

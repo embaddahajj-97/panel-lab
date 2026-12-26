@@ -194,22 +194,69 @@ body.light .tool:hover{color:var(--ink);background:#ffffffaa}
 #tProj .ic{--c1:#ffd43b;--c2:#e67700}
 #tPrint .ic{--c1:#91a7c4;--c2:#4a5f7d}
 #tMore .ic{--c1:#adb5bd;--c2:#5c6670}
-@media(min-width:821px) and (max-height:960px){.tools .grp{display:none}.tools .sep{margin:4px 10px}.tool{padding:5px 2px 6px;gap:4px}.tool .ic{width:40px;height:40px;border-radius:13px}.tool svg{width:20px;height:20px}}
 @media(max-width:820px){
  .tools{flex-direction:row;width:auto;padding:5px 6px calc(5px + env(safe-area-inset-bottom));gap:2px;background:var(--rail)}
  .tools .grp{display:none}
  .tool{flex:0 0 64px;padding:4px 1px 5px;font-size:10.5px;gap:4px}
- .tool .ic{width:38px;height:38px;border-radius:13px}
- .tool svg{width:19px;height:19px}
  .tool.on{box-shadow:none}
 }
 
+
+/* ---- adjustable layout ---- */
+:root{--ts:46px;--pw:340px;--ph:40dvh}
+#main{display:flex;flex:1;min-height:0;flex-direction:row}
+#rail{position:relative;display:flex;min-height:0;min-width:0;flex:none;z-index:2}
+#rail .tools{flex:1}
+#work{flex:1;display:flex;min-width:0;min-height:0;position:relative}
+#props{width:var(--pw)}
+.tool .ic{width:var(--ts);height:var(--ts);border-radius:calc(var(--ts)*.32)}
+.tool svg{width:calc(var(--ts)*.48);height:calc(var(--ts)*.48)}
+.tool{font-size:clamp(9.5px,calc(var(--ts)*.25),14px)}
+.tools{width:calc(var(--ts) + 52px)}
+body.nolab .tool>:not(.ic){display:none}body.nolab .tool{font-size:0;gap:0}body.nolab .tools{width:calc(var(--ts) + 22px)}
+body.nogrp .tools .grp{display:none}
+#rgrip{position:absolute;top:0;bottom:0;right:-5px;width:10px;cursor:col-resize;z-index:3;touch-action:none}
+#rgrip::after,#pgrip::after{content:"";position:absolute;inset:0;margin:auto;width:4px;height:44px;border-radius:3px;background:var(--acc);opacity:0;transition:opacity .15s}
+#rgrip:hover::after,#rgrip.drag::after,#pgrip:hover::after,#pgrip.drag::after{opacity:.75}
+#pgrip{position:absolute;top:0;bottom:0;right:0;width:10px;cursor:col-resize;z-index:4;display:none;touch-action:none}
+#main.hasProps #pgrip{display:block}
+body[data-side=right] #rail{order:3}body[data-side=right] .tools{border-right:0;border-left:1px solid var(--line)}body[data-side=right] #rgrip{right:auto;left:-5px}
+body[data-side=top] #main,body[data-side=bottom] #main{flex-direction:column}
+body[data-side=bottom] #rail{order:3}
+body[data-side=top] .tools,body[data-side=bottom] .tools{flex-direction:row;width:auto!important;height:auto;overflow-x:auto;overflow-y:hidden;padding:5px 8px;border-right:0;align-items:center}
+body[data-side=top] .tools{border-bottom:1px solid var(--line)}body[data-side=bottom] .tools{border-top:1px solid var(--line)}
+body[data-side=top] .tool,body[data-side=bottom] .tool{flex:0 0 auto;min-width:calc(var(--ts) + 22px)}
+body[data-side=top] .tools .sep,body[data-side=bottom] .tools .sep{width:1px;height:calc(var(--ts)*.8);margin:0 6px;align-self:center}
+body[data-side=top] .tools .grp,body[data-side=bottom] .tools .grp{writing-mode:vertical-rl;transform:rotate(180deg);margin:0 2px}
+body[data-side=top] #rgrip,body[data-side=bottom] #rgrip{left:0;right:0;top:auto;bottom:-5px;width:auto;height:10px;cursor:row-resize}
+body[data-side=bottom] #rgrip{bottom:auto;top:-5px}
+body[data-side=top] #rgrip::after,body[data-side=bottom] #rgrip::after{width:44px;height:4px}
+#layPop{position:fixed;top:56px;right:12px;z-index:12;width:290px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 14px 40px #0006}
+#layPop[hidden]{display:none}
+.lph{display:flex;align-items:center;margin-bottom:6px}.lph b{flex:1;font-size:15px}.lph button{min-height:28px;padding:2px 9px}
+.lpl{font-size:12px;color:var(--muted);margin:10px 0 5px;font-weight:600;display:flex;justify-content:space-between}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.seg button{min-height:32px;padding:3px;font-size:12.5px}.seg button.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+#layPop input[type=range]{width:100%;accent-color:var(--acc)}
+.lpc{display:flex;gap:8px;align-items:center;font-size:13px;margin:8px 0}.lpc input{width:17px;height:17px;accent-color:var(--acc)}
+.lpn{font-size:12px;color:var(--muted);margin:10px 0}
+@media(max-width:820px){
+ #main{flex-direction:column!important}#work{flex-direction:column}
+ #rail{order:3!important}#rgrip{left:0;right:0;top:-5px!important;bottom:auto!important;width:auto;height:10px;cursor:row-resize}
+ #rail .tools{width:auto!important;flex-direction:row}
+ .tool{flex:0 0 calc(var(--ts) + 22px)!important}
+ #props{width:auto!important;max-height:var(--ph)!important}
+ #pgrip{left:0;right:0;top:auto;bottom:0;width:auto;height:12px;cursor:row-resize}
+ #pgrip::after{width:44px;height:4px}
+ #layPop{left:8px;right:8px;width:auto;top:auto;bottom:90px}
+ .seg button[data-v=left],.seg button[data-v=right],.seg button[data-v=top]{opacity:.45}
+}
 </style>
 <div id="app">
 <header>
   <div class="brand"><div class="logo"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div><div class="ttl"><b>Panel Lab</b><span id="pname">Control panel &amp; PLC simulation</span></div></div>
   <div class="wset"><span class="hide-m">Cable</span><select id="wSize" aria-label="Cable size"></select><span class="hide-m">Colour</span><select id="wCol" aria-label="Wire colour"></select></div>
   <div class="hact">
+   <button id="bLayout" class="ib" title="Layout: move and resize the toolbar and panels" aria-label="Layout"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M9 9h12"/></svg></button>
    <button id="theme" class="ib" title="Light / dark theme" aria-label="Theme"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
    <button id="fit" class="ib" title="Fit drawing to screen" aria-label="Fit"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
    <button id="undo" class="ib" title="Undo" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
@@ -218,7 +265,7 @@ body.light .tool:hover{color:var(--ink);background:#ffffffaa}
   </div>
 </header>
 <div id="main">
-<nav class="tools"><b class="grp">BUILD</b>
+<div id="rail"><nav class="tools"><b class="grp">BUILD</b>
   <button class="tool" id="tCirc" title="Ready circuits"><span class="ic"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span>Circuits</button>
   <button class="tool" id="tLib" title="Device library"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>Library</button>
   <i class="sep"></i><b class="grp">EDIT</b>
@@ -233,9 +280,9 @@ body.light .tool:hover{color:var(--ink);background:#ffffffaa}
   <button class="tool" id="tProj" title="My projects"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>Projects</button>
   <button class="tool" id="tPrint" title="Print and export"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7"/></svg></span>Print</button>
   <button class="tool" id="tMore" title="More"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></span>More</button>
-</nav>
-<div id="stage"><svg id="board"></svg><div id="ovl"></div><div id="probe"></div><div id="wbar"></div></div>
-<div id="props"></div>
+</nav><div id="rgrip" title="Drag to resize the toolbar · double-click to reset"></div></div>
+<div id="work"><div id="stage"><svg id="board"></svg><div id="ovl"></div><div id="probe"></div><div id="wbar"></div><div id="pgrip" title="Drag to resize the panel · double-click to reset"></div></div>
+<div id="props"></div></div>
 </div>
 <div id="status"><span class="st" id="stTxt">Ready</span><span id="saved">Saved</span></div>
 </div>
@@ -250,6 +297,14 @@ body.light .tool:hover{color:var(--ink);background:#ffffffaa}
   <div class="plist" id="projList"></div>
 </div></div>
 <div id="printArea"></div>
+<div id="layPop" hidden><div class="lph"><b>Layout</b><button id="layX" aria-label="Close">✕</button></div>
+ <div class="lpl">Toolbar position</div><div class="seg" id="laySide"><button data-v="left">Left</button><button data-v="right">Right</button><button data-v="top">Top</button><button data-v="bottom">Bottom</button></div>
+ <div class="lpl">Icon size <span id="layTsV"></span></div><input type="range" id="layTs" min="26" max="84" step="1">
+ <label class="lpc"><input type="checkbox" id="layLab"> Show names under icons</label>
+ <label class="lpc"><input type="checkbox" id="layGrp"> Show group titles</label>
+ <div class="lpl">Side panel width <span id="layPwV"></span></div><input type="range" id="layPw" min="240" max="900" step="10">
+ <p class="lpn">Tip: you can also drag the edge of the toolbar or the panel. Double-click an edge to reset it.</p>
+ <button id="layReset" style="width:100%">Reset layout</button></div>
 <div id="elecOv" style="position:fixed;inset:0;z-index:8;display:none;background:var(--bg)"><iframe id="elecFr" title="Electronics" style="border:0;width:100%;height:100%"></iframe></div>
 <div id="cadOv" style="position:fixed;inset:0;z-index:8;display:none;background:var(--bg)"><iframe id="cadFr" title="CAD" style="border:0;width:100%;height:100%"></iframe></div>
 <div id="auth"><form id="authForm" novalidate>
@@ -1869,7 +1924,28 @@ new ResizeObserver(()=>render()).observe(svg);
 let saved=null;try{saved=localStorage.getItem('panellab_v1')}catch(e){}
 try{const d=saved&&JSON.parse(saved);if(d&&d.comps&&d.comps.length)load(d,true);else load(CIRC[0][2](),true)}catch(e){load(CIRC[0][2](),true)}
 requestAnimationFrame(fitView);
+/* ---- adjustable layout ---- */
+{const LK='pl_layout',D={side:'left',ts:46,lab:true,grp:true,pw:340,ph:40};let L=Object.assign({},D);try{Object.assign(L,JSON.parse(localStorage.getItem(LK)||'{}'))}catch(e){}
+ const mob=()=>matchMedia('(max-width:820px)').matches;
+ const apply=()=>{const r=document.documentElement.style;r.setProperty('--ts',L.ts+'px');r.setProperty('--pw',L.pw+'px');r.setProperty('--ph',L.ph+'dvh');document.body.dataset.side=L.side;document.body.classList.toggle('nolab',!L.lab);document.body.classList.toggle('nogrp',!L.grp);
+  $('layTs').value=L.ts;$('layTsV').textContent=L.ts+' px';$('layPw').value=L.pw;$('layPwV').textContent=L.pw+' px';$('layLab').checked=L.lab;$('layGrp').checked=L.grp;document.querySelectorAll('#laySide button').forEach(b=>b.classList.toggle('on',b.dataset.v===L.side));
+  try{localStorage.setItem(LK,JSON.stringify(L))}catch(e){}setTimeout(()=>{try{render()}catch(e){}},0)};
+ apply();
+ $('bLayout').onclick=()=>{$('layPop').hidden=!$('layPop').hidden};$('layX').onclick=()=>$('layPop').hidden=true;
+ document.querySelectorAll('#laySide button').forEach(b=>b.onclick=()=>{L.side=b.dataset.v;apply()});
+ $('layTs').oninput=e=>{L.ts=+e.target.value;apply()};$('layPw').oninput=e=>{L.pw=+e.target.value;apply()};
+ $('layLab').onchange=e=>{L.lab=e.target.checked;apply()};$('layGrp').onchange=e=>{L.grp=e.target.checked;apply()};
+ $('layReset').onclick=()=>{L=Object.assign({},D);apply()};
+ const grip=(el,onMove,onReset)=>{el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();el.setPointerCapture(e.pointerId);el.classList.add('drag');const x0=e.clientX,y0=e.clientY,s0={...L};
+   const mv=ev=>{onMove(ev.clientX-x0,ev.clientY-y0,s0);apply()},up=()=>{el.classList.remove('drag');el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up)};
+   el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)});el.addEventListener('dblclick',()=>{onReset();apply()})};
+ const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+ grip($('rgrip'),(dx,dy,s0)=>{const side=mob()?'bottom':s0.side,d=side==='left'?dx:side==='right'?-dx:side==='top'?dy:-dy;L.ts=Math.round(cl(s0.ts+d*0.6,26,84))},()=>{L.ts=D.ts});
+ grip($('pgrip'),(dx,dy,s0)=>{if(mob())L.ph=Math.round(cl(s0.ph-dy/innerHeight*100,15,85));else L.pw=Math.round(cl(s0.pw-dx,240,Math.max(260,innerWidth*0.7)))},()=>{L.pw=D.pw;L.ph=D.ph});
+ const syncP=()=>$('main').classList.toggle('hasProps',$('props').classList.contains('show'));new MutationObserver(syncP).observe($('props'),{attributes:true,attributeFilter:['class']});syncP();
+ addEventListener('keydown',e=>{if(e.key==='Escape')$('layPop').hidden=true});
 }
 
+}
 </script>
 </body></html>
