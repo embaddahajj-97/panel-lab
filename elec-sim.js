@@ -67,6 +67,7 @@ const C={
  coin:{n:'Coin cell CR2032 (3V)',cat:'Power',free:1,src:1,pins:['+','−'],def:{V:3,r:20}},
  liion:{n:'Li-ion 18650 (3.7V)',cat:'Power',free:1,src:1,pins:['+','−'],def:{V:3.7,r:0.08}},
  supply:{n:'Bench power supply',cat:'Power',free:1,src:1,pins:['+','−'],def:{V:5,r:0.01}},
+ psu24:{n:'Power supply 24 V DC (DIN rail)',cat:'Power',free:1,src:1,pins:['+V','−V'],def:{V:24,r:0.02,A:5}},
  meter:{n:'Multimeter',cat:'Instruments',free:1,pins:['Red (V/A)','Black (COM)'],def:{mode:'V'}},
  scope:{n:'Oscilloscope',cat:'Instruments',free:1,pins:['CH1','CH2','GND'],def:{tdiv:0.2,vdiv:2}}};
 
@@ -166,7 +167,7 @@ function logic(gates,f){return(c,nd)=>{const VCC=nd[13],GND=nd[6];return{st:gate
 DEV.and7408=logic(GATES4,(a,b)=>a&b);DEV.or7432=logic(GATES4,(a,b)=>a|b);DEV.nand7400=logic(GATES4,(a,b)=>1-(a&b));DEV.xor7486=logic(GATES4,(a,b)=>a^b);DEV.not7404=logic(GATES6,a=>1-a);
 DEV.relay=(c,nd)=>({on:false,stamp(S){S.cond(nd[0],nd[1],1/70);S.cond(nd[2],nd[3],this.on?100:1e-10);S.cond(nd[2],nd[4],this.on?1e-10:100)},
  latch(A){const i=Math.abs(A.V(nd[0])-A.V(nd[1]))/70;let o=this.on;if(!o&&i>0.045)o=true;else if(o&&i<0.02)o=false;const ch=o!==this.on;this.on=o;return ch},accept(A){this.info={coil:(A.V(nd[0])-A.V(nd[1]))/70,on:this.on}}});
-DEV.bat9=DEV.bat2aa=DEV.bat4aa=DEV.coin=DEV.liion=DEV.supply=(c,nd)=>({stamp(S){S.norton(nd[0],nd[1],+c.props.V||0,+c.props.r||0.1)},accept(A){const v=A.V(nd[0])-A.V(nd[1]),i=((+c.props.V||0)-v)/(+c.props.r||0.1);if(Math.abs(i)>3&&c.type!=='supply')A.warn('Short circuit on the '+C[c.type].n+' ('+i.toFixed(1)+' A)!');if(c.type==='supply'&&Math.abs(i)>5)A.warn('Power supply overloaded ('+i.toFixed(1)+' A)');this.info={v,i}}});
+DEV.bat9=DEV.bat2aa=DEV.bat4aa=DEV.coin=DEV.liion=DEV.supply=DEV.psu24=(c,nd)=>({stamp(S){S.norton(nd[0],nd[1],+c.props.V||0,+c.props.r||0.1)},accept(A){const v=A.V(nd[0])-A.V(nd[1]),i=((+c.props.V||0)-v)/(+c.props.r||0.1);if(c.type==='psu24'&&Math.abs(i)>(+c.props.A||5))A.warn('24 V power supply overloaded ('+i.toFixed(1)+' A > '+(c.props.A||5)+' A)');if(Math.abs(i)>3&&c.type!=='supply'&&c.type!=='psu24')A.warn('Short circuit on the '+C[c.type].n+' ('+i.toFixed(1)+' A)!');if(c.type==='supply'&&Math.abs(i)>5)A.warn('Power supply overloaded ('+i.toFixed(1)+' A)');this.info={v,i}}});
 DEV.meter=(c,nd)=>({stamp(S){S.cond(nd[0],nd[1],c.props.mode==='A'?20:1e-7)},accept(A){const v=A.V(nd[0])-A.V(nd[1]);this.info={reading:c.props.mode==='A'?v*20:v}}});
 DEV.scope=(c,nd)=>({last:-1,stamp(S){S.cond(nd[0],nd[2],1e-6);S.cond(nd[1],nd[2],1e-6)},accept(A){const buf=c._buf||(c._buf=[]);if(A.t-this.last>=Math.max(0.0005,(+c.props.tdiv||0.2)/50)){this.last=A.t;buf.push([A.t,A.V(nd[0])-A.V(nd[2]),A.V(nd[1])-A.V(nd[2])]);const keep=(+c.props.tdiv||0.2)*10;while(buf.length&&buf[0][0]<A.t-keep)buf.shift()}this.info={v1:A.V(nd[0])-A.V(nd[2]),v2:A.V(nd[1])-A.V(nd[2])}}});
 
