@@ -486,6 +486,9 @@ exhaustFan:{cat:'hvac',n:'Exhaust fan 220 V',d:'Ventilation · pulls the room to
 damper:{cat:'hvac',n:'Damper actuator',d:'Fresh-air damper · spring return · coil 1-2',tag:'DA',w:90,h:60,noScrew:1,t:[['1',14,0],['2',30,0]],p:{coil:24,room:''},f:[['coil','Supply',[24,220],'V'],['room','Room / zone','roomTags','']]},
 airSupply:{cat:'pneu',n:'Air supply',d:'Compressed-air source · fixed pressure',tag:'P',w:60,h:64,noScrew:1,t:[['P',30,64]],air:['P'],p:{bar:6},f:[['bar','Pressure','num','bar']]},
 compressor:{cat:'pneu',n:'Air compressor 220 V',d:'Motor + tank · auto cut-in / cut-out · L N PE',tag:'CP',w:130,h:96,noScrew:1,t:[['L',15,0],['N',30,0],['PE',45,0],['P',115,96]],air:['P'],p:{on:6,off:8},f:[['on','Cut-in','num','bar'],['off','Cut-out','num','bar']]},
+screwBig:{cat:'pneu',n:'Screw compressor (large, oil-lubricated)',d:'380 V 3-phase · 37–110 kW · own controller · load / idle / stop · phase monitor',tag:'CP',w:210,h:124,noScrew:1,t:[['U',14,0],['V',30,0],['W',46,0],['PE',62,0],['P',190,124]],air:['P'],p:{kW:75,on:7,off:8.5,idle:30},f:[['kW','Motor power',[37,45,55,75,90,110],'kW'],['on','Load at','num','bar'],['off','Unload at','num','bar'],['idle','Idle run-on','num','s']]},
+screwBelt:{cat:'pneu',n:'Screw compressor (belt drive)',d:'380 V 3-phase · 7.5–22 kW · belt transmission · own controller · phase monitor',tag:'CP',w:140,h:130,noScrew:1,t:[['U',12,0],['V',28,0],['W',44,0],['PE',60,0],['P',120,130]],air:['P'],p:{kW:18.5,on:8,off:10,idle:30},f:[['kW','Motor power',[7.5,11,15,18.5,22],'kW'],['on','Load at','num','bar'],['off','Unload at','num','bar'],['idle','Idle run-on','num','s']]},
+refDryer:{cat:'pneu',n:'Refrigeration dryer (non-cycling)',d:'220 V · large flow · cools air to +3 °C dew point · HP / LP gauges · 1 in → 2 out',tag:'AD',w:110,h:140,noScrew:1,t:[['L',14,0],['N',30,0],['PE',46,0],['1',104,0],['2',104,140]],air:['1','2'],p:{},f:[]},
 frl:{cat:'pneu',n:'FRL unit',d:'Filter · regulator · lubricator · 1 in → 2 out',tag:'FRL',w:70,h:96,noScrew:1,t:[['1',35,0],['2',35,96]],air:['1','2'],p:{bar:6},f:[['bar','Regulated pressure','num','bar']]},
 airDryer:{cat:'pneu',n:'Refrigerated air dryer',d:'220 V · removes water · 1 in → 2 out · dew point +3 °C',tag:'AD',w:100,h:110,noScrew:1,t:[['L',14,0],['N',30,0],['PE',46,0],['1',70,0],['2',70,110]],air:['1','2'],p:{},f:[]},
 airTank:{cat:'pneu',n:'Air receiver tank',d:'Stores compressed air · choose the capacity · 1 in → 2 out · safety valve + drain',tag:'AT',w:90,h:140,noScrew:1,t:[['1',20,0],['2',70,0]],air:['1','2'],p:{L:100,max:11},f:[['L','Capacity',[24,50,100,200,300,500,1000,2000],'L'],['max','Safety valve','num','bar']]},
@@ -667,7 +670,7 @@ function nets(force,extra,skipProt){const u=UF();
  return{find:u.find,lab,bad,vf}}
 function potR(N,r){if(N.bad.has(r))return null;const s=N.lab.get(r);if(!s||!s.size)return null;const cs=new Set([...s].map(cls));if(cs.size>1)return'ZM';return[...cs][0]}
 const potK=(N,c,k)=>potR(N,N.find(tk(c.id,k)));
-const isPh=x=>x==='L1'||x==='L2'||x==='L3';
+const isPh=x=>x==='L1'||x==='L2'||x==='L3';const CPRS=['compressor','screwBig','screwBelt'];
 function vv(a,b){if(!a||!b)return 0;{const dv=x=>typeof x==='string'&&x.slice(0,3)==='D+:'?+x.slice(3):null;if(dv(a)!=null&&b==='D-')return dv(a);if(dv(b)!=null&&a==='D-')return dv(b)}if(isPh(a)&&isPh(b))return a===b?0:380;if(isPh(a)&&(b==='Z'||b==='ZM')||isPh(b)&&(a==='Z'||a==='ZM'))return 220;if(a==='P'&&(b==='M'||b==='ZM')||b==='P'&&(a==='M'||a==='ZM'))return 24;return 0}
 const volt=(N,c,a,b)=>vv(potK(N,c,a),potK(N,c,b));
 function log(m,k){logs.push({m,k:k||'',t:simT});if(logs.length>40)logs.shift()}
@@ -751,14 +754,14 @@ function airTick(dt){const u=UF(),exK=[],fac=new Map();
  let P=new Map(),leak=null;
  for(let it=0;it<10;it++){const src=new Map(),put=(c,k,v)=>{const r=u.find(tk(c.id,k));src.set(r,Math.max(src.get(r)||0,v))};
   for(const c of comps){const p=c.props,s=c.st;switch(c.type){
-   case'airSupply':put(c,'P',+p.bar||0);break;case'airTank':put(c,'2',s.p||0);break;case'compressor':put(c,'P',s.tank||0);break;
-   case'airDryer':put(c,'2',Math.max(0,pk(P,c,'1')-0.2));break;case'frl':put(c,'2',Math.min(+p.bar||0,pk(P,c,'1')));break;case'check':put(c,'2',pk(P,c,'1'));break;
+   case'airSupply':put(c,'P',+p.bar||0);break;case'airTank':put(c,'2',s.p||0);break;case'compressor':case'screwBig':case'screwBelt':put(c,'P',s.tank||0);break;
+   case'airDryer':case'refDryer':put(c,'2',Math.max(0,pk(P,c,'1')-0.2));break;case'frl':put(c,'2',Math.min(+p.bar||0,pk(P,c,'1')));break;case'check':put(c,'2',pk(P,c,'1'));break;
    case'shuttle':put(c,'2',Math.max(pk(P,c,'X'),pk(P,c,'Y')));break;case'andValve':put(c,'2',Math.min(pk(P,c,'X'),pk(P,c,'Y')));break}}
   const NP=new Map();leak=null;for(const[r,v]of src){if(ex.has(r)){if(v>0.2)leak=r;NP.set(r,0)}else NP.set(r,v)}
   let same=NP.size===P.size;if(same)for(const[r,v]of NP)if(Math.abs((P.get(r)||0)-v)>1e-6){same=false;break}
   P=NP;if(same)break}
  if(leak)warns.push('Air is blowing straight to exhaust — a supply line is connected to a valve outlet');
- const tanks=comps.filter(c=>c.type==='airTank'),comp0=comps.find(c=>c.type==='compressor');
+ const tanks=comps.filter(c=>c.type==='airTank'),comp0=comps.find(c=>CPRS.includes(c.type));
  for(const c of tanks){const s=c.st,V=Math.max(5,+c.props.L||100),pin=pk(P,c,'1');s.p=s.p||0;if(pin>s.p+0.01){const dq=60*(pin-s.p)*dt;s.p=Math.min(pin,s.p+dq/V);if(comp0&&(comp0.st.tank||0)>0)comp0.st.tank=Math.max(0,comp0.st.tank-dq/50)}
   if(s.drain)s.p=Math.max(0,s.p-Math.max(0.3,s.p*0.6)*dt);const mx=+c.props.max||11;if(s.p>mx){s.p=mx;s.relief=true;warns.push(c.tag+' safety valve is blowing off — above '+mx+' bar')}else s.relief=false}
  let moving=0;
@@ -771,8 +774,8 @@ function airTick(dt){const u=UF(),exK=[],fac=new Map();
   if(s.jam&&dir>0&&pA>0.5)warns.push(c.tag+' is blocked — rod cannot move')}
  const liveT=tanks.filter(t=>(t.st.p||0)>0.5);
  if(moving){if(liveT.length){const q=moving*6*dt/liveT.length;liveT.forEach(t=>{t.st.p=Math.max(0,t.st.p-q/Math.max(5,+t.props.L||100))})}else if(comp0)comp0.st.tank=Math.max(0,(comp0.st.tank||0)-moving*0.3*dt)}
- for(const c of comps)if(c.type==='compressor'){const s=c.st;s.tank=Math.max(0,Math.min(+c.props.off+0.3,(s.tank||0)+(s.run?1.6:0)*dt))}
- for(const c of comps){if(c.type==='compressor'&&(c.st.tank||0)<0.5&&!c.st.pow)warns.push(c.tag+' has no power — no compressed air')}
+ for(const c of comps)if(CPRS.includes(c.type)){const s=c.st,rate=c.type==='compressor'?1.6:Math.min(5,1.2+(+c.props.kW||10)/20);s.tank=Math.max(0,Math.min(+c.props.off+0.3,(s.tank||0)+(s.run?rate:0)*dt))}
+ for(const c of comps){if(CPRS.includes(c.type)&&(c.st.tank||0)<0.5&&!c.st.pow&&!c.st.fault)warns.push(c.tag+' has no power — no compressed air')}
  return{u,P,fac,ex}}
 function tick(dt){let N;
  for(let it=0;it<20;it++){N=nets(false);
@@ -817,6 +820,13 @@ function tick(dt){let N;
   if(t==='heater'){const pr=[['U','V'],['V','W'],['W','U']].filter(([a,b])=>volt(N,c,a,b)===380).length;s.lvl=pr/3;const I=(+c.props.kW*1000)/(1.732*380)*s.lvl;if(I>0)['U','V','W'].forEach(k=>add(c,k,I))}
   if(DEF[t].cat==='hvac'&&t!=='room')hvacEval(c,N,add,dt);
   if(t==='airDryer'){s.pow=volt(N,c,'L','N')===220;if(s.pow){add(c,'L',1.5);add(c,'N',1.5)}s.wet=!s.pow&&airPrev(c,'1')>0.5;if(s.wet)warns.push(c.tag+' dryer is off — wet air goes to the valves and cylinders')}
+  if(t==='screwBig'||t==='screwBelt'){const a=['U','V','W'].map(k=>potK(N,c,k)),n3=new Set(a.filter(isPh)).size,ok=a.every(isPh)&&n3===3;s.fault=ok&&seq(a)<0?'PHASE SEQUENCE':(!ok&&n3>0)?'PHASE LOSS':'';s.pow=ok&&!s.fault;
+   const tank=s.tank||0;s.st0=s.st0||0;if(!s.pow){s.run=false;s.mot=false;s.st0=0;s.idleT=0}else{if(!s.mot&&tank<+c.props.on){s.mot=true;s.st0=3;s.idleT=0}
+    if(s.mot){if(s.st0>0)s.st0=Math.max(0,s.st0-dt);if(s.st0===0){if(tank<+c.props.on)s.load=true;if(tank>=+c.props.off)s.load=false}else s.load=false;
+     if(!s.load&&s.st0===0){s.idleT=(s.idleT||0)+dt;if(s.idleT>=+c.props.idle){s.mot=false;s.idleT=0}}else s.idleT=0}else s.load=false;s.run=s.mot&&s.load}
+   if(s.fault)warns.push(c.tag+(s.fault==='PHASE SEQUENCE'?': wrong phase sequence — the controller blocks the start (a screw compressor must never run backwards). Swap two phases.':': a phase is missing — the controller will not start'));
+   if(s.mot){const In=(+c.props.kW*1000)/(1.732*380*0.86),I=s.st0>0?In*2:s.load?In:In*0.4;['U','V','W'].forEach(k=>add(c,k,I))}}
+  if(t==='refDryer'){s.pow=volt(N,c,'L','N')===220;s.dp=s.dp==null?25:s.dp;s.dp+=((s.pow?3:25)-s.dp)*Math.min(1,dt/(s.pow?12:30));if(s.pow){add(c,'L',3.2);add(c,'N',3.2)}s.wet=airPrev(c,'1')>0.5&&s.dp>10;if(s.wet)warns.push(c.tag+(s.pow?' is still cooling down — dew point '+s.dp.toFixed(0)+' °C, air is still wet':' dryer is off — wet air goes to the valves and cylinders'))}
   if(t==='compressor'){s.pow=volt(N,c,'L','N')===220;const tank=s.tank||0;s.run=s.pow&&(tank<+c.props.on||(s.run&&tank<+c.props.off));if(s.run){add(c,'L',4);add(c,'N',4)}}
   if(DEF[t].vk){valveTick(c,N);if(s.y1&&DEF[t].la==='sol'){add(c,'A1',0.1);add(c,'A2',0.1)}if(s.y2&&DEF[t].ra==='sol'){add(c,'B1',0.1);add(c,'B2',0.1)}}
   if(t==='motor3'||t==='motor6'||t==='motor1'||t==='motorServo'||MILLM.has(t)){motorEval(c,N);const In=+c.props.In||1;
@@ -1000,6 +1010,28 @@ function body(c,live){const d=DEF[c.type],s=live?c.st:{},p=c.props,w=d.w,h=d.h;l
  case'exhaustFan':o+=`<rect x="4" y="8" width="62" height="58" rx="5" fill="#cfd6dd" stroke="#8b96a3"/><g transform="translate(35,38) rotate(${s.on?anim*900:0})"><circle r="22" fill="#3a4048"/>${[0,90,180,270].map(a=>`<path d="M0,0 L${Math.cos(a*Math.PI/180)*20},${Math.sin(a*Math.PI/180)*20}" stroke="#cfd8dc" stroke-width="6" stroke-linecap="round"/>`).join('')}</g>`;break;
  case'damper':{const op=s.open||0;o+=`<rect x="4" y="10" width="82" height="44" rx="3" fill="#2a3a52" stroke="#6f7f96"/>`+[22,45,68].map(x=>`<line x1="${x-Math.cos(op*Math.PI/2)*10}" y1="${32-Math.sin(op*Math.PI/2)*16}" x2="${x+Math.cos(op*Math.PI/2)*10}" y2="${32+Math.sin(op*Math.PI/2)*16}" stroke="#cfd8dc" stroke-width="4" stroke-linecap="round"/>`).join('')+T(45,62,Math.round(op*100)+'% open',7,'#9fb3c8',0,400)+led(78,16,s.pwr,'#ffb020');break}
  case'airSupply':o+=`<rect x="10" y="4" width="40" height="46" rx="12" fill="#1565c0" stroke="#90caf9"/><line x1="30" y1="50" x2="30" y2="64" stroke="#9aa5b1" stroke-width="2"/>`+T(30,25,p.bar,12,'#fff')+T(30,38,'bar',7,'#bbdefb');break;
+
+ case'screwBig':case'screwBelt':{const big=c.type==='screwBig',W=w,H=h,P=live?(s.tank||0):0,st=s.fault?'FAULT':s.st0>0?'START':s.run?'LOAD':s.mot?'IDLE':s.pow?'READY':'OFF',stc=s.fault?'#ff6b6b':s.run?'#41f08a':s.mot?'#ffd43b':'#9fb3c8',on=!!s.mot;
+  if(big){o+=`<rect x="4" y="10" width="${W-8}" height="${H-22}" rx="5" fill="#3d82d6" stroke="#2a5d9e"/><rect x="${W*0.52}" y="10" width="18" height="${H-22}" fill="#2b2f36"/><rect x="${W*0.52+18}" y="10" width="${W*0.48-22}" height="${H-22}" rx="3" fill="#4a8fe0"/><line x1="12" y1="34" x2="${W*0.52-4}" y2="34" stroke="#2a5d9e"/><line x1="${W*0.26}" y1="34" x2="${W*0.26}" y2="${H-14}" stroke="#2a5d9e"/>
+   <rect x="${W*0.3}" y="40" width="42" height="28" rx="3" fill="#20242a"/><rect x="${W*0.3+4}" y="44" width="26" height="16" rx="2" fill="#0d2a1a"/><circle cx="${W*0.3+36}" cy="${62}" r="4" fill="#e03131" stroke="#ffd43b" stroke-width="1.5"/>
+   <rect x="16" y="${H-46}" width="22" height="22" rx="2" fill="#e9ecef"/>${[0,1,2,3,4].map(i=>`<line x1="18" y1="${H-43+i*4}" x2="36" y2="${H-43+i*4}" stroke="#adb5bd"/>`).join('')}<circle cx="${W*0.42}" cy="${H-36}" r="5" fill="#212529"/>
+   <circle cx="${W-14}" cy="${H*0.45}" r="7" fill="#868e96" stroke="#495057"/><rect x="10" y="${H-12}" width="${W-20}" height="5" fill="#212529"/>`
+   +`<g transform="translate(${W*0.79},${H*0.55}) rotate(-90)">`+T(0,4,'SCREW '+p.kW+' kW',12,'#fff')+`</g><g transform="translate(${W*0.68},${H*0.42}) rotate(${on?anim*900:0})"><circle r="11" fill="none" stroke="#d0e4ff" stroke-width="1.5" opacity=".7"/><path d="M0,-10 L3,0 L0,10 L-3,0 Z M-10,0 L0,3 L10,0 L0,-3 Z" fill="#d0e4ff" opacity=".7"/></g>`
+   +T(W*0.3+17,52,live?P.toFixed(1):'0.0',8,'#41f08a')+T(W*0.3+17,59,'bar',5,'#41f08a')+T(W*0.3+21,80,live?st:'',7,stc)}
+  else{o+=`<rect x="4" y="10" width="${W-8}" height="${H-20}" rx="4" fill="#a9adb3" stroke="#7b8087"/><rect x="${W*0.58}" y="14" width="${W*0.42-10}" height="${H-30}" rx="2" fill="#2f3339"/><line x1="10" y1="${H*0.47}" x2="${W*0.58-4}" y2="${H*0.47}" stroke="#7b8087"/>
+   <rect x="${W*0.2}" y="18" width="${W*0.36}" height="24" rx="2" fill="#c8ccd1"/><rect x="${W*0.22}" y="21" width="24" height="17" rx="2" fill="#16191d"/><rect x="${W*0.22+3}" y="24" width="18" height="10" fill="#0d2a1a"/><circle cx="${W*0.49}" cy="30" r="4.5" fill="#e03131" stroke="#ffd43b" stroke-width="1.5"/>
+   <rect x="10" y="${H*0.55}" width="12" height="${H*0.3}" fill="#5c6168"/>${[0,1,2,3,4,5].map(i=>`<line x1="11" y1="${H*0.57+i*5}" x2="21" y2="${H*0.57+i*5}" stroke="#3a3e44"/>`).join('')}
+   <rect x="${W*0.66}" y="20" width="${W*0.26}" height="13" rx="2" fill="#fff" stroke="#e03131" stroke-width="1.5"/><rect x="${W*0.72}" y="${H*0.45}" width="14" height="${H*0.45}" fill="#c8ccd1"/><rect x="8" y="${H-12}" width="${W-16}" height="4" fill="#5c6168"/>`
+   +T(W*0.79,30,'SCREW',7,'#c92a2a')+`<g transform="translate(${W*0.79+2},${H*0.68}) rotate(-90)">`+T(0,4,'BELT '+p.kW,10,'#2f3339')+`</g>`
+   +`<g transform="translate(${W*0.38},${H*0.68})"><circle r="13" fill="none" stroke="#5c6168" stroke-width="2"/><g transform="rotate(${on?anim*720:0})"><circle r="11" fill="#7b8087"/><line x1="-10" y1="0" x2="10" y2="0" stroke="#e9ecef" stroke-width="2"/><line x1="0" y1="-10" x2="0" y2="10" stroke="#e9ecef" stroke-width="2"/></g></g>`
+   +T(W*0.22+12,32,live?P.toFixed(1):'0.0',7,'#41f08a')+T(W*0.38,H*0.68+24,live?st:'',7,stc)}
+  o+=`<line x1="${c.type==='screwBig'?190:120}" y1="${H-12}" x2="${c.type==='screwBig'?190:120}" y2="${H}" stroke="#9aa5b1" stroke-width="2"/>`+led(c.type==='screwBig'?W*0.3+36:W*0.49,c.type==='screwBig'?46:42,on);break}
+ case'refDryer':{const on=!!s.pow,dp=live?(s.dp??25):25,cool=on&&dp<10;o+=`<rect x="6" y="14" width="${w-12}" height="${h-24}" rx="3" fill="#1d1f23"/><rect x="12" y="20" width="${w*0.36}" height="${h-36}" fill="#3a8bd1"/>${Array.from({length:7},(_,i)=>`<line x1="16" y1="${34+i*12}" x2="${12+w*0.36-4}" y2="${34+i*12}" stroke="#8fb8e3" stroke-width=".8"/>`).join('')}${Array.from({length:4},(_,i)=>`<line x1="${18+i*9}" y1="30" x2="${18+i*9}" y2="${h-22}" stroke="#8fb8e3" stroke-width=".8"/>`).join('')}
+  <rect x="${16+w*0.36}" y="20" width="${w-22-w*0.36}" height="${h-36}" fill="#3a8bd1"/><rect x="${20+w*0.36}" y="28" width="${w*0.3}" height="13" rx="4" fill="#16191d"/><rect x="${24+w*0.36}" y="31" width="7" height="7" fill="#e03131"/><rect x="${34+w*0.36}" y="31" width="${w*0.14}" height="7" fill="#0d2a1a"/>
+  <circle cx="${w-16}" cy="30" r="5" fill="#e9ecef" stroke="#495057"/><circle cx="${w-16}" cy="44" r="5" fill="#e9ecef" stroke="#495057"/>`+T(w-26,32,'HP',5,'#d0e4ff','end')+T(w-26,46,'LP',5,'#d0e4ff','end')
+  +`<g transform="translate(${w/2},10)"><ellipse rx="22" ry="5" fill="#2b2f36"/><g transform="rotate(${on?anim*1200:0})"><path d="M0,0 L14,-2 L14,2 Z M0,0 L-14,-2 L-14,2 Z" fill="#868e96"/></g></g>`
+  +T(34+w*0.36+w*0.07,37,live?(on?dp.toFixed(0)+'°C':'OFF'):'PDP',6,live&&!cool?'#ffd43b':'#41f08a')+T((16+w*0.36+w-6)/2,h*0.62,'DRYER',9,'#d0e4ff')+T((16+w*0.36+w-6)/2,h*0.62+12,cool?'DRY AIR':live&&on?'COOLING…':'',6.5,cool?'#8ce99a':'#ffd43b')
+  +`<line x1="104" y1="0" x2="104" y2="14" stroke="#9aa5b1" stroke-width="2"/><line x1="104" y1="${h-10}" x2="104" y2="${h}" stroke="#9aa5b1" stroke-width="2"/>`+led(w-14,h-20,on);break}
  case'compressor':{const on=!!s.run,tk2=Math.min(10,s.tank||0);o+=`<rect x="20" y="10" width="50" height="28" rx="4" fill="#455a64"/><g transform="translate(45,24) rotate(${on?anim*720:0})"><circle r="9" fill="#37474f" stroke="#90a4ae"/><line x1="-8" y1="0" x2="8" y2="0" stroke="#cfd8dc" stroke-width="2"/><line x1="0" y1="-8" x2="0" y2="8" stroke="#cfd8dc" stroke-width="2"/></g><rect x="6" y="40" width="118" height="40" rx="18" fill="#c62828" stroke="#ef9a9a"/><circle cx="100" cy="24" r="12" fill="#fff" stroke="#888"/><line x1="100" y1="24" x2="${100+Math.cos((-225+tk2*27)*Math.PI/180)*9}" y2="${24+Math.sin((-225+tk2*27)*Math.PI/180)*9}" stroke="#c62828" stroke-width="1.6"/><line x1="115" y1="80" x2="115" y2="96" stroke="#9aa5b1" stroke-width="2"/>`+T(64,64,(live?(s.tank||0).toFixed(1):'0.0')+' bar',11,'#fff')+led(80,16,on)+T(8,92,on?'RUNNING':s.pow?'STANDBY':'',7,'#9fb3c8','start');break}
  case'store':{const n=Math.round(live?(s.buf||0):0),fr=Math.min(1,n/Math.max(1,+p.cap));o+=`<rect x="4" y="10" width="${w-8}" height="${h-16}" rx="6" fill="${p.kind==='Reject bin'?'#5b2121':'#2f3a48'}" stroke="#8a97a5" stroke-width="2"/><rect x="10" y="${h-12-(h-30)*fr}" width="${w-20}" height="${(h-30)*fr}" fill="${p.kind==='Reject bin'?'#ef5350':'#c08a4e'}" opacity=".8"/>`+T(w/2,30,p.kind,9,'#fff')+T(w/2,54,n+' pcs',13,'#fff')+T(w/2,70,'max '+p.cap,7.5,'#cfd6dd');break}
  case'beltConv':case'rollerConv':case'accTable':case'sourceFeed':case'flowWrapper':case'vffs':case'multihead':case'auger':case'bottleFiller':case'capper':case'checkweigher':case'metalDet':case'coder':case'labeler':case'shrinkTunnel':case'caseErector':case'casePacker':case'caseSealer':case'palletizer':case'stretchWrapper':{
@@ -1210,6 +1242,8 @@ function renderProps(){const P=$('props');if(!sel){P.classList.remove('show');P.
   else if(DEF[t].vk)r=`Position <b>${DEF[t].vk==='53'?['centre','Y1 side','Y2 side'][s.pos||0]:(s.pos?'switched':'rest')}</b>${DEF[t].la==='sol'?` · Y1 ${s.y1?'<b style="color:#ffb74d">ON</b>':'off'}`:''}${DEF[t].ra==='sol'?` · Y2 ${s.y2?'<b style="color:#ffb74d">ON</b>':'off'}`:''} · port 1 <b>${airPrev(c,'1').toFixed(1)} bar</b>`;
   else if(t==='airTank')r=`Pressure <b>${(s.p||0).toFixed(1)} bar</b> · ${c.props.L} L${s.relief?' · <b style="color:#ff8a8c">safety valve open</b>':''}${s.drain?' · draining':''}`;
   else if(t==='airDryer')r=s.pow?`<b style="color:#7ee2a8">running</b> · dew point +3 °C · out <b>${airPrev(c,'2').toFixed(1)} bar</b>`:'<b style="color:#ff8a8c">no power — air passes wet</b>';
+  else if(t==='screwBig'||t==='screwBelt')r=s.fault?`<b style="color:#ff8a8c">FAULT · ${s.fault}</b>`:!s.pow?'no power':`Pressure <b>${(s.tank||0).toFixed(1)} bar</b> · ${s.st0>0?'<b>starting (star-delta)</b>':s.run?'<b style="color:#7ee2a8">LOAD</b>':s.mot?'<b style="color:#ffd43b">IDLE</b> (stops in '+Math.max(0,+c.props.idle-(s.idleT||0)).toFixed(0)+' s)':'standby — starts at '+c.props.on+' bar'} · ${c.props.kW} kW`;
+  else if(t==='refDryer')r=s.pow?`<b style="color:#7ee2a8">running</b> · dew point <b>${(s.dp??25).toFixed(1)} °C</b> · out <b>${airPrev(c,'2').toFixed(1)} bar</b>`:'<b style="color:#ff8a8c">no power — air passes wet</b>';
   else if(t==='compressor')r=`Tank <b>${(s.tank||0).toFixed(1)} bar</b> · motor ${s.run?'<b style="color:#7ee2a8">running</b>':s.pow?'standby':'no power'}`;
   else if(t==='gauge'||t==='pswitch')r=`Pressure <b>${airPrev(c,'P').toFixed(1)} bar</b>`;
   else if(t==='frl')r=`In <b>${airPrev(c,'1').toFixed(1)} bar</b> · out <b>${airPrev(c,'2').toFixed(1)} bar</b>`;
