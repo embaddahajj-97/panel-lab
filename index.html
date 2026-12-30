@@ -1544,6 +1544,7 @@ function newComp(type,x,y){const d=DEF[type];const c={id:nextId++,type,x,y,tag:n
  comps.push(c);if(isPLC(c))c.props.prog=defProg(c);return c}
 svg.addEventListener('pointerdown',e=>{try{svg.setPointerCapture(e.pointerId)}catch(_){}pointers.set(e.pointerId,sxy(e));
  if(pointers.size===2&&!running&&sel&&sel.kind==='comp'){const c=byId(sel.id);if(c&&c.type!=='frame'){const D=RDo(c),z=SC(c),[p1,p2]=[...pointers.values()],W=p=>[(p[0]-view.tx)/view.s,(p[1]-view.ty)/view.s],a1=W(p1),a2=W(p2),m=40/view.s,inside=q=>q[0]>=c.x-m&&q[0]<=c.x+D.w*z+m&&q[1]>=c.y-m&&q[1]<=c.y+D.h*z+m;if(inside(a1)||inside(a2)){if(!gesture||gesture.type!=='scale')pushUndo();gesture={type:'cpinch',c,z0:z,d0:Math.hypot(p1[0]-p2[0],p1[1]-p2[1])||1,cx:c.x+D.w*z/2,cy:c.y+D.h*z/2};return}}}
+ if(pointers.size===2&&!running&&MSEL.size&&mode==='move'){const[p1,p2]=[...pointers.values()];if(!gesture||gesture.type!=='mpinch')pushUndo();gesture={type:'mpinch',S:mselSnap(),d0:Math.hypot(p1[0]-p2[0],p1[1]-p2[1])||1};return}
  if(pointers.size===2){if(gesture&&gesture.type==='press')pressAt(gesture.c,{},false);const[p1,p2]=[...pointers.values()];gesture={type:'pinch',d0:Math.hypot(p1[0]-p2[0],p1[1]-p2[1]),m0:[(p1[0]+p2[0])/2,(p1[1]+p2[1])/2],v0:{...view}};return}
  if(pointers.size>2)return;
  const w=toWorld(e.clientX,e.clientY),[sx,sy]=sxy(e);
@@ -1575,12 +1576,14 @@ svg.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;poin
  if(g.type==='wshape'){if(far||g.moved){if(!g.moved)pushUndo();g.moved=true;g.wr.dy=Math.round((g.dy0+(sy-g.sy)/view.s)/5)*5;render()}return}
  if(g.type==='rot'){if(far)g.moved=true;if(!g.moved)return;const w=toWorld(e.clientX,e.clientY),a=Math.atan2(w.x-g.cx,-(w.y-g.cy))*180/Math.PI,r=((Math.round((a-45)/90)*90)%360+360)%360;if(r!==ROT(g.c)){setRot(g.c,r);render()}return}
  if(g.type==='scale'){g.moved=true;const w=toWorld(e.clientX,e.clientY),dd=Math.hypot(w.x-g.ax,w.y-g.ay),z=Math.round(Math.max(.3,Math.min(4,g.z0*dd/g.d0))*100)/100;g.c.sc=z;g.c.x=Math.round(g.ax-g.ou*z);g.c.y=Math.round(g.ay-g.ov*z);render();const v=$('pScV');if(v)v.textContent=Math.round(z*100)+'%';const r=$('pSc');if(r)r.value=Math.round(z*100);const n=$('pScN');if(n)n.value=Math.round(z*100);return}
+ if(g.type==='mpinch'){if(pointers.size<2)return;const[p1,p2]=[...pointers.values()];mselScale(g.S,Math.max(.2,Math.min(5,Math.hypot(p1[0]-p2[0],p1[1]-p2[1])/g.d0)));return}
  if(g.type==='cpinch'){if(pointers.size<2)return;const[p1,p2]=[...pointers.values()],d=Math.hypot(p1[0]-p2[0],p1[1]-p2[1]),z=Math.round(Math.max(.3,Math.min(4,g.z0*d/g.d0))*100)/100,D=RDo(g.c);g.c.sc=z;g.c.x=Math.round(g.cx-D.w*z/2);g.c.y=Math.round(g.cy-D.h*z/2);render();const v=$('pScV');if(v)v.textContent=Math.round(z*100)+'%';const r=$('pSc');if(r)r.value=Math.round(z*100);const n=$('pScN');if(n)n.value=Math.round(z*100);return}
  if(g.type==='box'){if(far)g.moved=true;const w=toWorld(e.clientX,e.clientY);g.x1=w.x;g.y1=w.y;render();return}
  if(g.type==='mmove'){if(!far&&!g.moved)return;if(!g.moved){pushUndo();g.moved=true}const dx=Math.round((sx-g.sx)/view.s/5)*5,dy=Math.round((sy-g.sy)/view.s/5)*5;for(const[c,x,y]of g.o){c.x=x+dx;c.y=y+dy}for(const[wr,pts]of g.wp)wr.pts=pts.map(q=>[q[0]+dx,q[1]+dy]);render();return}
  if(g.type==='move'){if(!far&&!g.moved)return;if(!g.moved){if(!running)pushUndo();g.moved=true}g.c.x=Math.round((g.ox+(sx-g.sx)/view.s)/5)*5;g.c.y=Math.round((g.oy+(sy-g.sy)/view.s)/5)*5;if(!running)render()}});
 function endPtr(e){if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);const g=gesture;
  if(g&&g.type==='pinch'){if(!pointers.size)gesture=null;return}
+ if(g&&g.type==='mpinch'){if(!pointers.size){gesture=null;commit()}return}
  if(g&&g.type==='cpinch'){if(!pointers.size){gesture=null;commit();renderProps()}return}gesture=null;if(!g)return;
  if(g.type==='press'){pressAt(g.c,{},false);return}
  if(g.type==='box'){const x0=Math.min(g.x0,g.x1),x1=Math.max(g.x0,g.x1),y0=Math.min(g.y0,g.y1),y1=Math.max(g.y0,g.y1);if(!g.add)MSEL.clear();
@@ -1613,7 +1616,7 @@ function endPtr(e){if(!pointers.has(e.pointerId))return;pointers.delete(e.pointe
   if(g.c){sel={kind:'comp',id:g.c.id};render();renderProps()}}}
 svg.addEventListener('pointermove',e=>{if(mode==='wire'&&pend&&e.pointerType==='mouse'&&!pointers.size){hoverW=toWorld(e.clientX,e.clientY);render()}});
 svg.addEventListener('pointerup',endPtr);svg.addEventListener('pointercancel',endPtr);
-svg.addEventListener('wheel',e=>{e.preventDefault();const[sx,sy]=sxy(e);zoomAt(e.deltaY<0?1.12:1/1.12,sx,sy)},{passive:false});
+svg.addEventListener('wheel',e=>{e.preventDefault();if(e.altKey&&MSEL.size&&!running){if(!svg._ws||Date.now()-svg._wt>600){pushUndo();svg._ws=1}svg._wt=Date.now();mselScale(mselSnap(),e.deltaY<0?1.05:1/1.05);clearTimeout(svg._wto);svg._wto=setTimeout(()=>{svg._ws=0;commit()},500);return}const[sx,sy]=sxy(e);zoomAt(e.deltaY<0?1.12:1/1.12,sx,sy)},{passive:false});
 
 /* ---------- UI ---------- */
 function setMode(m){mode=m;document.body.dataset.mode=m;if(m!=='place')placeType=null;if(m!=='wire'){pend=null;pendPts=[]}if(m!=='probe'){probeA=null;probeTxt=''}
@@ -2060,19 +2063,27 @@ function mselSvg(){let h='';const sw=Math.max(1.5,2/view.s),da=`${6/view.s} ${4/
  for(const id of MSEL){const c=byId(id);if(!c)continue;const b=cBox(c);h+=`<rect x="${b[0]-6}" y="${b[1]-6}" width="${b[2]-b[0]+12}" height="${b[3]-b[1]+12}" rx="6" fill="#2f7cf614" stroke="#2f7cf6" stroke-width="${sw}" stroke-dasharray="${da}" pointer-events="none"/>`}
  const g=gesture;if(g&&g.type==='box'&&g.moved)h+=`<rect x="${Math.min(g.x0,g.x1)}" y="${Math.min(g.y0,g.y1)}" width="${Math.abs(g.x1-g.x0)}" height="${Math.abs(g.y1-g.y0)}" fill="#2f7cf622" stroke="#2f7cf6" stroke-width="${sw}" stroke-dasharray="${da}" pointer-events="none"/>`;
  return h}
+function mselSnap(){const L=[...MSEL].map(byId).filter(Boolean);if(!L.length)return null;let a=[1e9,1e9,-1e9,-1e9];for(const c of L){const b=cBox(c);a=[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])]}
+ return{cx:(a[0]+a[2])/2,cy:(a[1]+a[3])/2,it:L.map(c=>{const b=cBox(c);return[c,(b[0]+b[2])/2,(b[1]+b[3])/2,SC(c),+c.props.fw||600,+c.props.fh||400,c.x,c.y]}),wp:wires.filter(w=>MSEL.has(w.a[0])&&MSEL.has(w.b[0])).map(w=>[w,w.pts&&w.pts.length?w.pts.map(q=>q.slice()):null,w.dy||0])}}
+function mselScale(S,f){if(!S)return;for(const[c,mx,my,z0,fw,fh,x0,y0]of S.it){if(c.type==='frame'){c.props.fw=Math.max(100,Math.round(fw*f));c.props.fh=Math.max(80,Math.round(fh*f));c.x=Math.round(S.cx+(x0-S.cx)*f);c.y=Math.round(S.cy+(y0-S.cy)*f);continue}
+  const z=Math.round(Math.max(.3,Math.min(4,z0*f))*100)/100,[w,h]=RD(c);c.sc=z;c.x=Math.round(S.cx+(mx-S.cx)*f-w*z/2);c.y=Math.round(S.cy+(my-S.cy)*f-h*z/2)}
+ for(const[w,pts,dy]of S.wp){if(pts)w.pts=pts.map(q=>[Math.round(S.cx+(q[0]-S.cx)*f),Math.round(S.cy+(q[1]-S.cy)*f)]);w.dy=Math.round(dy*f)}
+ S.f=f;render();const v=$('mScV');if(v)v.textContent=Math.round(f*100)+'%'}
 function mselAll(){MSEL=new Set(comps.map(c=>c.id));sel=null;BOXM=false;render();renderProps();toast(MSEL.size+' selected — drag one of them to move all')}
 function mselDel(){if(!MSEL.size)return;pushUndo();wires=wires.filter(w=>!MSEL.has(w.a[0])&&!MSEL.has(w.b[0]));comps=comps.filter(c=>!MSEL.has(c.id));MSEL.clear();sel=null;commit()}
 function mbarUpd(){const mb=$('mbar');if(!mb)return;const show=mode==='move'&&!running&&comps.length&&!TS;const sig=show?(MSEL.size+'|'+BOXM):'';if(mb._sig===sig)return;mb._sig=sig;
  if(!show){mb.className='';mb.innerHTML='';return}mb.className='show';
- mb.innerHTML=MSEL.size?`<span>${MSEL.size} selected</span><button data-m="lm" title="Smaller label text">A−</button><button data-m="lp" title="Bigger label text">A+</button><button data-m="del" class="btn-bad">Delete</button><button data-m="clr">Done</button>`
+ mb.innerHTML=MSEL.size?`<span>${MSEL.size} selected</span><button data-m="sm" title="Make all selected devices smaller">Size −</button><button data-m="sp" title="Make all selected devices bigger">Size +</button><button data-m="lm" title="Smaller label text">A−</button><button data-m="lp" title="Bigger label text">A+</button><button data-m="del" class="btn-bad">Delete</button><button data-m="clr">Done</button>`
   :`<button data-m="all" title="Select all (Ctrl+A)">⬚ Select all</button><button data-m="box" class="${BOXM?'on':''}" title="Shift + drag on the board">${BOXM?'Drag a box…':'▭ Box select'}</button>`;
  mb.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m,L=[...MSEL].map(byId).filter(c=>c&&!DEF[c.type].noTag);
   if(m==='all')mselAll();else if(m==='box'){BOXM=!BOXM;if(BOXM){sel=null;renderProps();toast('Drag on the board to draw a box around the devices')}render()}
+  else if(m==='sm'||m==='sp'){pushUndo();mselScale(mselSnap(),m==='sp'?1.1:1/1.1);commit();toast(m==='sp'?'Bigger ×1.1':'Smaller ×0.9')}
   else if(m==='clr'){MSEL.clear();render()}else if(m==='del'){mselDel()}
   else if(L.length){pushUndo();const avg=L.reduce((a,c)=>a+TGS(c),0)/L.length*100;setTgs(L,avg+(m==='lp'?20:-20));save();toast('Label text '+Math.round(TGS(L[0])*100)+'%')}})}
 addEventListener('keydown',e=>{const el=document.activeElement;if(el&&(/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)||el.isContentEditable))return;if(mode!=='move'||running)return;
  if((e.ctrlKey||e.metaKey)&&(e.key==='a'||e.key==='A')){e.preventDefault();mselAll()}
  else if(e.key==='Escape'&&(MSEL.size||BOXM)){MSEL.clear();BOXM=false;render()}
+ else if((e.key==='+'||e.key==='='||e.key==='-')&&MSEL.size&&!e.ctrlKey&&!e.metaKey){e.preventDefault();pushUndo();mselScale(mselSnap(),e.key==='-'?1/1.1:1.1);commit()}
  else if((e.key==='Delete'||e.key==='Backspace')&&MSEL.size){e.preventDefault();mselDel()}});
 /* ===================== Troubleshoot mode ===================== */
 const TSP=['mcb3','mcb1','mpcb','fuse3','fuse1','fuse','rcd','overload','fuseDC','mcbDC'];
