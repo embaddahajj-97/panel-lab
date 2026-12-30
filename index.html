@@ -269,6 +269,27 @@ body[data-side=top] #rgrip::after,body[data-side=bottom] #rgrip::after{width:44p
 #plcExp[hidden]{display:none}
 .pxd{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;width:min(560px,100%);max-height:96dvh;overflow:auto;box-shadow:0 20px 60px #0007}
 .pxf{margin:4px 0 0;padding-left:18px;font-size:13px}.pxf li{margin:2px 0}.pxf small{color:var(--muted)}
+
+#tsP{position:fixed;right:12px;top:64px;width:min(390px,calc(100vw - 24px));max-height:calc(100dvh - 150px);overflow:auto;z-index:11;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px #0007;padding:12px 14px;color:var(--ink)}
+#tsP[hidden]{display:none}
+.tsh0{display:flex;align-items:center;margin-bottom:6px}.tsh0 b{flex:1;font-size:16px}.tsh0 button{min-height:28px;padding:2px 9px}
+#tsP h4{margin:12px 0 6px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.tsn{font-size:13.5px;margin:6px 0;line-height:1.45}.tsn li{margin:4px 0}ol.tsn,ul.tsn{padding-left:20px}
+#tsQ{width:100%;box-sizing:border-box;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:15px;color:var(--ink);margin:4px 0 8px}
+.tsl{display:flex;flex-direction:column;gap:5px}.tsl button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:8px 10px;border-radius:10px;min-height:0;gap:1px}.tsl button span{font-size:12px;color:var(--muted)}.tsl button.on{border-color:#2bd47a;background:#2bd47a22}
+.tsgo{width:100%;margin-top:10px;background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important;font-weight:700;min-height:40px}
+.tsx{width:100%;margin-top:6px;background:none!important}
+.tsw{background:#fff4e6;color:#8a3b00;border:1px solid #ffc078;border-radius:10px;padding:8px 10px;font-size:13px}
+.tsi{font-size:12.5px;color:#1971c2;font-weight:600;margin:4px 0}
+.tsm{background:var(--panel2);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.8}.tsm i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;vertical-align:-1px}.tsm .pr{background:#ff3b3b}.tsm .pb{background:#111;box-shadow:0 0 0 1.5px #fff}
+.tsa{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.tsa button{min-height:46px;font-size:16px;font-weight:700}
+.tsc{font-size:11.5px;color:var(--muted);margin:10px 0 0}
+.tsr{background:#ff3b3b1c;border:1.5px solid #ff3b3b;border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.4}
+.tst{width:100%;font-size:12px;border-collapse:collapse;margin-top:6px}.tst td{border-bottom:1px solid var(--line);padding:4px}
+.tsh div{font-size:12.5px;border-bottom:1px solid var(--line);padding:6px 0}.tsh small{color:var(--muted)}
+#tTs .ic{--c1:#ff8f5e;--c2:#d9480f}
+body.light .tsw{background:#fff4e6}
+@media(max-width:820px){#tsP{left:8px;right:8px;width:auto;top:auto;bottom:calc(84px + env(safe-area-inset-bottom));max-height:48dvh}}
 </style>
 <div id="app">
 <header>
@@ -291,6 +312,7 @@ body[data-side=top] #rgrip::after,body[data-side=bottom] #rgrip::after{width:44p
   <button class="tool on" data-mode="move" title="Select and move"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 3l14 7-6 2-2 6z"/></svg></span>Select</button>
   <button class="tool" data-mode="wire" title="Draw wires"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 21c5 0 4-8 9-8s4-8 9-8"/><circle cx="3" cy="21" r="1.5"/><circle cx="21" cy="5" r="1.5"/></svg></span>Wire</button>
   <button class="tool" data-mode="probe" title="Measure voltage"><span class="ic"><svg viewBox="0 0 24 24"><path d="M14 4l6 6-9 9H5v-6z"/><path d="M5 19l-2 2"/></svg></span>Probe</button>
+  <button class="tool" id="tTs" title="Troubleshoot a real fault step by step"><span class="ic"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span>Fault finder</button>
   <button class="tool" data-mode="delete" title="Delete"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span>Delete</button>
   <i class="sep"></i><b class="grp">LABS &amp; FILES</b>
   <button class="tool" id="tLive" title="Live monitoring of a real machine (ESP32 / PLC)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span>Live</button>
@@ -335,6 +357,7 @@ body[data-side=top] #rgrip::after,body[data-side=bottom] #rgrip::after{width:44p
  <p class="lpn">Real PLCs don't read this file directly from a USB stick. Copy it to the PC with the PLC software (TIA Portal, CODESYS…), import it there (see README.txt in the ZIP), then download to the PLC by Ethernet or memory card.</p>
  <details><summary style="cursor:pointer;font-size:13px;font-weight:600">Preview program code</summary><pre id="pxPrev" style="max-height:40vh;overflow:auto;font:12px/1.4 monospace;background:#0b1018;color:#d7e3f4;border-radius:10px;padding:10px;white-space:pre"></pre></details>
 </div></div>
+<div id="tsP" hidden><div class="tsh0"><b>🔧 Fault finder</b><button id="tsX" aria-label="Close">✕</button></div><div id="tsB"></div></div>
 <div id="elecOv" style="position:fixed;inset:0;z-index:8;display:none;background:var(--bg)"><iframe id="elecFr" title="Electronics" style="border:0;width:100%;height:100%"></iframe></div>
 <div id="cadOv" style="position:fixed;inset:0;z-index:8;display:none;background:var(--bg)"><iframe id="cadFr" title="CAD" style="border:0;width:100%;height:100%"></iframe></div>
 <div id="auth"><form id="authForm" novalidate>
@@ -584,12 +607,12 @@ function airPrevR(key){return S&&S.air?(S.air.P.get(S.air.u.find(key))||0):0}
 const airPrev=(c,k)=>airPrevR(tk(c.id,k));
 
 /* ---------- model ---------- */
-let cadState=null,elecState=null,liveState=null;
-const snap=()=>JSON.stringify({cad:cadState||undefined,elec:elecState||undefined,live:liveState||undefined,comps:comps.map(c=>({id:c.id,type:c.type,x:c.x,y:c.y,tag:c.tag,props:c.props,sc:c.sc&&c.sc!==1?c.sc:undefined,rot:ROT(c)||undefined})),wires:wires.map(w=>({a:w.a,b:w.b,color:w.color,size:w.size,dy:w.dy||0,pts:w.pts&&w.pts.length?w.pts:undefined}))});
+let cadState=null,elecState=null,liveState=null,TS=null,TSLOG=[];
+const snap=()=>JSON.stringify({faults:TSLOG.length?TSLOG:undefined,cad:cadState||undefined,elec:elecState||undefined,live:liveState||undefined,comps:comps.map(c=>({id:c.id,type:c.type,x:c.x,y:c.y,tag:c.tag,props:c.props,sc:c.sc&&c.sc!==1?c.sc:undefined,rot:ROT(c)||undefined})),wires:wires.map(w=>({a:w.a,b:w.b,color:w.color,size:w.size,dy:w.dy||0,pts:w.pts&&w.pts.length?w.pts:undefined}))});
 function pushUndo(){undoStack.push(snap());if(undoStack.length>60)undoStack.shift()}
 function save(){try{localStorage.setItem('panellab_v1',snap())}catch(e){}queueCloud()}
 function defProg(c){const io=plcIO(c);return[{br:[[{a:io.ins[0]?io.ins[0][0]:'M0',n:0}]],out:{t:'OUT',a:io.outs[0]?io.outs[0][0]:'M0',p:5}}]}
-function load(d,fit){const map={};cadState=d.cad||null;elecState=d.elec||null;liveState=d.live||null;comps=(d.comps||[]).filter(c=>DEF[c.type]).map(c=>{const id=nextId++;map[c.id]=id;return{id,type:c.type,x:+c.x||0,y:+c.y||0,sc:+c.sc||1,rot:[90,180,270].includes(+c.rot)?+c.rot:0,tag:c.tag||DEF[c.type].tag,props:Object.assign(JSON.parse(JSON.stringify(DEF[c.type].p)),c.props||{}),st:{}}});
+function load(d,fit){const map={};cadState=d.cad||null;elecState=d.elec||null;liveState=d.live||null;TSLOG=Array.isArray(d.faults)?d.faults:[];comps=(d.comps||[]).filter(c=>DEF[c.type]).map(c=>{const id=nextId++;map[c.id]=id;return{id,type:c.type,x:+c.x||0,y:+c.y||0,sc:+c.sc||1,rot:[90,180,270].includes(+c.rot)?+c.rot:0,tag:c.tag||DEF[c.type].tag,props:Object.assign(JSON.parse(JSON.stringify(DEF[c.type].p)),c.props||{}),st:{}}});
  comps.forEach(c=>{if(isPLC(c)&&!Array.isArray(c.props.prog))c.props.prog=defProg(c)});
  wires=(d.wires||[]).filter(w=>map[w.a[0]]&&map[w.b[0]]).map(w=>({id:nextId++,a:[map[w.a[0]],w.a[1]],b:[map[w.b[0]],w.b[1]],color:WC[w.color]?w.color:'red',size:AMP[w.size]?w.size:'1.5',dy:+w.dy||0,pts:Array.isArray(w.pts)&&w.pts.length?w.pts.map(q=>[+q[0],+q[1]]):null}));
  sel=null;pend=null;probeA=null;probeTxt='';save();if(fit)fitView();render();renderProps()}
@@ -1140,6 +1163,7 @@ function render(){updPname();const R=svg.getBoundingClientRect(),{s,tx,ty}=view;
  for(const w of wires)h+=wireSvg(w,running);
  const hl=pend||probeA;
  for(const c of comps)h+=`<g transform="${TR(c)}">${terminalsSvg(c,hl)}</g>`;
+ h+=tsOverlay();
  if(sel&&sel.kind==='comp'&&!running){const c=byId(sel.id);if(c&&c.type!=='frame')h+=`<g transform="${TR(c)}">${rotHandle(c)}</g>`}
  if(gesture&&gesture.type==='wdrag'&&gesture.moved){const c=byId(gesture.from[0]);const[ax,ay]=tpos(c,gesture.from[1]);h+=`<line x1="${ax}" y1="${ay}" x2="${gesture.wx}" y2="${gesture.wy}" stroke="#ffb020" stroke-width="3" stroke-dasharray="6 5"/>`}
  if(mode==='wire'&&pend){const c=byId(pend[0]);if(c){const st=tpos(c,pend[1]),pts=[[st[0],st[1]],...pendPts];if(hoverW)pts.push(orthoPt(pts[pts.length-1],snap5(hoverW.x),snap5(hoverW.y)));
@@ -2008,6 +2032,172 @@ let saved=null;try{saved=localStorage.getItem('panellab_v1')}catch(e){}
 try{const d=saved&&JSON.parse(saved);if(d&&d.comps&&d.comps.length)load(d,true);else load(CIRC[0][2](),true)}catch(e){load(CIRC[0][2](),true)}
 requestAnimationFrame(fitView);
 
+
+/* ===================== Troubleshoot mode ===================== */
+const TSP=['mcb3','mcb1','mpcb','fuse3','fuse1','fuse','rcd','overload','fuseDC','mcbDC'];
+const tsIsProt=t=>TSP.includes(t)||/^(mcb|mpcb|fuse|rcd)/.test(t);
+const tsKey=(id,k)=>tk(id,k);
+function tsTerm(key){const i=key.indexOf(':');const id=key.slice(0,i),k=key.slice(i+1);return[comps.find(c=>String(c.id)===id),k]}
+const tsName=key=>{const[c,k]=tsTerm(key);return c?`${c.tag} · ${k}`:key};
+function tsLoadSet(c){const ks=DEF[c.type].t.map(t=>t[0]),h=k=>ks.includes(k);
+ if(h('A1')&&h('A2'))return{live:['A1'],ret:'A2',what:'coil A1–A2'};
+ if(h('X1')&&h('X2'))return{live:['X1'],ret:'X2',what:'X1–X2'};
+ if(h('U1')&&h('V1')&&h('W1'))return{live:['U1','V1','W1'],ret:null,what:'U1 V1 W1'};
+ if(h('U')&&h('V')&&h('W'))return{live:['U','V','W'],ret:null,what:'U V W'};
+ if(h('L')&&h('N'))return{live:['L'],ret:'N',what:'L–N'};
+ if(h('+')&&h('-'))return{live:['+'],ret:'-',what:'+ / −'};
+ if(h('BN')&&h('BU'))return{live:['BN'],ret:'BU',what:'BN–BU'};
+ if(h('L+')&&h('M'))return{live:['L+'],ret:'M',what:'L+ / M'};
+ return{live:ks.filter(k=>k!=='PE'),ret:null,what:'terminals'}}
+const tsPot=(N,key)=>potR(N,N.find(key));
+const tsV=(N,a,b)=>vv(tsPot(N,a),tsPot(N,b));
+const tsLiveCls=x=>!!x&&(isPh(x)||x==='P'||/^D\+/.test(x));
+const tsRetCls=x=>x==='Z'||x==='M'||x==='D-';
+function tsProxy(on){const F=new Set(['trip','dead','burn','jam','fault','blown','weld']);const mk=()=>new Proxy(function(){},{get:(o,k)=>k===Symbol.toPrimitive?()=>on?1:0:F.has(k)?false:on?mk():undefined,apply:()=>on});return mk()}
+function tsLinks(c){const L=new Set();const add=r=>{for(const[a,b]of r||[])L.add(a+'|'+b)};
+ try{add(conn(c,true))}catch(e){}try{add(conn({...c,st:tsProxy(true)},false))}catch(e){}try{add(conn({...c,st:tsProxy(false)},false))}catch(e){}try{add(conn(c,false))}catch(e){}return[...L].map(x=>x.split('|'))}
+function tsGraph(skipId){const adj=new Map(),add=(a,b,via,w)=>{if(!adj.has(a))adj.set(a,[]);if(!adj.has(b))adj.set(b,[]);adj.get(a).push([b,via,w]);adj.get(b).push([a,via,w])};
+ for(const w of wires)add(tk(...w.a),tk(...w.b),{w},0);
+ const xm={};for(const c of comps)if(c.type==='xref'){const n=String(c.props.name||'').trim().toUpperCase();if(!n)continue;if(xm[n])add(tk(xm[n],'X'),tk(c.id,'X'),{x:n},0);else xm[n]=c.id}
+ for(const c of comps){if(c.id===skipId)continue;let cur=new Set();try{for(const[a,b]of conn(c,false)||[]){cur.add(a+'|'+b);cur.add(b+'|'+a)}}catch(e){}
+  for(const[a,b]of tsLinks(c))add(tk(c.id,a),tk(c.id,b),{c:c.id,a,b},cur.has(a+'|'+b)?0:1)}
+ return adj}
+function tsSources(skipId){const m=new Map();for(const c of comps){if(c.id===skipId)continue;let s=null;try{s=srcs(c,true)}catch(e){}if(s)for(const k in s)m.set(tk(c.id,k),s[k])}return m}
+function tsPath(from,want,skipId){const adj=tsGraph(skipId),S=tsSources(skipId),dist=new Map([[from,0]]),prev=new Map(),dq=[from];
+ while(dq.length){const u=dq.shift(),du=dist.get(u);const lab=S.get(u);if(u!==from&&lab&&want(lab)){const p=[u];let x=u;while(prev.has(x)){x=prev.get(x)[0];p.push(x)}return{keys:p,src:lab}}
+  for(const[v,via,w]of adj.get(u)||[]){const nd=du+w;if(!dist.has(v)||nd<dist.get(v)){dist.set(v,nd);prev.set(v,[u,via]);if(w)dq.push(v);else dq.unshift(v)}}}
+ return null}
+function tsRefNear(srcKey,retWant){const[c]=tsTerm(srcKey);let s=null;try{s=srcs(c,true)}catch(e){}if(s)for(const k in s)if(retWant(s[k]))return tk(c.id,k);
+ for(const d of comps){let q=null;try{q=srcs(d,true)}catch(e){}if(q)for(const k in q)if(retWant(q[k]))return tk(d.id,k)}return null}
+const tsFmt=v=>v?Math.round(v)+' V':'0 V';
+const tsMatch=(exp,m)=>exp?Math.abs(m-exp)<=Math.max(2,exp*0.2):Math.abs(m)<2;
+/* --- plan the measurements --- */
+function tsPlan(){const c=TS.c,N=nets(),set=tsLoadSet(c),stay=TS.sym==='stay';TS.tasks=[];TS.notes=[];
+ let live=set.live.slice(),ret=set.ret;
+ if(ret){const pl=tsPot(N,tk(c.id,live[0])),pr=tsPot(N,tk(c.id,ret));if(tsRetCls(pl)&&tsLiveCls(pr)){live=[ret];ret=set.live[0]}}
+ const want=(k,isLive)=>{const p=tsPot(N,tk(c.id,k));const base=isLive?(l=>tsLiveCls(cls(l))):(l=>tsRetCls(cls(l)));return p&&(isLive?tsLiveCls(p):tsRetCls(p))?(l=>cls(l)===p):base};
+ const retPath=ret?tsPath(tk(c.id,ret),want(ret,false),c.id):null;
+ const paths=live.map(k=>({k,p:tsPath(tk(c.id,k),want(k,true),c.id)})).filter(x=>x.p);
+ if(!paths.length)return'I could not find how '+c.tag+' is supplied in the drawing (no path to a power source). Check that its wires are connected.';
+ const refKey=retPath?retPath.keys[0]:tsRefNear(paths[0].p.keys[0],l=>cls(l)==='Z'||l==='M0'||l==='D-');
+ if(!refKey)return'I could not find a reference (N / 0 V) to measure against.';
+ TS.ref=refKey;TS.retPath=retPath;TS.paths=paths;TS.live=live;TS.ret=ret;
+ const firstSrc=paths[0].p.keys[0];
+ TS.tasks.push({t:'supply',pt:firstSrc,ref:refKey,exp:tsV(N,firstSrc,refKey)||vv(cls(paths[0].p.src),tsPot(N,refKey)||'Z')});
+ for(const{k,p}of paths){const pts=p.keys,exp=pts.map(x=>tsV(N,x,refKey));TS.tasks.push({t:'path',pts,ref:refKey,exp,lo:0,hi:pts.length-1,stage:'end',k})}
+ if(!stay&&ret)TS.tasks.push({t:'across',pt:tk(c.id,live[0]),ref:tk(c.id,ret)});
+ return null}
+function tsExpAcross(){const c=TS.c,N=nets();return tsV(N,tk(c.id,TS.live[0]),tk(c.id,TS.ret))||vv(cls(TS.paths[0].p.src),cls(TS.retPath?TS.retPath.src:'N'))}
+function tsCur(){return TS.tasks[0]}
+function tsNextQ(){const T=tsCur();if(!T)return tsFinishOK();
+ if(T.t==='supply'){TS.q={pt:T.pt,ref:T.ref,exp:T.exp,why:'First, check that the power supply itself is OK.'};return}
+ if(T.t==='across'){TS.q={pt:T.pt,ref:T.ref,exp:tsExpAcross(),why:`Voltage reaches ${TS.c.tag}. Now measure directly across it (${tsLoadSet(TS.c).what}).`};return}
+ if(T.t==='path'||T.t==='retpath'){if(T.stage==='end'){const i=T.pts.length-1;TS.q={pt:T.pts[i],ref:T.ref,exp:T.exp[i],why:T.t==='retpath'?`Check the return side (N / 0 V) at ${TS.c.tag}.`:`Check what reaches ${TS.c.tag} at terminal ${T.k}.`};return}
+  if(T.hi-T.lo<=1)return tsElement(T.pts[T.lo],T.pts[T.hi],T.t==='retpath');
+  let m=Math.floor((T.lo+T.hi)/2);TS.q={pt:T.pts[m],ref:T.ref,exp:T.exp[m],why:`Splitting the circuit in half to find the fault (${T.hi-T.lo-1} point${T.hi-T.lo-1>1?'s':''} left to check).`};T.m=m;return}
+ if(T.t==='led'){TS.q={led:T.addr,exp:T.exp,why:T.why};return}
+ tsNextQ()}
+function tsAnswer(val){const T=tsCur(),q=TS.q;if(!T||!q)return;TS.steps.push({q:q.led?('LED '+q.led):`${tsName(q.pt)} → ${tsName(q.ref)}`,exp:q.led?(q.exp?'ON':'OFF'):tsFmt(q.exp),got:q.led?(val?'ON':'OFF'):tsFmt(val)});
+ const ok=q.led?(!!val===!!q.exp):tsMatch(q.exp,val);
+ if(T.t==='supply'){if(!ok)return tsResult(`No correct supply at ${tsName(q.pt)}.`,['The supply is missing or wrong before your panel: incoming power, main switch, upstream breaker or fuse.','Measure the incoming cable at the panel terminals.'],[q.pt],null);TS.tasks.shift();return tsNextQ()}
+ if(T.t==='across'){TS.tasks.shift();if(ok)return tsResult(`Voltage is correct across ${TS.c.tag} but it doesn't work → ${TS.c.tag} itself is faulty.`,tsLoadCauses(TS.c),[tk(TS.c.id,TS.live[0]),tk(TS.c.id,TS.ret)],TS.c.id);
+  const rp=TS.retPath;if(!rp)return tsResult('The return side (N / 0 V) is broken.',['Check the N / 0 V wires of '+TS.c.tag+'.'],[tk(TS.c.id,TS.ret)],null);
+  const ref=TS.paths[0].p.keys[0],N=nets();TS.tasks.unshift({t:'retpath',pts:rp.keys,ref,exp:rp.keys.map(x=>tsV(N,x,ref)||vv(cls(TS.paths[0].p.src),cls(rp.src))),lo:0,hi:rp.keys.length-1,stage:'end',k:TS.ret});return tsNextQ()}
+ if(T.t==='path'||T.t==='retpath'){if(T.stage==='end'){T.stage='search';if(ok){TS.tasks.shift();if(TS.sym==='stay'&&!TS.tasks.some(x=>x.t==='path'))return tsResult(`No voltage reaches ${TS.c.tag} when it should be OFF — yet it keeps running.`,['It is not an electrical fault in this circuit: the device may be mechanically stuck (contactor armature, valve spool).','Or it is supplied from another circuit that is not in this drawing (back-feed, wrong wiring).'],[T.pts[T.pts.length-1]],TS.c.id);return tsNextQ()}
+   if(T.pts.length<2)return tsElement(T.pts[0],T.pts[0],T.t==='retpath');return tsNextQ()}
+  if(ok)T.lo=T.m;else T.hi=T.m;return tsNextQ()}
+ if(T.t==='led'){TS.tasks.shift();if(T.kind==='out'){if(ok){if(TS.sym==='stay')return tsResult(`PLC output ${T.addr} LED is ON — the PLC is switching it on.`,['The PLC program turns it on in this situation — check the inputs and the program.','Compare the program in the real PLC with this one.'],[T.k1,T.k2],null);return tsResult(`PLC output ${T.addr} LED is ON but no voltage comes out.`,['The PLC output relay / transistor is faulty, or the output common ('+tsTerm(T.k1)[1]+') has no supply / its fuse is blown.','Measure the output common supply, then swap to a spare output if the relay is dead.'],[T.k1,T.k2],null)}
+   if(TS.sym==='stay')return tsResult(`PLC output ${T.addr} LED is OFF but voltage still comes out.`,['The PLC output relay contacts are welded (stuck closed). Replace the PLC output / use a spare output.'],[T.k1,T.k2],null);
+   return tsPlcInputs(T)}
+  if(T.kind==='in'){if(!ok)return tsInputSearch(T);if(!TS.tasks.some(x=>x.t==='led'))return tsResult(`All PLC inputs are correct, but output ${T.q} ${TS.sym==='stay'?'stays ON':'does not turn ON'}.`,['The program in the real PLC is different from this one, or the PLC is in STOP / has a fault (check the RUN and SF/ERROR LEDs).','Timers, counters or memory bits may be in another state — go online with the PLC software and watch the rung.'],[],T.plc);return tsNextQ()}}
+}
+function tsElement(a,b,isRet){const[ca,ka]=tsTerm(a),[cb,kb]=tsTerm(b),stay=TS.sym==='stay';
+ const P=ca&&cb&&ca.id===cb.id?ca:null;
+ if(P&&(DEF[P.type].plc||['doMod','sm322_32'].includes(P.type))){const plc=DEF[P.type].plc?P:comps.find(x=>x.tag===P.props.plc);if(plc){const o=plcIO(plc).outs.find(([adr,cid,x,y])=>cid===P.id&&((x===ka&&y===kb)||(x===kb&&y===ka)));if(o){TS.tasks=[{t:'led',kind:'out',addr:o[0],exp:!stay,k1:a,k2:b,plc:plc.id,why:`Look at the PLC: is the LED of output ${o[0]} ON?`}];TS.q=null;return tsNextQ()}}}
+ if(!P){const w=wires.find(w=>(tk(...w.a)===a&&tk(...w.b)===b)||(tk(...w.a)===b&&tk(...w.b)===a));
+  return tsResult(stay?`An extra connection between ${tsName(a)} and ${tsName(b)}.`:`The wire between ${tsName(a)} and ${tsName(b)} is broken or loose.`,stay?['Look for a wrong or extra wire that bypasses the switching device.']:['Check both terminal screws are tight and the wire is really clamped (not on the insulation).','Check the wire for a break, especially at bends, ferrules and in the cable duct.','On xref / terminal links, check the jumper or terminal block.'],[a,b],null,w)}
+ return tsResult(stay?`${P.tag} contact ${ka}–${kb} is closed but should be open.`:`${P.tag} ${tsLinkName(P)} ${ka}–${kb} does not close.`,tsElemCauses(P,ka,kb,stay),[a,b],P.id)}
+function tsLinkName(c){const t=c.type;return /mcb|fuse|mpcb|isolator|rcd/.test(t)?'path':/contactor|relay/.test(t)?'contact':/pb|station|estop|selector|limit|switch/.test(t)?'contact':'contact'}
+function tsElemCauses(c,a,b,stay){const t=c.type;
+ if(stay){if(/contactor|relay/.test(t))return['Contacts welded together (high current, short circuit). Replace the contactor/relay or its contact block.','Mechanically stuck armature — check with power OFF if it moves freely.'];if(/pb|station/.test(t))return['The button is stuck pressed or its contact is welded/dirty. Replace the contact block.'];if(/selector|switch/.test(t))return['The switch is in the wrong position or its contact is faulty.'];return['This part conducts when it should be open — faulty part or a wrong wire in parallel with it.']}
+ if(/mcb|mpcb/.test(t))return[`${c.tag} is switched OFF or tripped — switch it on. If it trips again, see "Trips" for ${c.tag}.`,'Internal contact faulty (rare) — measure across it with power on: 0 V when ON is correct.'];
+ if(/fuse/.test(t))return[`Fuse ${c.tag} is blown — check it with the multimeter (continuity), find why it blew before replacing.`,'Fuse holder contact loose or corroded.'];
+ if(t==='overload')return[`${c.tag} is tripped (contact 95–96 open) — press RESET. Then find why it tripped (motor current vs setting).`,'Setting too low for the motor current.'];
+ if(/contactor|relay/.test(t))return[`${c.tag} is not pulled in — if its coil has no voltage, troubleshoot ${c.tag} itself.`,'Contacts burnt / auxiliary block loose (13-14, 21-22) — check with the multimeter.'];
+ if(/station|pb|selector|estop|limit/.test(t)){let nc=false;try{nc=(conn({...c,st:tsProxy(false)},false)||[]).some(([x,y])=>(x===a&&y===b)||(x===b&&y===a))}catch(e){}return nc?[`${a}–${b} is a normally-closed (NC) contact — e.g. a STOP button or E-stop: it is pressed, broken, or the contact block has fallen off the button.`,'Measure across it with the button released: 0 V = OK, full voltage = contact open.']:[`${a}–${b} is a normally-open (NO) contact — e.g. a START button: it does not make when pressed. Worn / dirty contact block, or the wire is on the wrong terminal (NC instead of NO).`,'Press the button and measure across the contact: 0 V = OK, full voltage = contact not closing.']}
+ if(/estop/.test(t))return['E-stop is pressed (twist to release) or its NC contact is broken.'];
+ if(/limit|prox|photo|float|pswitch|sensor/.test(t))return['The sensor/switch is not actuated or is faulty — check its LED / alignment / target.'];
+ return[`${c.tag} internal connection ${a}–${b} is open — device off, faulty or set wrong.`]}
+function tsLoadCauses(c){const t=c.type;
+ if(/contactor|relay|timer/.test(t))return['Coil burnt (open) — measure coil resistance with power OFF (a few hundred Ω is normal, OL = burnt).','Wrong coil voltage (e.g. 24 V coil on 220 V).','Mechanically stuck.'];
+ if(/motor/.test(t))return['Motor winding open or burnt — measure U-V, V-W, W-U resistance: they must be equal.','Mechanically blocked (bearing, gearbox, load) — try to turn the shaft with power OFF.','Thermistor / thermal contact in the motor tripped.'];
+ if(/lamp|light/.test(t))return['Lamp bulb / LED module blown.','Wrong lamp voltage.'];
+ if(/valve|v52|v32|sol/.test(t))return['Solenoid coil burnt — measure its resistance.','Valve spool stuck (dirt) or no air pressure.'];
+ return['The device itself is faulty or set wrong (check its settings, fuse, enable inputs).']}
+function tsPlcInputs(T){const plc=comps.find(c=>c.id===T.plc),prog=plc.props.prog||[],rungs=prog.filter(r=>r.out&&r.out.a===T.addr&&['OUT','SET'].includes(r.out.t));
+ const addrs=[...new Set(rungs.flatMap(r=>r.br.flat().map(k=>k.a)).filter(a=>a&&a[0]==='I'))];
+ if(!addrs.length)return tsResult(`PLC output ${T.addr} LED is OFF.`,['The program turns it on from memory bits / timers, not directly from inputs — go online with the PLC software and watch the rung.'],[T.k1,T.k2],null);
+ const img=(plc.st.img&&plc.st.img.I)||{};
+ TS.tasks=addrs.map(a=>({t:'led',kind:'in',addr:a,exp:!!img[a],plc:plc.id,q:T.addr,why:`Output ${T.addr} depends on input ${a}${symOf(plc,a)?' ('+symOf(plc,a)+')':''}. Is the LED of input ${a} ON right now?`}));TS.q=null;tsNextQ()}
+function tsInputSearch(T){const plc=comps.find(c=>c.id===T.plc),e=plcIO(plc).ins.find(x=>x[0]===T.addr);if(!e)return tsResult('Input '+T.addr+' is wrong.',['Check the input wiring and sensor.'],[],null);
+ const[adr,cid,k,com]=e,pt=tk(cid,k),ref=tk(cid,com),N=nets();
+ const p=tsPath(pt,l=>cls(l)==='P'||/^D\+/.test(l),null);
+ if(!p)return tsResult(`Input ${adr} should be ${T.exp?'ON':'OFF'} but is ${T.exp?'OFF':'ON'}.`,['Check the button / sensor wired to '+adr+' and its 24 V supply.'],[pt],null);
+ TS.sym=T.exp?'nowork':'stay';
+ TS.tasks=[{t:'path',pts:p.keys,ref,exp:p.keys.map(x=>tsV(N,x,ref)),lo:0,hi:p.keys.length-1,stage:'end',k:k}];TS.notes.push(`Now tracing the circuit of input ${adr}.`);TS.q=null;tsNextQ()}
+function tsFinishOK(){if(TS.sym==='nowork')return tsResult(`All the voltage reaches ${TS.c.tag} correctly but it does not work → ${TS.c.tag} itself is faulty.`,tsLoadCauses(TS.c),TS.live.map(k=>tk(TS.c.id,k)),TS.c.id);return tsResult('All the measured points are correct.',['The fault may be intermittent — repeat the test while the fault is happening.','Check the device settings and mechanical parts.'],[],TS.c.id)}
+function tsResult(title,causes,keys,cid,wire){TS.step='res';TS.res={title,causes,keys,cid,wire:wire?wire.id:null};TS.q=null;tsRender();render()}
+function tsTripPlan(){const c=TS.c,adj=tsGraph(c.id),outs=DEF[c.type].t.map(t=>t[0]).filter(k=>/^[246]$|^T\d|^2$|N2/.test(k)),seen=new Set(),loads=new Set();
+ const st=outs.map(k=>tk(c.id,k));st.forEach(k=>seen.add(k));while(st.length){const u=st.pop();const[d]=tsTerm(u);if(d&&d.id!==c.id){const ls=tsLoadSet(d);if(ls.what!=='terminals'||/motor|lamp|heat|valve/.test(d.type))loads.add(d)}for(const[v]of adj.get(u)||[])if(!seen.has(v)){seen.add(v);st.push(v)}}
+ const L=[...loads].filter(d=>d.id!==c.id);
+ const rating=+c.props.In||+c.props.A||+c.props.Ir||0,I=L.reduce((a,d)=>a+(+d.st.I||0),0);
+ const cs=c.type==='overload'?[`Compare the motor current with the setting: ${c.tag} is set to ${c.props.Ir||'?'} A. Measure each phase with a clamp meter while running.`,'If one phase is 0 A → single-phasing (missing phase): check fuses/contacts upstream.','If all phases are high → motor overloaded or mechanically tight (bearings, belt, pump blocked), or low supply voltage.','If the current is normal → setting too low or the relay is faulty.']
+  :c.type==='rcd'?['Earth leakage: switch off, disconnect the loads, and measure insulation of each one to PE (> 1 MΩ at 500 V).','Check no neutral is shared with another circuit and N and PE are not swapped / touching.','Moisture in a junction box, heater or motor terminal box is a common cause.']
+  :[`Switch off and lock out ${c.tag}. Disconnect the outgoing wires.`,'Measure insulation of each outgoing wire to PE (> 1 MΩ) and between conductors — a low value means short / earth fault.','Reconnect the loads one by one: the one that makes it trip is the faulty one.',`If it trips after some minutes (not instantly) → overload: total current is higher than the rating (${rating||'?'} A).`];
+ return tsResult(`Why ${c.tag} trips`,cs.concat(L.length?['Loads fed by '+c.tag+': '+L.map(d=>d.tag+(d.st.I?' ('+(+d.st.I).toFixed(1)+' A in simulation)':'')).join(', ')]:[]),[],c.id)}
+/* --- UI --- */
+const TSHOLD=new Map();
+function tsHoldables(){return comps.filter(c=>['pbStart','pbStop','pb32','station'].includes(c.type))}
+function tsApplyHolds(){for(const c of tsHoldables()){const h=TSHOLD.get(c.id)||{};if(c.type==='station'){c.st.start=!!h.start;c.st.stop=!!h.stop}else c.st.pressed=!!h.p}}
+function tsOpen(){if(!comps.length){toast('Open or build a project first');return}if(!running)setRun(true);TS={step:'pick',q:null,steps:[],notes:[]};TSHOLD.clear();$('tsP').hidden=false;tsRender();render()}
+function tsClose(){TSHOLD.clear();if(running)tsApplyHolds();TS=null;$('tsP').hidden=true;render()}
+function tsRender(){const P=$('tsB');if(!TS){P.innerHTML='';return}let h='';
+ if(TS.step==='pick'){const q=($('tsQ')&&$('tsQ').value||'').toLowerCase();const list=comps.filter(c=>!['frame','xref','supply1','supply3'].includes(c.type)&&DEF[c.type].t.length>=2&&(!q||(c.tag+' '+DEF[c.type].n).toLowerCase().includes(q)));
+  h=`<p class="tsn">Which device has the fault in real life?</p><input id="tsQ" placeholder="Type a tag or name (KM1, motor, lamp…)" value="${esc(q)}">`+`<div class="tsl">${list.slice(0,60).map(c=>`<button data-c="${c.id}"><b>${esc(c.tag)}</b> <span>${esc(DEF[c.type].n)}</span></button>`).join('')||'<p class="tsn">No device matches.</p>'}</div>`;
+  if(TSLOG.length)h+=`<h4>Fault history</h4><div class="tsh">${TSLOG.slice().reverse().slice(0,8).map(f=>`<div><b>${esc(f.dev)}</b> · ${esc(f.sym)} <small>${new Date(f.t).toLocaleDateString()}</small><br>${esc(f.res)}</div>`).join('')}</div>`}
+ else if(TS.step==='sym'){const c=TS.c,prot=tsIsProt(c.type);h=`<p class="tsn"><b>${esc(c.tag)}</b> · ${esc(DEF[c.type].n)}<br>What happens in real life?</p><div class="tsl">`+(prot?`<button data-s="trip"><b>It trips / blows</b><span>breaker trips, fuse blows, overload trips</span></button><button data-s="nowork"><b>Nothing after it has power</b><span>trace the power through it</span></button>`:`<button data-s="nowork"><b>It does not work / does not start</b><span>coil doesn't pull, motor doesn't run, lamp off…</span></button><button data-s="stay"><b>It stays ON / will not stop</b><span>keeps running when it should be off</span></button>`)+`</div><button class="tsx" data-back="pick">← Back</button>`}
+ else if(TS.step==='cond'){const H=tsHoldables();h=`<p class="tsn">Set the simulation <b>exactly like the real panel when the fault happens</b>${TS.sym==='stay'?' (the situation where '+esc(TS.c.tag)+' should be OFF)':' (the situation where '+esc(TS.c.tag)+' should work)'}:</p><ul class="tsn"><li>Switch breakers, selector switches, sensors and limit switches on the drawing like in real life.</li><li>Hold buttons here:</li></ul><div class="tsl">${H.map(c=>{const hd=TSHOLD.get(c.id)||{};return c.type==='station'?`<button data-h="${c.id}" data-k="start" class="${hd.start?'on':''}"><b>${esc(c.tag)} START</b><span>${hd.start?'held pressed':'tap to hold'}</span></button><button data-h="${c.id}" data-k="stop" class="${hd.stop?'on':''}"><b>${esc(c.tag)} STOP</b><span>${hd.stop?'held pressed':'tap to hold'}</span></button>`:`<button data-h="${c.id}" data-k="p" class="${hd.p?'on':''}"><b>${esc(c.tag)}</b><span>${esc(DEF[c.type].n)} · ${hd.p?'held pressed':'tap to hold'}</span></button>`}).join('')||'<p class="tsn">No push buttons in this drawing.</p>'}</div>${TS.warn?`<p class="tsw">${esc(TS.warn)}</p>`:''}<button class="tsgo" id="tsNext">Next — calculate the correct values</button><button class="tsx" data-back="sym">← Back</button>`}
+ else if(TS.step==='wait')h='<p class="tsn">Calculating the correct values from the simulation…</p>';
+ else if(TS.step==='q'&&TS.q){const q=TS.q;
+  h=`${TS.notes.length?`<p class="tsi">${esc(TS.notes[TS.notes.length-1])}</p>`:''}<p class="tsn">${esc(q.why)}</p>`;
+  if(q.led)h+=`<div class="tsm"><div><b>PLC LED ${esc(q.led)}</b></div><div>Correct: <b>${q.exp?'ON':'OFF'}</b></div></div><div class="tsa"><button data-a="1">LED is ON</button><button data-a="0">LED is OFF</button></div>`;
+  else h+=`<div class="tsm"><div><i class="pr"></i>Red probe: <b>${esc(tsName(q.pt))}</b></div><div><i class="pb"></i>Black probe: <b>${esc(tsName(q.ref))}</b></div><div>Correct value: <b>${tsFmt(q.exp)}</b> <small>(shown on the drawing)</small></div></div>
+   <div class="tsa"><button data-a="${q.exp}">${tsFmt(q.exp)}${q.exp?' ✓':''}</button><button data-a="0">0 V</button>${q.exp?'':`<button data-a="${tsV(nets(),TS.paths[0].p.keys[0],TS.ref)||220}">${tsFmt(tsV(nets(),TS.paths[0].p.keys[0],TS.ref)||220)}</button>`}<button data-a="other">Other value…</button></div>`;
+  h+=`<p class="tsc">Step ${TS.steps.length+1} · ${esc(TS.c.tag)} · ${TS.sym==='stay'?'stays on':'does not work'}</p><button class="tsx" data-back="pick">Start again</button>`}
+ else if(TS.step==='res'){const r=TS.res;h=`<div class="tsr"><b>${esc(r.title)}</b></div><h4>Check</h4><ol class="tsn">${r.causes.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${TS.steps.length?`<details><summary>Your measurements (${TS.steps.length})</summary><table class="tst">${TS.steps.map(s=>`<tr><td>${esc(s.q)}</td><td>${esc(s.exp)}</td><td>${esc(s.got)}</td></tr>`).join('')}</table></details>`:''}<button class="tsgo" id="tsSave">Save to fault history</button><button class="tsx" data-back="pick">New troubleshooting</button>`}
+ P.innerHTML=h;
+ const qi=$('tsQ');if(qi){qi.oninput=()=>{const v=qi.value,pos=qi.selectionStart;tsRender();const n=$('tsQ');n.focus();n.value=v;n.setSelectionRange(pos,pos)}}
+ P.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{TS.c=comps.find(c=>String(c.id)===b.dataset.c);TS.step='sym';sel={kind:'comp',id:TS.c.id};tsRender();render()});
+ P.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{TS.sym=b.dataset.s;TS.steps=[];TS.notes=[];if(TS.sym==='trip'){tsTripPlan();return}TS.step='cond';TS.warn='';tsRender()});
+ P.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{TS.step=b.dataset.back;TS.q=null;TS.res=null;if(TS.step==='pick'){TSHOLD.clear();tsApplyHolds()}tsRender();render()});
+ P.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{const id=comps.find(c=>String(c.id)===b.dataset.h).id,h=TSHOLD.get(id)||{};h[b.dataset.k]=!h[b.dataset.k];TSHOLD.set(id,h);tsApplyHolds();tsRender();render()});
+ if($('tsNext'))$('tsNext').onclick=()=>{TS.step='wait';tsRender();tsApplyHolds();setTimeout(()=>{if(!TS)return;tsApplyHolds();const c=TS.c,N=nets(),set=tsLoadSet(c);
+   const on=set.ret?set.live.some(k=>tsV(N,tk(c.id,k),tk(c.id,set.ret))>0):set.live.every(k=>tsLiveCls(tsPot(N,tk(c.id,k))))&&new Set(set.live.map(k=>tsPot(N,tk(c.id,k)))).size===set.live.length;
+   if(TS.sym==='nowork'&&!on){TS.step='cond';TS.warn=`In the simulation, ${c.tag} is also OFF in this situation. Set the situation where it should work (switch breakers on, hold START…), then press Next again.`;tsRender();return}
+   if(TS.sym==='stay'&&on){TS.step='cond';TS.warn=`In the simulation, ${c.tag} is ON in this situation. Set the situation where it should be OFF (hold STOP, release START…), then press Next again.`;tsRender();return}
+   const err=tsPlan();if(err){TS.step='cond';TS.warn=err;tsRender();return}TS.step='q';tsNextQ();tsRender();render()},1400)};
+ P.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{let v=b.dataset.a;if(v==='other'){const s=prompt('What value do you measure (V)?','');if(s==null)return;v=parseFloat(String(s).replace(',','.'));if(!isFinite(v))return}else v=+v;TS.step='q';tsAnswer(v);if(TS&&TS.step==='q'){tsRender();render()}});
+ if($('tsSave'))$('tsSave').onclick=()=>{TSLOG.push({t:Date.now(),dev:TS.c.tag,sym:{nowork:'does not work',stay:'stays on',trip:'trips'}[TS.sym]||TS.sym,res:TS.res.title,steps:TS.steps.length});save();toast('Saved to the fault history of this project');$('tsSave').disabled=true}}
+function tsOverlay(){if(!TS)return'';if(running&&TSHOLD.size)tsApplyHolds();let h='';const r=Math.max(7,11/view.s),fs=Math.max(10,12/view.s),sw=Math.max(2,3/view.s);
+ const at=key=>{const[c,k]=tsTerm(key);return c?tpos(c,k):null};
+ const task=TS.tasks&&TS.tasks[0];if(TS.step==='q'&&task&&task.pts)for(const k of task.pts){const p=at(k);if(p)h+=`<circle cx="${p[0]}" cy="${p[1]}" r="${r*0.55}" fill="#ffb020" opacity=".55"/>`}
+ if(TS.step==='q'&&TS.q&&!TS.q.led){for(const[key,col,lab]of[[TS.q.pt,'#ff3b3b','RED'],[TS.q.ref,'#111','BLACK']]){const p=at(key);if(!p)continue;h+=`<circle cx="${p[0]}" cy="${p[1]}" r="${r*1.6}" fill="none" stroke="${col==='#111'?'#fff':col}" stroke-width="${sw}"><animate attributeName="r" values="${r*1.2};${r*2.2};${r*1.2}" dur="1.2s" repeatCount="indefinite"/></circle><circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${col}" stroke="#fff" stroke-width="${sw*0.7}"/><text x="${p[0]+r*1.6}" y="${p[1]-r*1.4}" font-size="${fs}" font-weight="800" fill="${col==='#111'?'#e9ecef':col}" paint-order="stroke" stroke="#0008" stroke-width="${fs*0.25}">${lab} probe</text>`}}
+ if(TS.step==='res'&&TS.res){const R=TS.res;if(R.wire){const w=wires.find(x=>x.id===R.wire),p=w&&wpts(w);if(p)h+=`<polyline points="${p.map(q=>q.join(',')).join(' ')}" fill="none" stroke="#ff3b3b" stroke-width="${sw*3}" opacity=".55"><animate attributeName="opacity" values=".2;.8;.2" dur="1.2s" repeatCount="indefinite"/></polyline>`}
+  const ps=(R.keys||[]).map(at).filter(Boolean);if(ps.length===2&&!R.wire)h+=`<line x1="${ps[0][0]}" y1="${ps[0][1]}" x2="${ps[1][0]}" y2="${ps[1][1]}" stroke="#ff3b3b" stroke-width="${sw*2.5}" stroke-dasharray="${sw*3} ${sw*2}"/>`;
+  ps.forEach(p=>h+=`<circle cx="${p[0]}" cy="${p[1]}" r="${r*1.3}" fill="#ff3b3b" opacity=".8"><animate attributeName="r" values="${r};${r*2};${r}" dur="1.2s" repeatCount="indefinite"/></circle>`);
+  if(R.cid!=null){const c=comps.find(x=>x.id===R.cid);if(c){const d=DEF[c.type],z=SC(c);h+=`<rect x="${c.x-12}" y="${c.y-16}" width="${d.w*z+24}" height="${d.h*z+32}" rx="10" fill="#ff3b3b22" stroke="#ff3b3b" stroke-width="${sw}"><animate attributeName="stroke-opacity" values=".3;1;.3" dur="1.2s" repeatCount="indefinite"/></rect>`}}}
+ return h}
+$('tTs').onclick=()=>{TS?tsClose():tsOpen()};$('tsX').onclick=tsClose;
 
 /* ---- export PLC program to real PLC software ---- */
 const PXZ=(()=>{const T=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T[n]=c>>>0}
