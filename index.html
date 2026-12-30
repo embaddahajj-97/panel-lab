@@ -273,12 +273,14 @@ body[data-side=top] #rgrip::after,body[data-side=bottom] #rgrip::after{width:44p
 .tse-go{margin:0 0 10px}
 .tse-b{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 8px}.tse-b button{min-height:28px;padding:3px 9px;font-size:12px;border-radius:99px}.tse-b button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .tse-c{border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin:8px 0;background:var(--panel2)}.tse-c small{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.tse-c>b{display:block;font-size:15px;margin:2px 0}.tse-c ol{margin:4px 0}.tse-c .tsx{margin-top:4px}
+#tsQ:focus,#tsE:focus{border-color:var(--acc);box-shadow:0 0 0 3px #2f7cf633}
+@media(max-width:820px){#tsP{padding:10px 12px;border-radius:14px}#tsP .tsn{font-size:13px;margin:4px 0}.tse-b{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px 8px;padding:0 12px}.tse-b::-webkit-scrollbar{display:none}.tse-b button{flex:none}#tsP .tsc{font-size:11px}#tsQ,#tsE{font-size:16px}}
 #tsP{position:fixed;right:12px;top:64px;width:min(390px,calc(100vw - 24px));max-height:calc(100dvh - 150px);overflow:auto;z-index:11;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px #0007;padding:12px 14px;color:var(--ink)}
 #tsP[hidden]{display:none}
 .tsh0{display:flex;align-items:center;margin-bottom:6px}.tsh0 b{flex:1;font-size:16px}.tsh0 button{min-height:28px;padding:2px 9px}
 #tsP h4{margin:12px 0 6px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 .tsn{font-size:13.5px;margin:6px 0;line-height:1.45}.tsn li{margin:4px 0}ol.tsn,ul.tsn{padding-left:20px}
-#tsQ{width:100%;box-sizing:border-box;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:15px;color:var(--ink);margin:4px 0 8px}
+#tsQ,#tsE{width:100%;display:block;outline:none;-webkit-appearance:none;box-sizing:border-box;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:15px;color:var(--ink);margin:4px 0 8px}
 .tsl{display:flex;flex-direction:column;gap:5px}.tsl button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:8px 10px;border-radius:10px;min-height:0;gap:1px}.tsl button span{font-size:12px;color:var(--muted)}.tsl button.on{border-color:#2bd47a;background:#2bd47a22}
 .tsgo{width:100%;margin-top:10px;background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important;font-weight:700;min-height:40px}
 .tsx{width:100%;margin-top:6px;background:none!important}
@@ -2288,7 +2290,7 @@ function tseAddr(q){const hits=[],plcs=comps.filter(c=>DEF[c.type]&&DEF[c.type].
 function tseDevFor(e){const t=TSE_PLC.has(e[0])||e[4]==='plcpow'||e[4]==='program'?'plc':'drive';
  if(t==='plc')return comps.find(c=>DEF[c.type]&&DEF[c.type].plc)||null;
  return comps.find(c=>['vfd','servo'].includes(c.type))||null}
-function tseRender(){const q=TS.eq||'',hits=tseAddr(q),res=tseSearch(q);let h=`<p class="tsn">Type the error <b>exactly as shown</b> on the PLC, HMI, drive display or software — a code, an LED, a message, or an address like I0.3.</p><input id="tsE" placeholder="e.g. F0004 · OC2 · BF · 16#2942 · Type 4 Code 20 · I0.3" value="${esc(q)}">
+function tseRender(){const q=TS.eq||'',hits=tseAddr(q),res=tseSearch(q);let h=`<p class="tsn">Type the error <b>as shown</b> on the PLC, HMI or drive — code, LED, message or address (I0.3).</p><input id="tsE" placeholder="e.g. F0004 · OC2 · BF · 16#2942 · Type 4 Code 20 · I0.3" value="${esc(q)}">
  <div class="tse-b">${[['all','All'],['s7','S7-1200/1500'],['s3','S7-300/400'],['ab','Allen-Bradley'],['v20','SINAMICS V20'],['pf','PowerFlex 525'],['drv','Other drives']].map(([k,n])=>`<button data-eb="${k}" class="${TSE_BRAND===k?'on':''}">${n}</button>`).join('')}</div>`;
  TS.ehl=null;
  hits.forEach((x,i)=>{const near=tseNear(x.key,x.plc.id),img=(x.plc.st&&x.plc.st.img)||{},on=x.kind==='in'?!!(img.I||{})[x.a]:!!(img.Q||{})[x.a],sy=symOf(x.plc,x.a);
@@ -2315,7 +2317,9 @@ function tseCondBind(){if(!$('tseNext'))return;$('tseNext').onclick=()=>{TS.step
 const TSHOLD=new Map();
 function tsHoldables(){return comps.filter(c=>['pbStart','pbStop','pb32','station'].includes(c.type))}
 function tsApplyHolds(){for(const c of tsHoldables()){const h=TSHOLD.get(c.id)||{};if(c.type==='station'){c.st.start=!!h.start;c.st.stop=!!h.stop}else c.st.pressed=!!h.p}}
-function tsOpen(){if(!comps.length){toast('Open or build a project first');return}if(!running)setRun(true);TS={step:'pick',q:null,steps:[],notes:[]};TSHOLD.clear();$('tsP').hidden=false;tsRender();render()}
+function tsPlace(){const P=$('tsP'),T=document.querySelector('#rail');if(!P||P.hidden||!T)return;const r=T.getBoundingClientRect(),H=innerHeight;P.style.bottom=P.style.maxHeight=P.style.top='';if(innerWidth<=820&&r.top>H*0.45){P.style.top='auto';P.style.bottom=(H-r.top+8)+'px';P.style.maxHeight=Math.max(220,Math.min(r.top-70,H*0.62))+'px'}}
+addEventListener('resize',()=>{if(TS)tsPlace()});if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(TS)tsPlace()});
+function tsOpen(){if(!comps.length){toast('Open or build a project first');return}if(!running)setRun(true);TS={step:'pick',q:null,steps:[],notes:[]};TSHOLD.clear();$('tsP').hidden=false;tsPlace();tsRender();render()}
 function tsClose(){TSHOLD.clear();if(running)tsApplyHolds();TS=null;$('tsP').hidden=true;render()}
 function tsRender(){const P=$('tsB');if(!TS){P.innerHTML='';return}let h='';
  if(TS.step==='pick'){const q=($('tsQ')&&$('tsQ').value||'').toLowerCase();const list=comps.filter(c=>!['frame','xref','supply1','supply3'].includes(c.type)&&DEF[c.type].t.length>=2&&(!q||(c.tag+' '+DEF[c.type].n).toLowerCase().includes(q)));
