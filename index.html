@@ -144,6 +144,7 @@ body.light #board circle[fill="#0d1626"],body.light #board rect[fill="#0d1626"]{
  .hide-m{display:none}
 }
 #wbar{position:absolute;left:8px;right:8px;bottom:8px;display:none;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}
+#mbar{position:absolute;right:8px;top:8px;display:none;gap:6px;align-items:center;z-index:3}#mbar.show{display:flex}#mbar span{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-size:12.5px;font-weight:700}#mbar button{min-height:36px;padding:4px 11px;font-size:13px;background:var(--panel);box-shadow:0 2px 8px #0002}#mbar button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 #wbar.show{display:flex}#wbar span{background:#111b2cee;border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-size:12.5px}
 #wbar button{min-height:38px;padding:5px 12px;font-size:13px}
 .ptabs{display:flex;gap:4px;margin:6px 0 10px;overflow-x:auto}.ptabs button{min-height:38px;padding:5px 12px;flex:none}.ptabs button.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
@@ -328,7 +329,7 @@ body.light .tsw{background:#fff4e6}
   <button class="tool" id="tPrint" title="Print and export"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7"/></svg></span>Print</button>
   <button class="tool" id="tMore" title="More"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></span>More</button>
 </nav><div id="rgrip" title="Drag to resize the toolbar · double-click to reset"></div></div>
-<div id="work"><div id="stage"><svg id="board"></svg><div id="ovl"></div><div id="probe"></div><div id="wbar"></div><div id="pgrip" title="Drag to resize the panel · double-click to reset"></div></div>
+<div id="work"><div id="stage"><svg id="board"></svg><div id="ovl"></div><div id="probe"></div><div id="wbar"></div><div id="mbar"></div><div id="pgrip" title="Drag to resize the panel · double-click to reset"></div></div>
 <div id="props"></div></div>
 </div>
 <div id="status"><span class="st" id="stTxt">Ready</span><span id="saved">Saved</span></div>
@@ -612,12 +613,12 @@ function airPrevR(key){return S&&S.air?(S.air.P.get(S.air.u.find(key))||0):0}
 const airPrev=(c,k)=>airPrevR(tk(c.id,k));
 
 /* ---------- model ---------- */
-let cadState=null,elecState=null,liveState=null,TS=null,TSLOG=[];
+let cadState=null,elecState=null,liveState=null,TS=null,TSLOG=[],MSEL=new Set(),BOXM=false;
 const snap=()=>JSON.stringify({faults:TSLOG.length?TSLOG:undefined,cad:cadState||undefined,elec:elecState||undefined,live:liveState||undefined,comps:comps.map(c=>({id:c.id,type:c.type,x:c.x,y:c.y,tag:c.tag,props:c.props,sc:c.sc&&c.sc!==1?c.sc:undefined,rot:ROT(c)||undefined})),wires:wires.map(w=>({a:w.a,b:w.b,color:w.color,size:w.size,dy:w.dy||0,pts:w.pts&&w.pts.length?w.pts:undefined}))});
 function pushUndo(){undoStack.push(snap());if(undoStack.length>60)undoStack.shift()}
 function save(){try{localStorage.setItem('panellab_v1',snap())}catch(e){}queueCloud()}
 function defProg(c){const io=plcIO(c);return[{br:[[{a:io.ins[0]?io.ins[0][0]:'M0',n:0}]],out:{t:'OUT',a:io.outs[0]?io.outs[0][0]:'M0',p:5}}]}
-function load(d,fit){const map={};cadState=d.cad||null;elecState=d.elec||null;liveState=d.live||null;TSLOG=Array.isArray(d.faults)?d.faults:[];comps=(d.comps||[]).filter(c=>DEF[c.type]).map(c=>{const id=nextId++;map[c.id]=id;return{id,type:c.type,x:+c.x||0,y:+c.y||0,sc:+c.sc||1,rot:[90,180,270].includes(+c.rot)?+c.rot:0,tag:c.tag||DEF[c.type].tag,props:Object.assign(JSON.parse(JSON.stringify(DEF[c.type].p)),c.props||{}),st:{}}});
+function load(d,fit){const map={};MSEL.clear();BOXM=false;cadState=d.cad||null;elecState=d.elec||null;liveState=d.live||null;TSLOG=Array.isArray(d.faults)?d.faults:[];comps=(d.comps||[]).filter(c=>DEF[c.type]).map(c=>{const id=nextId++;map[c.id]=id;return{id,type:c.type,x:+c.x||0,y:+c.y||0,sc:+c.sc||1,rot:[90,180,270].includes(+c.rot)?+c.rot:0,tag:c.tag||DEF[c.type].tag,props:Object.assign(JSON.parse(JSON.stringify(DEF[c.type].p)),c.props||{}),st:{}}});
  comps.forEach(c=>{if(isPLC(c)&&!Array.isArray(c.props.prog))c.props.prog=defProg(c)});
  wires=(d.wires||[]).filter(w=>map[w.a[0]]&&map[w.b[0]]).map(w=>({id:nextId++,a:[map[w.a[0]],w.a[1]],b:[map[w.b[0]],w.b[1]],color:WC[w.color]?w.color:'red',size:AMP[w.size]?w.size:'1.5',dy:+w.dy||0,pts:Array.isArray(w.pts)&&w.pts.length?w.pts.map(q=>[+q[0],+q[1]]):null}));
  sel=null;pend=null;probeA=null;probeTxt='';save();if(fit)fitView();render();renderProps()}
@@ -911,7 +912,7 @@ function setRun(on){running=on;$('run').textContent=on?'Stop':'Run';$('run').cla
  render();renderProps();if(edPLC&&$('shPlc').classList.contains('show'))renderPLC()}
 
 /* ---------- drawing ---------- */
-const TOUCH=matchMedia('(pointer:coarse)').matches;const SC=c=>c.type==='frame'?1:(+c.sc||1);const ROT=c=>c.type==='frame'?0:(((+c.rot||0)%360)+360)%360;const RD=c=>{const d=DEF[c.type];return ROT(c)%180?[d.h,d.w]:[d.w,d.h]};const RDo=c=>{const[w,h]=RD(c);return{w,h}};const RO=(c,lx,ly)=>{const d=DEF[c.type],r=ROT(c);return r===90?[d.h-ly,lx]:r===180?[d.w-lx,d.h-ly]:r===270?[ly,d.w-lx]:[lx,ly]};const LP=(c,lx,ly)=>{const z=SC(c),[u,v]=RO(c,lx,ly);return[c.x+u*z,c.y+v*z]};const ROTT=c=>{const d=DEF[c.type],r=ROT(c);return r===90?` translate(${d.h},0) rotate(90)`:r===180?` translate(${d.w},${d.h}) rotate(180)`:r===270?` translate(0,${d.w}) rotate(270)`:''};const UPR=(c,x,y)=>ROT(c)?` transform="rotate(${-ROT(c)} ${x} ${y})"`:'';const TR=c=>`translate(${c.x},${c.y})${SC(c)!==1?` scale(${SC(c)})`:''}${ROTT(c)}`;
+const TGS=c=>Math.max(.3,Math.min(6,(+(c.props&&c.props.tagSz)||100)/100));const TOUCH=matchMedia('(pointer:coarse)').matches;const SC=c=>c.type==='frame'?1:(+c.sc||1);const ROT=c=>c.type==='frame'?0:(((+c.rot||0)%360)+360)%360;const RD=c=>{const d=DEF[c.type];return ROT(c)%180?[d.h,d.w]:[d.w,d.h]};const RDo=c=>{const[w,h]=RD(c);return{w,h}};const RO=(c,lx,ly)=>{const d=DEF[c.type],r=ROT(c);return r===90?[d.h-ly,lx]:r===180?[d.w-lx,d.h-ly]:r===270?[ly,d.w-lx]:[lx,ly]};const LP=(c,lx,ly)=>{const z=SC(c),[u,v]=RO(c,lx,ly);return[c.x+u*z,c.y+v*z]};const ROTT=c=>{const d=DEF[c.type],r=ROT(c);return r===90?` translate(${d.h},0) rotate(90)`:r===180?` translate(${d.w},${d.h}) rotate(180)`:r===270?` translate(0,${d.w}) rotate(270)`:''};const UPR=(c,x,y)=>ROT(c)?` transform="rotate(${-ROT(c)} ${x} ${y})"`:'';const TR=c=>`translate(${c.x},${c.y})${SC(c)!==1?` scale(${SC(c)})`:''}${ROTT(c)}`;
 function tpos(c,k){const t=DEF[c.type].t.find(q=>q[0]===k);if(!t)return[c.x,c.y,1,0];const[x,y]=LP(c,t[1],t[2]),r=ROT(c),s=t[2]===0?-1:1;return r===90?[x,y,0,-s]:r===180?[x,y,-s,0]:r===270?[x,y,0,s]:[x,y,s,0]}
 function wpts(w){const ca=byId(w.a[0]),cb=byId(w.b[0]);if(!ca||!cb)return null;const[ax,ay,da,ha]=tpos(ca,w.a[1]),[bx,by,db,hb]=tpos(cb,w.b[1]);
  if(w.pts&&w.pts.length)return[[ax,ay],...w.pts.map(q=>[q[0],q[1]]),[bx,by]];
@@ -1164,11 +1165,11 @@ function render(){updPname();const R=svg.getBoundingClientRect(),{s,tx,ty}=view;
  let h=`<defs><pattern id="g0" width="20" height="20" patternUnits="userSpaceOnUse"><path class="gmin" d="M20 0H0V20" fill="none" stroke="#131d2c" stroke-width="1"/></pattern><pattern id="g" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#g0)"/><path class="gmaj" d="M100 0H0V100" fill="none" stroke="#1a273a" stroke-width="1.2"/></pattern></defs><g transform="translate(${tx},${ty}) scale(${s})"><rect x="${x0}" y="${y0}" width="${R.width/s}" height="${R.height/s}" fill="url(#g)"/>`;
  for(const c of [...comps].sort((a,b)=>(b.type==='frame')-(a.type==='frame'))){const d=DEF[c.type];h+=`<g transform="${TR(c)}">`;
   if(sel&&sel.kind==='comp'&&sel.id===c.id){h+=`<rect x="-10" y="-14" width="${d.w+20}" height="${d.h+28}" rx="8" fill="#2f8cff22" stroke="#2f8cff" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>`;if(!running&&c.type!=='frame'){const z=SC(c),k=1/z/Math.max(.35,view.s),r=(TOUCH?13:8)*k;h+=`<g class="rsz">${[[-10,-14],[d.w+10,-14],[-10,d.h+14],[d.w+10,d.h+14]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#2f8cff" stroke-width="${2.5*k}"/><circle cx="${x}" cy="${y}" r="${r*.45}" fill="#2f8cff"/>`).join('')}<text x="${d.w/2}" y="${d.h+14+22*k}"${UPR(c,d.w/2,d.h+14+22*k)} font-size="${12*k}" text-anchor="middle" fill="#2f8cff" font-weight="700">${Math.round(z*100)}%</text></g>`}}
-  h+=body(c,running)+(d.noTag?'':`<text class="tg" x="${d.w+6}" y="${d.h/2+(d.rail?-12:4)}"${UPR(c,d.w+6,d.h/2+(d.rail?-12:4))} font-size="10" font-weight="800" fill="#d6e2f0">${esc(c.tag)}</text>`)+`</g>`}
+  h+=body(c,running)+(d.noTag?'':`<text class="tg" x="${d.w+6}" y="${d.h/2+(d.rail?-12:3.5*TGS(c))}"${UPR(c,d.w+6,d.h/2+(d.rail?-12:3.5*TGS(c)))} font-size="${10*TGS(c)}" font-weight="800" fill="#d6e2f0">${esc(c.tag)}</text>`)+`</g>`}
  for(const w of wires)h+=wireSvg(w,running);
  const hl=pend||probeA;
  for(const c of comps)h+=`<g transform="${TR(c)}">${terminalsSvg(c,hl)}</g>`;
- h+=tsOverlay();
+ h+=tsOverlay();h+=mselSvg();
  if(sel&&sel.kind==='comp'&&!running){const c=byId(sel.id);if(c&&c.type!=='frame')h+=`<g transform="${TR(c)}">${rotHandle(c)}</g>`}
  if(gesture&&gesture.type==='wdrag'&&gesture.moved){const c=byId(gesture.from[0]);const[ax,ay]=tpos(c,gesture.from[1]);h+=`<line x1="${ax}" y1="${ay}" x2="${gesture.wx}" y2="${gesture.wy}" stroke="#ffb020" stroke-width="3" stroke-dasharray="6 5"/>`}
  if(mode==='wire'&&pend){const c=byId(pend[0]);if(c){const st=tpos(c,pend[1]),pts=[[st[0],st[1]],...pendPts];if(hoverW)pts.push(orthoPt(pts[pts.length-1],snap5(hoverW.x),snap5(hoverW.y)));
@@ -1180,6 +1181,7 @@ function render(){updPname();const R=svg.getBoundingClientRect(),{s,tx,ty}=view;
 function renderOvl(){let a=[];
  if(running){for(const w of [...new Set(warns)].slice(0,3))a.push(`<div class="bad">${esc(w)}</div>`);for(const l of logs.slice(-2).reverse())a.push(`<div class="${l.k}">${esc(fmtT(l.t)+'  '+l.m)}</div>`)}
  $('ovl').innerHTML=a.join('');
+ mbarUpd();
  const wb=$('wbar');if(mode==='wire'&&!running){wb.className='show';wb.innerHTML=`<span>${pend?'Tap the board to add bends · tap the end terminal to finish':'Tap the start terminal · or drag terminal → terminal for an automatic route'}</span><button id="wbO">90° ${ortho?'on':'off'}</button>${pend?`<button id="wbU" ${pendPts.length?'':'disabled'}>Undo bend</button><button id="wbC">Cancel</button>`:''}`;
   $('wbO').onclick=()=>{ortho=!ortho;render()};const u=$('wbU');u&&(u.onclick=()=>{pendPts.pop();render()});const cc=$('wbC');cc&&(cc.onclick=()=>{pend=null;pendPts=[];render()})}else if(wb.className){wb.className='';wb.innerHTML=''}
  $('probe').innerHTML=probeTxt?`<div>${esc(probeTxt)}</div>`:'';
@@ -1202,7 +1204,7 @@ function renderProps(){const P=$('props');if(!sel){P.classList.remove('show');P.
   $('pwS').onchange=e=>{pushUndo();w.size=e.target.value;commit()};$('pwC').onchange=e=>{pushUndo();w.color=e.target.value;commit()};
   $('pwR').onclick=()=>{pushUndo();w.dy=0;w.pts=null;commit()};bindCommon();return}
  const c=byId(sel.id);if(!c){sel=null;return renderProps()}const d=DEF[c.type],s=c.st,t=c.type;
- let h=`<div class="prow"><span class="pn">${esc(c.tag)} · ${esc(d.n)}<small>${esc(d.d)}</small></span>`+(t==='frame'?'':`<label class="fld" style="min-width:150px">Size <b id="pScV" style="color:var(--ink)">${Math.round(SC(c)*100)}%</b><span style="display:flex;gap:6px;align-items:center"><input id="pSc" type="range" min="30" max="400" step="5" value="${Math.round(SC(c)*100)}" style="width:120px;padding:0" ${running?'disabled':''}><input id="pScN" type="number" min="30" max="400" value="${Math.round(SC(c)*100)}" style="width:72px" ${running?'disabled':''}>%</span></label>`);
+ let h=`<div class="prow"><span class="pn">${esc(c.tag)} · ${esc(d.n)}<small>${esc(d.d)}</small></span>`+(t==='frame'?'':`<label class="fld" style="min-width:150px">Size <b id="pScV" style="color:var(--ink)">${Math.round(SC(c)*100)}%</b><span style="display:flex;gap:6px;align-items:center"><input id="pSc" type="range" min="30" max="400" step="5" value="${Math.round(SC(c)*100)}" style="width:120px;padding:0" ${running?'disabled':''}><input id="pScN" type="number" min="30" max="400" value="${Math.round(SC(c)*100)}" style="width:72px" ${running?'disabled':''}>%</span></label>`)+(d.noTag?'':`<label class="fld" style="min-width:150px">Label text <b id="pTsV" style="color:var(--ink)">${Math.round(TGS(c)*100)}%</b><span style="display:flex;gap:6px;align-items:center"><button id="pTsM" style="min-height:34px;padding:2px 10px">A−</button><input id="pTs" type="range" min="30" max="600" step="10" value="${Math.round(TGS(c)*100)}" style="width:110px;padding:0"><button id="pTsP" style="min-height:34px;padding:2px 10px">A+</button></span></label>`);
  const liveEdit=['r','rej','per','film','labels','ink','prod','kgmin','bagG','cap','Ir','Hz','T','open','bar','set','time','out','mode','rpm','sun','wm2','soc','W','prio','gridChg','level','t','flour','semo','bran','waste','water','rate','stock','ctl','fan'];
  for(const[k,lab,opt,u]of d.f){if(running&&!liveEdit.includes(k))continue;const o=fieldOpts(opt,c);
   if(Array.isArray(o))h+=`<label class="fld">${lab}<select data-k="${k}">${o.map(v=>`<option value="${v}" ${String(c.props[k])===String(v)?'selected':''}>${v===''?'— none —':v+(u?' '+u:'')}</option>`).join('')}</select></label>`;
@@ -1300,7 +1302,9 @@ function renderProps(){const P=$('props');if(!sel){P.classList.remove('show');P.
  on('pRot',()=>rotComp(c,90));on('pRotL',()=>rotComp(c,-90));
  on('pDup',()=>{pushUndo();const n={id:nextId++,type:c.type,x:c.x+30,y:c.y+30,sc:c.sc,rot:c.rot,tag:newTag(c.type),props:JSON.parse(JSON.stringify(c.props)),st:{}};comps.push(n);sel={kind:'comp',id:n.id};save()});
  bindCommon()}
-function bindCommon(){const d=$('pDel');d&&(d.onclick=()=>{pushUndo();if(sel.kind==='wire')wires=wires.filter(w=>w.id!==sel.id);else{wires=wires.filter(w=>w.a[0]!==sel.id&&w.b[0]!==sel.id);comps=comps.filter(c=>c.id!==sel.id)}sel=null;commit()});
+function setTgs(list,pct){pct=Math.max(30,Math.min(600,Math.round(pct/10)*10));for(const c of list)c.props.tagSz=pct===100?undefined:pct;const v=$('pTsV');if(v)v.textContent=pct+'%';const r=$('pTs');if(r)r.value=pct;render()}
+function bindCommon(){const tc=sel&&sel.kind==='comp'&&byId(sel.id);if(tc&&$('pTs')){const r=$('pTs');r.oninput=()=>{if(!r._u){pushUndo();r._u=1}setTgs([tc],+r.value)};r.onchange=()=>save();$('pTsM').onclick=()=>{pushUndo();setTgs([tc],TGS(tc)*100-20);save()};$('pTsP').onclick=()=>{pushUndo();setTgs([tc],TGS(tc)*100+20);save()}}
+ const d=$('pDel');d&&(d.onclick=()=>{pushUndo();if(sel.kind==='wire')wires=wires.filter(w=>w.id!==sel.id);else{wires=wires.filter(w=>w.a[0]!==sel.id&&w.b[0]!==sel.id);comps=comps.filter(c=>c.id!==sel.id)}sel=null;commit()});
  const dn=$('pDone');dn&&(dn.onclick=()=>{sel=null;render();renderProps()})}
 
 /* ---------- solar: hybrid inverter energy balance (1 s of simulation = 1 min of energy) ---------- */
@@ -1545,6 +1549,10 @@ svg.addEventListener('pointerdown',e=>{try{svg.setPointerCapture(e.pointerId)}ca
  const w=toWorld(e.clientX,e.clientY),[sx,sy]=sxy(e);
  if(mode==='place'){pushUndo();const d=DEF[placeType];const c=newComp(placeType,Math.round((w.x-d.w/2)/5)*5,Math.round((w.y-d.h/2)/5)*5);sel={kind:'comp',id:c.id};setMode('move');commit();gesture=null;return}
  if(mode==='move'&&!running&&sel&&sel.kind==='comp'){const c=byId(sel.id);if(c&&c.type!=='frame'){const d=DEF[c.type],z=SC(c),R=(TOUCH?22:13)/view.s,C4=[[-10,-14],[d.w+10,-14],[-10,d.h+14],[d.w+10,d.h+14]];{const kk=1/z/Math.max(.35,view.s),[rx,ry]=LP(c,d.w+10+26*kk,-14-26*kk);if(Math.hypot(w.x-rx,w.y-ry)<R*1.5){const[bw,bh]=RD(c);pushUndo();gesture={type:'rot',c,cx:c.x+bw*z/2,cy:c.y+bh*z/2,sx,sy,moved:false};return}}for(let q=0;q<4;q++){const[lx,ly]=C4[q],[hx,hy]=LP(c,lx,ly);if(Math.hypot(w.x-hx,w.y-hy)<R){const[ox,oy]=C4[3-q],[ax,ay]=LP(c,ox,oy),[ou,ov]=RO(c,ox,oy);pushUndo();gesture={type:'scale',c,z0:z,ox,oy,ou,ov,ax,ay,d0:Math.hypot(hx-ax,hy-ay)||1,sx,sy,moved:false};return}}}}
+ if(mode==='move'&&!running){const hc=hitComp(w),ht=hitTerm(w);
+  if(BOXM||(e.shiftKey&&(!hc||hc.type==='frame'))){gesture={type:'box',x0:w.x,y0:w.y,x1:w.x,y1:w.y,add:e.shiftKey,moved:false,sx,sy};return}
+  if(e.shiftKey&&hc){if(sel&&sel.kind==='comp'&&!MSEL.size)MSEL.add(sel.id);MSEL.has(hc.id)?MSEL.delete(hc.id):MSEL.add(hc.id);sel=null;render();renderProps();return}
+  if(MSEL.size&&hc&&MSEL.has(hc.id)&&!ht){gesture={type:'mmove',sx,sy,moved:false,o:[...MSEL].map(byId).filter(Boolean).map(c=>[c,c.x,c.y]),wp:wires.filter(wr=>wr.pts&&wr.pts.length&&MSEL.has(wr.a[0])&&MSEL.has(wr.b[0])).map(wr=>[wr,wr.pts.map(q=>q.slice())])};return}}
  const t=hitTerm(w);
  if(mode==='probe'){if(t){probeTap(t);render()}else gesture={type:'pan',sx,sy,tx:view.tx,ty:view.ty,moved:false};return}
  if(mode==='delete'){const tw=hitWire(w),c=tw?null:hitComp(w);if(tw||c){pushUndo();if(tw)wires=wires.filter(x=>x!==tw);else{wires=wires.filter(x=>x.a[0]!==c.id&&x.b[0]!==c.id);comps=comps.filter(x=>x!==c)}sel=null;commit()}return}
@@ -1568,11 +1576,18 @@ svg.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;poin
  if(g.type==='rot'){if(far)g.moved=true;if(!g.moved)return;const w=toWorld(e.clientX,e.clientY),a=Math.atan2(w.x-g.cx,-(w.y-g.cy))*180/Math.PI,r=((Math.round((a-45)/90)*90)%360+360)%360;if(r!==ROT(g.c)){setRot(g.c,r);render()}return}
  if(g.type==='scale'){g.moved=true;const w=toWorld(e.clientX,e.clientY),dd=Math.hypot(w.x-g.ax,w.y-g.ay),z=Math.round(Math.max(.3,Math.min(4,g.z0*dd/g.d0))*100)/100;g.c.sc=z;g.c.x=Math.round(g.ax-g.ou*z);g.c.y=Math.round(g.ay-g.ov*z);render();const v=$('pScV');if(v)v.textContent=Math.round(z*100)+'%';const r=$('pSc');if(r)r.value=Math.round(z*100);const n=$('pScN');if(n)n.value=Math.round(z*100);return}
  if(g.type==='cpinch'){if(pointers.size<2)return;const[p1,p2]=[...pointers.values()],d=Math.hypot(p1[0]-p2[0],p1[1]-p2[1]),z=Math.round(Math.max(.3,Math.min(4,g.z0*d/g.d0))*100)/100,D=RDo(g.c);g.c.sc=z;g.c.x=Math.round(g.cx-D.w*z/2);g.c.y=Math.round(g.cy-D.h*z/2);render();const v=$('pScV');if(v)v.textContent=Math.round(z*100)+'%';const r=$('pSc');if(r)r.value=Math.round(z*100);const n=$('pScN');if(n)n.value=Math.round(z*100);return}
+ if(g.type==='box'){if(far)g.moved=true;const w=toWorld(e.clientX,e.clientY);g.x1=w.x;g.y1=w.y;render();return}
+ if(g.type==='mmove'){if(!far&&!g.moved)return;if(!g.moved){pushUndo();g.moved=true}const dx=Math.round((sx-g.sx)/view.s/5)*5,dy=Math.round((sy-g.sy)/view.s/5)*5;for(const[c,x,y]of g.o){c.x=x+dx;c.y=y+dy}for(const[wr,pts]of g.wp)wr.pts=pts.map(q=>[q[0]+dx,q[1]+dy]);render();return}
  if(g.type==='move'){if(!far&&!g.moved)return;if(!g.moved){if(!running)pushUndo();g.moved=true}g.c.x=Math.round((g.ox+(sx-g.sx)/view.s)/5)*5;g.c.y=Math.round((g.oy+(sy-g.sy)/view.s)/5)*5;if(!running)render()}});
 function endPtr(e){if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);const g=gesture;
  if(g&&g.type==='pinch'){if(!pointers.size)gesture=null;return}
  if(g&&g.type==='cpinch'){if(!pointers.size){gesture=null;commit();renderProps()}return}gesture=null;if(!g)return;
  if(g.type==='press'){pressAt(g.c,{},false);return}
+ if(g.type==='box'){const x0=Math.min(g.x0,g.x1),x1=Math.max(g.x0,g.x1),y0=Math.min(g.y0,g.y1),y1=Math.max(g.y0,g.y1);if(!g.add)MSEL.clear();
+  if(g.moved)for(const c of comps){const b=cBox(c);if(b[0]>=x0&&b[2]<=x1&&b[1]>=y0&&b[3]<=y1)MSEL.add(c.id)}
+  BOXM=false;sel=null;render();renderProps();if(g.moved)toast(MSEL.size?MSEL.size+' selected — drag one of them to move all':'Nothing fully inside the box');return}
+ if(g.type==='mmove'){if(g.moved)commit();return}
+ if(MSEL.size&&!g.moved&&(g.type==='pan'||g.type==='move')){MSEL.clear();render()}
  if(g.type==='wpt'){if(g.moved){commit();return}pushUndo();ensurePts(g.wr);g.wr.pts.splice(g.i,1);if(!g.wr.pts.length)g.wr.pts=null;commit();toast('Bend removed');return}
  if(g.type==='pan'&&!g.moved&&mode==='wire'&&g.addPt&&pend){addPendPt(g.wpt);render();return}
  if(g.type==='pan'){if(!g.moved&&mode==='move'){sel=g.wire?{kind:'wire',id:g.wire.id}:null;render();renderProps()}if(!g.moved&&mode==='probe'){probeA=null;probeTxt='';render()}return}
@@ -1889,7 +1904,7 @@ function bounds(){let a=[1e9,1e9,-1e9,-1e9];for(const c of comps){const d=DEF[c.
  for(const w of wires){const p=wpts(w);if(p)p.forEach(q=>{a[0]=Math.min(a[0],q[0]-12);a[1]=Math.min(a[1],q[1]-12);a[2]=Math.max(a[2],q[0]+12);a[3]=Math.max(a[3],q[1]+12)})}
  if(a[0]>a[2])a=[0,0,400,300];return a}
 function drawingSvg(live){const[x0,y0,x1,y1]=bounds(),W=x1-x0,H=y1-y0,sv=sel;sel=null;let h='';
- for(const c of [...comps].sort((a,b)=>(b.type==='frame')-(a.type==='frame'))){const d=DEF[c.type];h+=`<g transform="${TR(c)}">`+body(c,live)+(d.noTag?'':`<text class="tg" x="${d.w+6}" y="${d.h/2+(d.rail?-12:4)}"${UPR(c,d.w+6,d.h/2+(d.rail?-12:4))} font-size="10" font-weight="800" fill="#d6e2f0">${esc(c.tag)}</text>`)+`</g>`}
+ for(const c of [...comps].sort((a,b)=>(b.type==='frame')-(a.type==='frame'))){const d=DEF[c.type];h+=`<g transform="${TR(c)}">`+body(c,live)+(d.noTag?'':`<text class="tg" x="${d.w+6}" y="${d.h/2+(d.rail?-12:3.5*TGS(c))}"${UPR(c,d.w+6,d.h/2+(d.rail?-12:3.5*TGS(c)))} font-size="${10*TGS(c)}" font-weight="800" fill="#d6e2f0">${esc(c.tag)}</text>`)+`</g>`}
  for(const w of wires)h+=wireSvg(w,live);for(const c of comps)h+=`<g transform="${TR(c)}">${terminalsSvg(c,null)}</g>`;sel=sv;
  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0} ${y0} ${W} ${H}" width="${Math.round(W)}" height="${Math.round(H)}" font-family="Schibsted Grotesk, Arial, sans-serif"><rect x="${x0}" y="${y0}" width="${W}" height="${H}" fill="#0d1626"/>${h}</svg>`}
 function fieldText(c){const d=DEF[c.type];return d.f.filter(f=>c.props[f[0]]!==''&&c.props[f[0]]!=null).map(([k,lab,o,u])=>lab+': '+c.props[k]+(u?' '+u:'')).join(' · ')}
@@ -2038,6 +2053,27 @@ try{const d=saved&&JSON.parse(saved);if(d&&d.comps&&d.comps.length)load(d,true);
 requestAnimationFrame(fitView);
 
 
+
+/* ---- multi-select: select all / box select / move together ---- */
+function cBox(c){const fr=c.type==='frame',W=fr?+c.props.fw||600:RD(c)[0]*SC(c),H=fr?+c.props.fh||400:RD(c)[1]*SC(c);return[c.x,c.y,c.x+W,c.y+H]}
+function mselSvg(){let h='';const sw=Math.max(1.5,2/view.s),da=`${6/view.s} ${4/view.s}`;
+ for(const id of MSEL){const c=byId(id);if(!c)continue;const b=cBox(c);h+=`<rect x="${b[0]-6}" y="${b[1]-6}" width="${b[2]-b[0]+12}" height="${b[3]-b[1]+12}" rx="6" fill="#2f7cf614" stroke="#2f7cf6" stroke-width="${sw}" stroke-dasharray="${da}" pointer-events="none"/>`}
+ const g=gesture;if(g&&g.type==='box'&&g.moved)h+=`<rect x="${Math.min(g.x0,g.x1)}" y="${Math.min(g.y0,g.y1)}" width="${Math.abs(g.x1-g.x0)}" height="${Math.abs(g.y1-g.y0)}" fill="#2f7cf622" stroke="#2f7cf6" stroke-width="${sw}" stroke-dasharray="${da}" pointer-events="none"/>`;
+ return h}
+function mselAll(){MSEL=new Set(comps.map(c=>c.id));sel=null;BOXM=false;render();renderProps();toast(MSEL.size+' selected — drag one of them to move all')}
+function mselDel(){if(!MSEL.size)return;pushUndo();wires=wires.filter(w=>!MSEL.has(w.a[0])&&!MSEL.has(w.b[0]));comps=comps.filter(c=>!MSEL.has(c.id));MSEL.clear();sel=null;commit()}
+function mbarUpd(){const mb=$('mbar');if(!mb)return;const show=mode==='move'&&!running&&comps.length&&!TS;const sig=show?(MSEL.size+'|'+BOXM):'';if(mb._sig===sig)return;mb._sig=sig;
+ if(!show){mb.className='';mb.innerHTML='';return}mb.className='show';
+ mb.innerHTML=MSEL.size?`<span>${MSEL.size} selected</span><button data-m="lm" title="Smaller label text">A−</button><button data-m="lp" title="Bigger label text">A+</button><button data-m="del" class="btn-bad">Delete</button><button data-m="clr">Done</button>`
+  :`<button data-m="all" title="Select all (Ctrl+A)">⬚ Select all</button><button data-m="box" class="${BOXM?'on':''}" title="Shift + drag on the board">${BOXM?'Drag a box…':'▭ Box select'}</button>`;
+ mb.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m,L=[...MSEL].map(byId).filter(c=>c&&!DEF[c.type].noTag);
+  if(m==='all')mselAll();else if(m==='box'){BOXM=!BOXM;if(BOXM){sel=null;renderProps();toast('Drag on the board to draw a box around the devices')}render()}
+  else if(m==='clr'){MSEL.clear();render()}else if(m==='del'){mselDel()}
+  else if(L.length){pushUndo();const avg=L.reduce((a,c)=>a+TGS(c),0)/L.length*100;setTgs(L,avg+(m==='lp'?20:-20));save();toast('Label text '+Math.round(TGS(L[0])*100)+'%')}})}
+addEventListener('keydown',e=>{const el=document.activeElement;if(el&&(/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)||el.isContentEditable))return;if(mode!=='move'||running)return;
+ if((e.ctrlKey||e.metaKey)&&(e.key==='a'||e.key==='A')){e.preventDefault();mselAll()}
+ else if(e.key==='Escape'&&(MSEL.size||BOXM)){MSEL.clear();BOXM=false;render()}
+ else if((e.key==='Delete'||e.key==='Backspace')&&MSEL.size){e.preventDefault();mselDel()}});
 /* ===================== Troubleshoot mode ===================== */
 const TSP=['mcb3','mcb1','mpcb','fuse3','fuse1','fuse','rcd','overload','fuseDC','mcbDC'];
 const tsIsProt=t=>TSP.includes(t)||/^(mcb|mpcb|fuse|rcd)/.test(t);
