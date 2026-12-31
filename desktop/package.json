@@ -1,7 +1,7 @@
 {
   "name": "panel-lab",
   "productName": "Panel Lab",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Control panels, PLC simulation, pneumatics, electronics and CAD",
   "author": "Bado",
   "main": "main.js",
@@ -17,7 +17,7 @@
     "appId": "io.github.embaddahajj97.panellab",
     "productName": "Panel Lab",
     "directories": { "output": "dist" },
-    "files": ["main.js", "app/**/*", "build/icon.png"],
+    "files": ["main.js", "preload.js", "app/**/*", "build/icon.png"],
     "win": { "target": "nsis", "icon": "build/icon.ico" },
     "nsis": {
       "oneClick": false,
