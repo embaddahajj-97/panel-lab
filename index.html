@@ -523,9 +523,9 @@ airSupply:{cat:'pneu',n:'Continuous air supply (test air)',d:'Unlimited compress
 compressor:{cat:'pneu',n:'Air compressor 220 V',d:'Motor + tank · auto cut-in / cut-out · L N PE',tag:'CP',w:130,h:96,noScrew:1,t:[['L',15,0],['N',30,0],['PE',45,0],['IN',100,0],['P',115,96]],air:['P','IN'],p:{on:6,off:8},f:[['on','Cut-in','num','bar'],['off','Cut-out','num','bar']]},
 screwBig:{cat:'pneu',n:'Screw compressor (large, oil-lubricated)',d:'380 V 3-phase · 37–110 kW · own controller · load / idle / stop · phase monitor',tag:'CP',w:210,h:124,noScrew:1,t:[['U',14,0],['V',30,0],['W',46,0],['PE',62,0],['IN',150,0],['P',190,124]],air:['P','IN'],p:{kW:75,on:7,off:8.5,idle:30},f:[['kW','Motor power',[37,45,55,75,90,110],'kW'],['on','Load at','num','bar'],['off','Unload at','num','bar'],['idle','Idle run-on','num','s']]},
 screwBelt:{cat:'pneu',n:'Screw compressor (belt drive)',d:'380 V 3-phase · 7.5–22 kW · belt transmission · own controller · phase monitor',tag:'CP',w:140,h:130,noScrew:1,t:[['U',12,0],['V',28,0],['W',44,0],['PE',60,0],['IN',110,0],['P',120,130]],air:['P','IN'],p:{kW:18.5,on:8,off:10,idle:30},f:[['kW','Motor power',[7.5,11,15,18.5,22],'kW'],['on','Load at','num','bar'],['off','Unload at','num','bar'],['idle','Idle run-on','num','s']]},
-refDryer:{cat:'pneu',n:'Refrigeration dryer (non-cycling)',d:'220 V · large flow · cools air to +3 °C dew point · HP / LP gauges · 1 in → 2 out',tag:'AD',w:110,h:140,noScrew:1,t:[['L',14,0],['N',30,0],['PE',46,0],['1',104,0],['2',104,140]],air:['1','2'],p:{},f:[]},
-frl:{cat:'pneu',n:'FRL unit',d:'Filter · regulator · lubricator · 1 in → 2 out',tag:'FRL',w:70,h:96,noScrew:1,t:[['1',35,0],['2',35,96]],air:['1','2'],p:{bar:6},f:[['bar','Regulated pressure','num','bar']]},
-airDryer:{cat:'pneu',n:'Refrigerated air dryer',d:'220 V · removes water · 1 in → 2 out · dew point +3 °C',tag:'AD',w:100,h:110,noScrew:1,t:[['L',14,0],['N',30,0],['PE',46,0],['1',70,0],['2',70,110]],air:['1','2'],p:{},f:[]},
+refDryer:{cat:'pneu',n:'Refrigeration dryer (non-cycling)',d:'220 V · large flow · cools air to +3 °C dew point · HP / LP gauges · 1 in → 2 out',tag:'AD',w:110,h:140,noScrew:1,t:[['L',14,0],['N',30,0],['PE',46,0],['1',104,0],['2',104,140]],air:['1','2'],p:{},f:[['flip','Air flow direction',['1 → 2','2 → 1']]]},
+frl:{cat:'pneu',n:'FRL unit',d:'Filter · regulator · lubricator · 1 in → 2 out',tag:'FRL',w:70,h:96,noScrew:1,t:[['1',35,0],['2',35,96]],air:['1','2'],p:{bar:6},f:[['bar','Regulated pressure','num','bar'],['flip','Air flow direction',['1 → 2','2 → 1']]]},
+airDryer:{cat:'pneu',n:'Refrigerated air dryer',d:'220 V · removes water · 1 in → 2 out · dew point +3 °C',tag:'AD',w:100,h:110,noScrew:1,t:[['L',14,0],['N',30,0],['PE',46,0],['1',70,0],['2',70,110]],air:['1','2'],p:{},f:[['flip','Air flow direction',['1 → 2','2 → 1']]]},
 airTank:{cat:'pneu',n:'Air receiver tank',d:'Stores compressed air · choose the capacity · 1 in → 2 out · safety valve + drain',tag:'AT',w:90,h:140,noScrew:1,t:[['1',20,0],['2',70,0]],air:['1','2'],p:{L:100,max:11},f:[['L','Capacity',[24,50,100,200,300,500,1000,2000],'L'],['max','Safety valve','num','bar']]},
 ballValve:{cat:'pneu',n:'Shut-off ball valve',d:'Manual on / off · tap to turn',tag:'QV',w:50,h:56,noScrew:1,t:[['1',25,0],['2',25,56]],air:['1','2'],p:{},f:[]},
 gauge:{cat:'pneu',n:'Pressure gauge',d:'0–10 bar dial',tag:'PG',w:50,h:60,noScrew:1,t:[['P',25,60]],air:['P'],p:{},f:[]},
@@ -539,7 +539,7 @@ v52p:mkValve('5/2 air-piloted valve','Pilot 14 / 12 · bistable · pure pneumati
 pb32:mkValve('3/2 push-button valve','Manual · hold to open 1→2','32','push','spring',['32open','32exh']),
 roll32:mkValve('3/2 roller lever valve','Actuated by a cylinder at an end position','32','roller','spring',['32open','32exh'],{p:{cyl:'',end:'extended'},f:[['cyl','Actuated by','cylTags',''],['end','At position',['extended','retracted'],'']]}),
 lev52:mkValve('5/2 hand lever valve','Manual · detent · tap to switch','52','lever','detent',['52b','52a']),
-check:{cat:'pneu',n:'Check valve',d:'Non-return · flow 1 → 2 only',tag:'RV',w:40,h:60,noScrew:1,t:[['2',20,0],['1',20,60]],air:['1','2'],p:{},f:[]},
+check:{cat:'pneu',n:'Check valve',d:'Non-return · flow 1 → 2 only',tag:'RV',w:40,h:60,noScrew:1,t:[['2',20,0],['1',20,60]],air:['1','2'],p:{},f:[['flip','Air flow direction',['1 → 2','2 → 1']]]},
 shuttle:{cat:'pneu',n:'Shuttle valve (OR)',d:'Output 2 if X or Y has pressure',tag:'VS',w:70,h:56,noScrew:1,t:[['2',35,0],['X',12,56],['Y',58,56]],air:['2','X','Y'],p:{},f:[]},
 andValve:{cat:'pneu',n:'Two-pressure valve (AND)',d:'Output 2 only if X and Y have pressure',tag:'VA',w:70,h:56,noScrew:1,t:[['2',35,0],['X',12,56],['Y',58,56]],air:['2','X','Y'],p:{},f:[]},
 flowCtl:{cat:'pneu',n:'One-way flow control',d:'Throttle + check · sets cylinder speed',tag:'RF',w:44,h:60,noScrew:1,t:[['2',22,0],['1',22,60]],air:['1','2'],p:{open:50},f:[['open','Opening','num','%']]},
@@ -615,18 +615,24 @@ const MILLM=new Set([...PKM,'elevator','screwConv','chainConv','airlock','feeder
 const MSTORE=new Set(['silo','bin','store']);
 const isMat=(c,k)=>!!(c&&DEF[c.type].mat&&DEF[c.type].mat.includes(k));
 function roomT(c){const r=byTag(c.props.room);return r&&r.type==='room'?(r.st.T??+r.props.out):null}
+const AFLIP=new Set(['airDryer','refDryer','frl','check']);const AIO=c=>c.props&&c.props.flip==='2 → 1'?['2','1']:['1','2'];
+const AOUTS={compressor:['P'],screwBig:['P'],screwBelt:['P'],airSupply:['P']};
+function isAirOut(c,k){if(!c)return false;if(AFLIP.has(c.type))return AIO(c)[1]===k;return(AOUTS[c.type]||[]).includes(k)}
+function airDir(w){if(w.fd===1||w.fd===-1)return w.fd;const ca=byId(w.a[0]),cb=byId(w.b[0]),oa=isAirOut(ca,w.a[1]),ob=isAirOut(cb,w.b[1]);if(ob&&!oa)return -1;if(AFLIP.has(cb&&cb.type)&&AIO(cb)[0]===w.b[1])return 1;if(AFLIP.has(ca&&ca.type)&&AIO(ca)[0]===w.a[1]&&!ob)return -1;return 1}
+function flowTags(c){if(!AFLIP.has(c.type))return'';const d=DEF[c.type],[I,O]=AIO(c);let o='';for(const[k,x,y]of d.t){if(k!==I&&k!==O)continue;const inn=k===I;o+=`<text x="${x+9}" y="${y<5?y+16:y-9}" font-size="7.5" font-weight="800" fill="${inn?'#1e88e5':'#2e7d32'}">${inn?'IN':'OUT'}</text>`}return o}
+function airArrow(w,dir){const P=wpts(w);if(!P||P.length<2)return'';let L=0,best=0,bi=0;for(let i=1;i<P.length;i++){const l=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);if(l>best){best=l;bi=i}}if(best<30)return'';const[a,b]=[P[bi-1],P[bi]],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,an=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI+(dir<0?180:0);return`<path d="M-5,-5 L4,0 L-5,5" transform="translate(${mx},${my}) rotate(${an})" fill="none" stroke="#ffd54f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>`}
 function airPrevR(key){return S&&S.air?(S.air.P.get(S.air.u.find(key))||0):0}
 const airPrev=(c,k)=>airPrevR(tk(c.id,k));
 
 /* ---------- model ---------- */
 let cadState=null,elecState=null,liveState=null,TS=null,TSLOG=[],MSEL=new Set(),BOXM=false;
-const snap=()=>JSON.stringify({faults:TSLOG.length?TSLOG:undefined,cad:cadState||undefined,elec:elecState||undefined,live:liveState||undefined,comps:comps.map(c=>({id:c.id,type:c.type,x:c.x,y:c.y,tag:c.tag,props:c.props,sc:c.sc&&c.sc!==1?c.sc:undefined,rot:ROT(c)||undefined})),wires:wires.map(w=>({a:w.a,b:w.b,color:w.color,size:w.size,dy:w.dy||0,pts:w.pts&&w.pts.length?w.pts:undefined}))});
+const snap=()=>JSON.stringify({faults:TSLOG.length?TSLOG:undefined,cad:cadState||undefined,elec:elecState||undefined,live:liveState||undefined,comps:comps.map(c=>({id:c.id,type:c.type,x:c.x,y:c.y,tag:c.tag,props:c.props,sc:c.sc&&c.sc!==1?c.sc:undefined,rot:ROT(c)||undefined})),wires:wires.map(w=>({a:w.a,b:w.b,color:w.color,size:w.size,dy:w.dy||0,pts:w.pts&&w.pts.length?w.pts:undefined,fd:w.fd||undefined}))});
 function pushUndo(){undoStack.push(snap());if(undoStack.length>60)undoStack.shift()}
 function save(){try{localStorage.setItem('panellab_v1',snap())}catch(e){}queueCloud()}
 function defProg(c){const io=plcIO(c);return[{br:[[{a:io.ins[0]?io.ins[0][0]:'M0',n:0}]],out:{t:'OUT',a:io.outs[0]?io.outs[0][0]:'M0',p:5}}]}
 function load(d,fit){const map={};MSEL.clear();BOXM=false;cadState=d.cad||null;elecState=d.elec||null;liveState=d.live||null;TSLOG=Array.isArray(d.faults)?d.faults:[];comps=(d.comps||[]).filter(c=>DEF[c.type]).map(c=>{const id=nextId++;map[c.id]=id;return{id,type:c.type,x:+c.x||0,y:+c.y||0,sc:+c.sc||1,rot:[90,180,270].includes(+c.rot)?+c.rot:0,tag:c.tag||DEF[c.type].tag,props:Object.assign(JSON.parse(JSON.stringify(DEF[c.type].p)),c.props||{}),st:{}}});
  comps.forEach(c=>{if(isPLC(c)&&!Array.isArray(c.props.prog))c.props.prog=defProg(c)});
- wires=(d.wires||[]).filter(w=>map[w.a[0]]&&map[w.b[0]]).map(w=>({id:nextId++,a:[map[w.a[0]],w.a[1]],b:[map[w.b[0]],w.b[1]],color:WC[w.color]?w.color:'red',size:AMP[w.size]?w.size:'1.5',dy:+w.dy||0,pts:Array.isArray(w.pts)&&w.pts.length?w.pts.map(q=>[+q[0],+q[1]]):null}));
+ wires=(d.wires||[]).filter(w=>map[w.a[0]]&&map[w.b[0]]).map(w=>({id:nextId++,a:[map[w.a[0]],w.a[1]],b:[map[w.b[0]],w.b[1]],color:WC[w.color]?w.color:'red',size:AMP[w.size]?w.size:'1.5',dy:+w.dy||0,pts:Array.isArray(w.pts)&&w.pts.length?w.pts.map(q=>[+q[0],+q[1]]):null,fd:w.fd===1||w.fd===-1?w.fd:undefined}));
  sel=null;pend=null;probeA=null;probeTxt='';save();if(fit)fitView();render();renderProps()}
 function commit(){save();render();renderProps()}
 function rotHandle(c){const d=DEF[c.type],z=SC(c),k=1/z/Math.max(.35,view.s),r=(TOUCH?13:8)*k*1.5,x0=d.w+10,y0=-14,x=x0+26*k,y=y0-26*k,a=r*.5;return`<line x1="${x0}" y1="${y0}" x2="${x}" y2="${y}" stroke="#2f8cff" stroke-width="${2*k}"/><circle cx="${x}" cy="${y}" r="${r}" fill="#2f8cff" stroke="#fff" stroke-width="${2*k}"/><path d="M${x+a},${y} A${a},${a} 0 1 1 ${x},${y-a}" fill="none" stroke="#fff" stroke-width="${2.2*k}" stroke-linecap="round"/><path d="M${x-a*.5},${y-a*1.5} L${x+a*.1},${y-a} L${x-a*.5},${y-a*.45}" fill="none" stroke="#fff" stroke-width="${2.2*k}" stroke-linecap="round" stroke-linejoin="round"/>`}
@@ -795,7 +801,7 @@ function airTick(dt){const u=UF(),exK=[],fac=new Map();
  for(let it=0;it<10;it++){const src=new Map(),put=(c,k,v)=>{const r=u.find(tk(c.id,k));src.set(r,Math.max(src.get(r)||0,v))};
   for(const c of comps){const p=c.props,s=c.st;switch(c.type){
    case'airSupply':put(c,'P',s.off?0:Math.max(0,Math.min(16,+p.bar||0)));break;case'airTank':put(c,'2',s.p||0);break;case'compressor':case'screwBig':case'screwBelt':put(c,'P',s.tank||0);break;
-   case'airDryer':case'refDryer':put(c,'2',Math.max(0,pk(P,c,'1')-0.2));break;case'frl':put(c,'2',Math.min(+p.bar||0,pk(P,c,'1')));break;case'check':put(c,'2',pk(P,c,'1'));break;
+   case'airDryer':case'refDryer':{const[I,O]=AIO(c);put(c,O,Math.max(0,pk(P,c,I)-0.2));break}case'frl':{const[I,O]=AIO(c);put(c,O,Math.min(+p.bar||0,pk(P,c,I)));break}case'check':{const[I,O]=AIO(c);put(c,O,pk(P,c,I));break}
    case'shuttle':put(c,'2',Math.max(pk(P,c,'X'),pk(P,c,'Y')));break;case'andValve':put(c,'2',Math.min(pk(P,c,'X'),pk(P,c,'Y')));break}}
   const NP=new Map();leak=null;for(const[r,v]of src){if(ex.has(r)){if(v>0.2)leak=r;NP.set(r,0)}else NP.set(r,v)}
   let same=NP.size===P.size;if(same)for(const[r,v]of NP)if(Math.abs((P.get(r)||0)-v)>1e-6){same=false;break}
@@ -866,14 +872,14 @@ function tick(dt){let N;
   if(t==='valve'){const V=volt(N,c,'A1','A2'),R=+c.props.coil;if(!s.burn&&V>R*1.3){s.burn=true;log(c.tag+' valve coil burned — '+V+' V on '+R+' V','bad')}s.on=!s.burn&&coilOK(V,R);if(s.on){add(c,'A1',0.2);add(c,'A2',0.2)}}
   if(t==='heater'){const pr=[['U','V'],['V','W'],['W','U']].filter(([a,b])=>volt(N,c,a,b)===380).length;s.lvl=pr/3;const I=(+c.props.kW*1000)/(1.732*380)*s.lvl;if(I>0)['U','V','W'].forEach(k=>add(c,k,I))}
   if(DEF[t].cat==='hvac'&&t!=='room')hvacEval(c,N,add,dt);
-  if(t==='airDryer'){s.pow=volt(N,c,'L','N')===220;if(s.pow){add(c,'L',1.5);add(c,'N',1.5)}s.wet=!s.pow&&airPrev(c,'1')>0.5;if(s.wet)warns.push(c.tag+' dryer is off — wet air goes to the valves and cylinders')}
+  if(t==='airDryer'){s.pow=volt(N,c,'L','N')===220;if(s.pow){add(c,'L',1.5);add(c,'N',1.5)}s.wet=!s.pow&&airPrev(c,AIO(c)[0])>0.5;if(s.wet)warns.push(c.tag+' dryer is off — wet air goes to the valves and cylinders')}
   if(t==='screwBig'||t==='screwBelt'){const a=['U','V','W'].map(k=>potK(N,c,k)),n3=new Set(a.filter(isPh)).size,ok=a.every(isPh)&&n3===3;s.fault=ok&&seq(a)<0?'PHASE SEQUENCE':(!ok&&n3>0)?'PHASE LOSS':'';s.pow=ok&&!s.fault;
    const tank=s.tank||0;s.st0=s.st0||0;if(!s.pow){s.run=false;s.mot=false;s.st0=0;s.idleT=0}else{if(!s.mot&&tank<+c.props.on){s.mot=true;s.st0=3;s.idleT=0}
     if(s.mot){if(s.st0>0)s.st0=Math.max(0,s.st0-dt);if(s.st0===0){if(tank<+c.props.on)s.load=true;if(tank>=+c.props.off)s.load=false}else s.load=false;
      if(!s.load&&s.st0===0){s.idleT=(s.idleT||0)+dt;if(s.idleT>=+c.props.idle){s.mot=false;s.idleT=0}}else s.idleT=0}else s.load=false;s.run=s.mot&&s.load}
    if(s.fault)warns.push(c.tag+(s.fault==='PHASE SEQUENCE'?': wrong phase sequence — the controller blocks the start (a screw compressor must never run backwards). Swap two phases.':': a phase is missing — the controller will not start'));
    if(s.mot){const In=(+c.props.kW*1000)/(1.732*380*0.86),I=s.st0>0?In*2:s.load?In:In*0.4;['U','V','W'].forEach(k=>add(c,k,I))}}
-  if(t==='refDryer'){s.pow=volt(N,c,'L','N')===220;s.dp=s.dp==null?25:s.dp;s.dp+=((s.pow?3:25)-s.dp)*Math.min(1,dt/(s.pow?12:30));if(s.pow){add(c,'L',3.2);add(c,'N',3.2)}s.wet=airPrev(c,'1')>0.5&&s.dp>10;if(s.wet)warns.push(c.tag+(s.pow?' is still cooling down — dew point '+s.dp.toFixed(0)+' °C, air is still wet':' dryer is off — wet air goes to the valves and cylinders'))}
+  if(t==='refDryer'){s.pow=volt(N,c,'L','N')===220;s.dp=s.dp==null?25:s.dp;s.dp+=((s.pow?3:25)-s.dp)*Math.min(1,dt/(s.pow?12:30));if(s.pow){add(c,'L',3.2);add(c,'N',3.2)}s.wet=airPrev(c,AIO(c)[0])>0.5&&s.dp>10;if(s.wet)warns.push(c.tag+(s.pow?' is still cooling down — dew point '+s.dp.toFixed(0)+' °C, air is still wet':' dryer is off — wet air goes to the valves and cylinders'))}
   if(t==='compressor'){s.pow=volt(N,c,'L','N')===220;const tank=s.tank||0;s.run=s.pow&&(tank<+c.props.on||(s.run&&tank<+c.props.off));if(s.run){add(c,'L',4);add(c,'N',4)}}
   if(DEF[t].vk){valveTick(c,N);if(s.y1&&DEF[t].la==='sol'){add(c,'A1',0.1);add(c,'A2',0.1)}if(s.y2&&DEF[t].ra==='sol'){add(c,'B1',0.1);add(c,'B2',0.1)}}
   if(t==='motor3'||t==='motor6'||t==='motor1'||t==='motorServo'||MILLM.has(t)){motorEval(c,N);const In=+c.props.In||1;
@@ -1168,7 +1174,7 @@ function wireSvg(w,live){const p=wpts(w);if(!p)return'';const d=pstr(p);
   if(fl)o+=`<path d="${d}" fill="none" stroke="${w._col||'#e8c26a'}" stroke-width="5" stroke-dasharray="4 7" stroke-dashoffset="${-anim*30}" stroke-linecap="round"/>`;return o}
  if(w.color==='air'){const pr=live&&S&&S.air?airPrevR(tk(...w.a)):0,on=pr>0.2;let o='';if(sel&&sel.kind==='wire'&&sel.id===w.id)o+=`<path d="${d}" fill="none" stroke="#ffb020" stroke-width="11" opacity=".45" stroke-linejoin="round"/>`;
   o+=`<path d="${d}" fill="none" stroke="#06101c" stroke-width="7.5" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${on?'#29b6f6':'#2b5876'}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" opacity="${live&&!on?0.7:1}"/>`;
-  if(on)o+=`<path d="${d}" fill="none" stroke="#e1f5fe" stroke-width="1.6" stroke-dasharray="1 9" stroke-dashoffset="${-anim*14}" stroke-linecap="round" opacity=".8"/>`;return o}const colKey=w.color,col=(WC[colKey]||WC.red)[1];
+  const fdr=airDir(w);if(on)o+=`<path d="${d}" fill="none" stroke="#e1f5fe" stroke-width="1.6" stroke-dasharray="1 9" stroke-dashoffset="${-anim*14*fdr}" stroke-linecap="round" opacity=".8"/>`;o+=airArrow(w,fdr);return o}const colKey=w.color,col=(WC[colKey]||WC.red)[1];
  const dead=live&&S&&!potR(S.N,S.N.find(tk(...w.a)));const op=dead?0.45:1,hot=live&&w._hot>2;
  let o='';if(sel&&sel.kind==='wire'&&sel.id===w.id)o+=`<path d="${d}" fill="none" stroke="#ffb020" stroke-width="10" opacity=".45" stroke-linejoin="round"/>`;
  if(hot)o+=`<path d="${d}" fill="none" stroke="#ff3d00" stroke-width="9" opacity="${0.3+0.3*Math.sin(anim*10)}" stroke-linejoin="round"/>`;
@@ -1184,7 +1190,7 @@ function render(){updPname();const R=svg.getBoundingClientRect(),{s,tx,ty}=view;
   h+=body(c,running)+(d.noTag?'':`<text class="tg" x="${d.w+6}" y="${d.h/2+(d.rail?-12:3.5*TGS(c))}"${UPR(c,d.w+6,d.h/2+(d.rail?-12:3.5*TGS(c)))} font-size="${10*TGS(c)}" font-weight="800" fill="#d6e2f0">${esc(c.tag)}</text>`)+`</g>`}
  for(const w of wires)h+=wireSvg(w,running);
  const hl=pend||probeA;
- for(const c of comps)h+=`<g transform="${TR(c)}">${terminalsSvg(c,hl)}</g>`;
+ for(const c of comps)h+=`<g transform="${TR(c)}">${terminalsSvg(c,hl)}${flowTags(c)}</g>`;
  h+=tsOverlay();h+=mselSvg();
  if(sel&&sel.kind==='comp'&&!running){const c=byId(sel.id);if(c&&c.type!=='frame')h+=`<g transform="${TR(c)}">${rotHandle(c)}</g>`}
  if(gesture&&gesture.type==='wdrag'&&gesture.moved){const c=byId(gesture.from[0]);const[ax,ay]=tpos(c,gesture.from[1]);h+=`<line x1="${ax}" y1="${ay}" x2="${gesture.wx}" y2="${gesture.wy}" stroke="#ffb020" stroke-width="3" stroke-dasharray="6 5"/>`}
@@ -1210,7 +1216,7 @@ function renderProps(){const P=$('props');if(!sel){P.classList.remove('show');P.
  if(sel.kind==='wire'){const w=wires.find(x=>x.id===sel.id);if(!w){sel=null;return renderProps()}
   const a=byId(w.a[0]),b=byId(w.b[0]);
   if(w.color==='pipe'){P.innerHTML=`<div class="prow"><span class="pn">Product pipe / chute<small>${esc(a.tag+':'+w.a[1]+' → '+b.tag+':'+w.b[1])}</small></span><button id="pwR">Auto route</button><button id="pDel" class="btn-bad">Delete</button><button id="pDone">Done</button></div>${running?`<div class="read">Flow <b>${f1((w._f||0)/1000*3600)} t/h</b></div>`:`<div class="read">Drag the orange dots to move bends · tap <b>+</b> to add a bend</div>`}`;P.classList.add('show');$('pwR').onclick=()=>{pushUndo();w.dy=0;w.pts=null;commit()};bindCommon();return}
-  if(w.color==='air'){P.innerHTML=`<div class="prow"><span class="pn">Air tube Ø6 mm<small>${esc(a.tag+':'+w.a[1]+' → '+b.tag+':'+w.b[1])}</small></span><button id="pwR">Auto route</button><button id="pDel" class="btn-bad">Delete</button><button id="pDone">Done</button></div>${running?'':`<div class="read">Drag the orange dots to move bends · tap <b>+</b> to add a bend · tap a dot to remove it</div>`}${running?`<div class="read">Pressure <b>${airPrevR(tk(...w.a)).toFixed(1)} bar</b></div>`:''}`;P.classList.add('show');$('pwR').onclick=()=>{pushUndo();w.dy=0;w.pts=null;commit()};bindCommon();return}
+  if(w.color==='air'){P.innerHTML=`<div class="prow"><span class="pn">Air tube Ø6 mm<small>${esc(a.tag+':'+w.a[1]+' → '+b.tag+':'+w.b[1])}</small></span><button id="pwR">Auto route</button><button id="pDel" class="btn-bad">Delete</button><button id="pDone">Done</button></div>${running?'':`<div class="read">Drag the orange dots to move bends · tap <b>+</b> to add a bend · tap a dot to remove it</div>`}${running?`<div class="read">Pressure <b>${airPrevR(tk(...w.a)).toFixed(1)} bar</b></div>`:''}<div class="prow" style="gap:6px;flex-wrap:wrap"><span class="pn" style="min-width:auto">Air flow<small>${airDir(w)>0?esc(a.tag+' → '+b.tag):esc(b.tag+' → '+a.tag)}</small></span><button id="pfRev">⇄ Reverse direction</button><button id="pfAuto" class="${w.fd?'':'on'}" title="From the compressor / outlet ports automatically">Auto</button></div>`;P.classList.add('show');$('pwR').onclick=()=>{pushUndo();w.dy=0;w.pts=null;commit()};$('pfRev').onclick=()=>{pushUndo();w.fd=-airDir(w);commit();renderProps()};$('pfAuto').onclick=()=>{pushUndo();delete w.fd;commit();renderProps()};bindCommon();return}
   const hint=`<div class="read">Drag the orange dots to move bends · tap <b>+</b> to add a bend · tap a dot to remove it</div>`;
   P.innerHTML=`<div class="prow"><span class="pn">Wire<small>${esc(a.tag+':'+w.a[1]+' → '+b.tag+':'+w.b[1])}</small></span>
   <label class="fld">Cable<select id="pwS">${Object.keys(AMP).map(k=>`<option value="${k}" ${w.size===k?'selected':''}>${k} mm² (${AMP[k]}A)</option>`).join('')}</select></label>
@@ -1294,9 +1300,9 @@ function renderProps(){const P=$('props');if(!sel){P.classList.remove('show');P.
   else if(CYLS.includes(t))r=`Position <b>${Math.round((s.pos||0)*100)}%</b> · A <b>${airPrev(c,'A').toFixed(1)} bar</b>${t!=='cylSA'?` · B <b>${airPrev(c,'B').toFixed(1)} bar</b>`:''}`;
   else if(DEF[t].vk)r=`Position <b>${DEF[t].vk==='53'?['centre','Y1 side','Y2 side'][s.pos||0]:(s.pos?'switched':'rest')}</b>${DEF[t].la==='sol'?` · Y1 ${s.y1?'<b style="color:#ffb74d">ON</b>':'off'}`:''}${DEF[t].ra==='sol'?` · Y2 ${s.y2?'<b style="color:#ffb74d">ON</b>':'off'}`:''} · port 1 <b>${airPrev(c,'1').toFixed(1)} bar</b>`;
   else if(t==='airTank')r=`Pressure <b>${(s.p||0).toFixed(1)} bar</b> · ${c.props.L} L${s.relief?' · <b style="color:#ff8a8c">safety valve open</b>':''}${s.drain?' · draining':''}`;
-  else if(t==='airDryer')r=s.pow?`<b style="color:#7ee2a8">running</b> · dew point +3 °C · out <b>${airPrev(c,'2').toFixed(1)} bar</b>`:'<b style="color:#ff8a8c">no power — air passes wet</b>';
+  else if(t==='airDryer')r=s.pow?`<b style="color:#7ee2a8">running</b> · dew point +3 °C · out <b>${airPrev(c,AIO(c)[1]).toFixed(1)} bar</b>`:'<b style="color:#ff8a8c">no power — air passes wet</b>';
   else if(t==='screwBig'||t==='screwBelt')r=s.fault?`<b style="color:#ff8a8c">FAULT · ${s.fault}</b>`:!s.pow?'no power':`Pressure <b>${(s.tank||0).toFixed(1)} bar</b> · ${s.st0>0?'<b>starting (star-delta)</b>':s.run?'<b style="color:#7ee2a8">LOAD</b>':s.mot?'<b style="color:#ffd43b">IDLE</b> (stops in '+Math.max(0,+c.props.idle-(s.idleT||0)).toFixed(0)+' s)':'standby — starts at '+c.props.on+' bar'} · ${c.props.kW} kW`;
-  else if(t==='refDryer')r=s.pow?`<b style="color:#7ee2a8">running</b> · dew point <b>${(s.dp??25).toFixed(1)} °C</b> · out <b>${airPrev(c,'2').toFixed(1)} bar</b>`:'<b style="color:#ff8a8c">no power — air passes wet</b>';
+  else if(t==='refDryer')r=s.pow?`<b style="color:#7ee2a8">running</b> · dew point <b>${(s.dp??25).toFixed(1)} °C</b> · out <b>${airPrev(c,AIO(c)[1]).toFixed(1)} bar</b>`:'<b style="color:#ff8a8c">no power — air passes wet</b>';
   else if(t==='compressor')r=`Tank <b>${(s.tank||0).toFixed(1)} bar</b> · motor ${s.run?'<b style="color:#7ee2a8">running</b>':s.pow?'standby':'no power'}`;
   else if(t==='gauge'||t==='pswitch')r=`Pressure <b>${airPrev(c,'P').toFixed(1)} bar</b>`;
   else if(t==='frl')r=`In <b>${airPrev(c,'1').toFixed(1)} bar</b> · out <b>${airPrev(c,'2').toFixed(1)} bar</b>`;
