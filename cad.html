@@ -661,7 +661,21 @@ function profilesFrom(list){// closed shapes -> [{outer,holes}] with containment
  const items=list.map(e=>({e,p:closedPts(e)})).filter(o=>o.p&&o.p.length>=3).map(o=>({...o,a:polyArea(o.p)})).sort((a,b)=>b.a-a.a);
  const roots=[];for(const it of items){let par=null;for(const r of roots){if(inPoly(it.p[0],r.p)&&!r.holes.some(h=>inPoly(it.p[0],h.p))){par=r;break}}if(par)par.holes.push(it);else roots.push({...it,holes:[]})}
  return roots.map(r=>({outer:r.p,holes:r.holes.map(h=>h.p)}))}
-function sketchNow(){const src=sel.size?selEnts():ents.filter(e=>e.layer==='Outline'||e.layer==='0');return profilesFrom(src.filter(e=>layer(e.layer).on))}
+function loopsFrom(list){// join separate lines / open polylines / arcs whose ends meet into closed outlines
+ const segs=[];for(const e of list){if(e.t==='line')segs.push([[e.x1,e.y1],[e.x2,e.y2]]);else if(e.t==='pline'&&!e.closed&&e.p&&e.p.length>1){const q=e.p.map(v=>v.slice());if(Math.hypot(q[0][0]-q[q.length-1][0],q[0][1]-q[q.length-1][1])<0.6&&q.length>3)segs.push(q.concat([q[0]]));else segs.push(q)}
+  else if(e.t==='arc'&&e.r){const a0=(e.a1??e.sa??0),a1=(e.a2??e.ea??0);let da=a1-a0;if(Math.abs(da)>7)da*=Math.PI/180;const A0=Math.abs(a0)>7?a0*Math.PI/180:a0;let D=da;if(D<=0)D+=2*Math.PI;const n=Math.max(8,Math.round(D*16));segs.push(Array.from({length:n+1},(_,i)=>[e.cx+e.r*Math.cos(A0+D*i/n),e.cy+e.r*Math.sin(A0+D*i/n)]))}}
+ const tol=0.6,same=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])<tol,used=new Array(segs.length).fill(false),loops=[];
+ for(let i=0;i<segs.length;i++){if(used[i])continue;used[i]=true;let ch=segs[i].slice();
+  if(same(ch[0],ch[ch.length-1])&&ch.length>3){loops.push(ch.slice(0,-1));continue}
+  let grew=true;while(grew&&!same(ch[0],ch[ch.length-1])){grew=false;for(let j=0;j<segs.length;j++){if(used[j])continue;const s2=segs[j],end=ch[ch.length-1];
+   if(same(end,s2[0])){ch=ch.concat(s2.slice(1));used[j]=true;grew=true;break}if(same(end,s2[s2.length-1])){ch=ch.concat(s2.slice(0,-1).reverse());used[j]=true;grew=true;break}}}
+  if(ch.length>3&&same(ch[0],ch[ch.length-1]))loops.push(ch.slice(0,-1))}
+ return loops.map(p=>({t:'pline',closed:true,p,layer:'Outline'}))}
+const NOSK=new Set(['Dimension','Text','Hatch','Center','Frame','Views']);
+function sketchNow(){const vis=x=>x.filter(e=>layer(e.layer).on),mk=src=>profilesFrom(src.concat(loopsFrom(src)));
+ let p=sel.size?mk(vis(selEnts())):[];if(p.length)return p;
+ p=mk(vis(ents.filter(e=>e.layer==='Outline'||e.layer==='0')));if(p.length)return p;
+ return mk(vis(ents.filter(e=>!NOSK.has(e.layer)&&!['dim','rdim','dimh','text','leader','hatch','point'].includes(e.t))))}
 function revolveProfileNow(){const src=sel.size?selEnts():ents;const c=src.find(e=>e.t==='pline'&&e.closed)||src.find(e=>e.t==='rect'&&(e.layer==='Outline'||e.layer==='0'));if(c)return closedPts(c);return[[0,0],[30,0],[30,10],[18,10],[18,60],[24,60],[24,72],[0,72]]}
 const FT={
  extrude:{n:'Extruded Boss',op:'add',keys:[['depth','Depth','num'],['plane','Sketch plane',['Top','Front','Right']],['offset','Plane offset','num'],['mid','Mid-plane',['no','yes']],['flip','Reverse',['no','yes']]]},
@@ -752,7 +766,7 @@ const IC3={ext:'<path d="M4 16l8 4 8-4M4 16V8l8-4 8 4v8M12 20v-8M4 8l8 4 8-4"/>'
  lin:'<rect x="3" y="9" width="5" height="6"/><rect x="10" y="9" width="5" height="6"/><rect x="17" y="9" width="4" height="6"/>',cir:'<circle cx="12" cy="12" r="8" stroke-dasharray="2 2"/><circle cx="12" cy="4" r="2"/><circle cx="20" cy="12" r="2"/><circle cx="12" cy="20" r="2"/><circle cx="4" cy="12" r="2"/>',mir:'<path d="M12 3v18" stroke-dasharray="2 2"/><path d="M9 6 3 18h6zM15 6l6 12h-6z"/>',shell:'<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M7 9.5l5-2.5 5 2.5v5l-5 2.5-5-2.5z"/>',
  drw:'<rect x="3" y="4" width="18" height="16"/><rect x="6" y="7" width="5" height="4"/><rect x="13" y="7" width="5" height="4"/><rect x="6" y="13" width="5" height="4"/>',stl:'<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',print:'<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2"/><rect x="6" y="14" width="12" height="7"/>'};
 $('rib3').innerHTML=RIB3.map(([g,items])=>`<div class="grp"><div class="bt">${items.map(([k,l])=>`<button class="rb" data-f3="${k}" title="${l}"><svg viewBox="0 0 24 24">${IC3[k]}</svg>${l}</button>`).join('')}</div><small>${g}</small></div>`).join('');
-const F3={ext:()=>{const p=sketchNow();if(!p.length){toast('Draw a closed shape (rectangle, circle, closed polyline…) on the Outline layer in 2D first');return}newFeat('extrude',{prof:p,depth:10,plane:'Top',offset:0,mid:'no',flip:'no'})},
+const F3={ext:()=>{const p=sketchNow();if(!p.length){toast('No closed shape found in 2D — draw a Rectangle or Circle, or lines whose ends meet (turn SNAP / OSNAP on)');return}newFeat('extrude',{prof:p,depth:10,plane:'Top',offset:0,mid:'no',flip:'no'})},
  cut:()=>{const p=sketchNow();if(!p.length){toast('Draw the cut shape in 2D first (select it before pressing Cut)');return}newFeat('cutExtrude',{prof:p,depth:10,plane:'Top',offset:topZ(),mid:'no',flip:'yes',through:'no'})},
  rev:()=>newFeat('revolve',{prof:revolveProfileNow(),angle:360,plane:'Front',offset:0}),
  rcut:()=>newFeat('cutRevolve',{prof:revolveProfileNow(),angle:360,plane:'Front',offset:0}),
