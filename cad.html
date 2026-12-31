@@ -337,11 +337,22 @@ function preview(){const[mx,my]=[mouse.x,mouse.y],p0=pts[0],L={layer:curL};let o
  case'symbol':if(symKey)o=symEnts(symKey,mx,my).map(e=>entSvg(e,1)).join('');break}
  return o}
 
+const DYN=new Set(['line','pline','rect','circle','polygon','move','copy','dim','dimh','leader','arc']);
+function dynTip(){if(!DYN.has(tool)||!pts.length)return'';if((tool==='move'||tool==='copy')&&stage<2)return'';const b=pts[pts.length-1],c=pts[0],typed=$('cmd').value;
+ let lab1,v1,lab2,v2;const dx=mouse.x-b[0],dy=mouse.y-b[1];
+ if(tool==='rect'){lab1='W';v1=Math.abs(mouse.x-c[0]);lab2='H';v2=Math.abs(mouse.y-c[1])}
+ else if(tool==='circle'||tool==='polygon'){lab1='R';v1=Math.hypot(mouse.x-c[0],mouse.y-c[1]);lab2=null}
+ else{lab1='L';v1=Math.hypot(dx,dy);let a=Math.atan2(dy,dx)/D2R;if(a<0)a+=360;lab2='∠';v2=a}
+ const[X,Y]=W2S(mouse.x,mouse.y),x=X+18,y=Y+24,bx=(t,w,hl)=>`<rect x="${t}" y="${y-14}" width="${w}" height="20" rx="4" fill="${hl?'#1f6feb':'#ffffffee'}" stroke="${hl?'#1f6feb':'#868e96'}"/>`;
+ const t1=typed?typed+'▏':v1.toFixed(2),t2=lab2?(lab2==='∠'?v2.toFixed(1)+'°':v2.toFixed(2)):'';
+ const w1=Math.max(58,t1.length*7.2+26),w2=lab2?Math.max(52,t2.length*7.2+24):0;let o=bx(x,w1,!!typed)+`<text x="${x+6}" y="${y}" font-size="12" font-family="ui-monospace,monospace" fill="${typed?'#fff':'#212529'}"><tspan font-weight="700">${lab1} </tspan>${t1.replace(/</g,'&lt;')}</text>`;
+ if(lab2&&!typed)o+=bx(x+w1+4,w2,false)+`<text x="${x+w1+10}" y="${y}" font-size="12" font-family="ui-monospace,monospace" fill="#212529"><tspan font-weight="700">${lab2} </tspan>${t2}</text>`;
+ o+=`<text x="${x}" y="${y+20}" font-size="10" fill="#868e96">${typed?'Enter = apply · Esc = cancel':'type a '+(tool==='rect'?'width · Tab · height':tool==='circle'||tool==='polygon'?'radius':'length · Tab · angle')+' · Enter'}</text>`;return o}
 function draw(){let o=grid()+ents.filter(e=>e.t==='hatch').map(e=>entSvg(e)).join('')+ents.filter(e=>e.t!=='hatch').map(e=>entSvg(e)).join('')+preview();
  if(box){const a=W2S(box.x0,box.y0),b=W2S(mouse.rx,mouse.ry),cross=mouse.rx<box.x0;o+=`<rect x="${Math.min(a[0],b[0])}" y="${Math.min(a[1],b[1])}" width="${Math.abs(b[0]-a[0])}" height="${Math.abs(b[1]-a[1])}" fill="${cross?'#2b8a3e22':'#1f6feb22'}" stroke="${cross?'#2b8a3e':'#1f6feb'}" ${cross?'stroke-dasharray="5 3"':''}/>`}
  if(hover){const[a,b]=W2S(hover[0],hover[1]),k=hover[2];o+=k==='cen'?`<circle cx="${a}" cy="${b}" r="6" fill="none" stroke="#f08c00" stroke-width="2"/>`:k==='mid'?`<path d="M${a},${b-7}l7,12h-14z" fill="none" stroke="#f08c00" stroke-width="2"/>`:k==='int'?`<path d="M${a-6},${b-6}l12,12M${a+6},${b-6}l-12,12" stroke="#f08c00" stroke-width="2"/>`:k==='qua'?`<path d="M${a},${b-7}l7,7l-7,7l-7,-7z" fill="none" stroke="#f08c00" stroke-width="2"/>`:`<rect x="${a-6}" y="${b-6}" width="12" height="12" fill="none" stroke="#f08c00" stroke-width="2"/>`}
  if(tool!=='select'&&tool!=='pan'){const[a,b]=W2S(mouse.x,mouse.y);o+=`<path d="M${a-16},${b}h32M${a},${b-16}v32" stroke="var(--ink)" stroke-width="0.8"/><rect x="${a-4}" y="${b-4}" width="8" height="8" fill="none" stroke="var(--ink)" stroke-width="0.8"/>`}
- sv.innerHTML=o;$('coords').textContent=`X ${mouse.x.toFixed(2)}  Y ${mouse.y.toFixed(2)}`;renderProps2()}
+ o+=dynTip();sv.innerHTML=o;$('coords').textContent=`X ${mouse.x.toFixed(2)}  Y ${mouse.y.toFixed(2)}`;renderProps2()}
 
 /* ---------- transforms ---------- */
 const clone=e=>JSON.parse(JSON.stringify(e));
@@ -487,7 +498,8 @@ function clickPt(x,y,raw){const p=[x,y];const T=TOOLS[tool];
 /* ---------- command line ---------- */
 const ALIAS={L:'line',LINE:'line',PL:'pline',PLINE:'pline',REC:'rect',RECTANG:'rect',C:'circle',CIRCLE:'circle',A:'arc',ARC:'arc',EL:'ellipse',ELLIPSE:'ellipse',POL:'polygon',POLYGON:'polygon',PO:'point',POINT:'point',T:'text',DT:'text',TEXT:'text',H:'hatch',HATCH:'hatch',BH:'hatch',DIM:'dim',DAL:'dim',DLI:'dimh',DIMLINEAR:'dimh',DRA:'rdim',DDI:'rdim',LE:'leader',LEADER:'leader',MLD:'leader',
  M:'move',MOVE:'move',CO:'copy',CP:'copy',COPY:'copy',RO:'rotate',ROTATE:'rotate',SC:'scale',SCALE:'scale',MI:'mirror',MIRROR:'mirror',O:'offset',OFFSET:'offset',TR:'trim',TRIM:'trim',EX:'extend',EXTEND:'extend',F:'fillet',FILLET:'fillet',CHA:'chamfer',CHAMFER:'chamfer',AR:'array',ARRAY:'array',X:'explode',EXPLODE:'explode',E:'erase',ERASE:'erase',DEL:'erase',DI:'dist',DIST:'dist',AA:'area',AREA:'area',S:'select',P:'pan',PAN:'pan',SYM:'symbol'};
-$('cmd').addEventListener('keydown',ev=>{if(ev.key==='Escape'){escape();ev.target.blur();return}if(ev.key!=='Enter'&&ev.key!==' ')return;if(ev.key===' '&&!/^[A-Za-z]*$/.test(ev.target.value))return;if(ev.key===' '&&(tool==='text'||tool==='leader')&&stage>=1)return;ev.preventDefault();const raw=ev.target.value.trim();ev.target.value='';if(raw)hist('› '+raw);run(raw)});
+$('cmd').addEventListener('input',()=>draw());
+$('cmd').addEventListener('keydown',ev=>{if(ev.key==='Tab'&&pts.length&&/^-?[\d.]+$/.test(ev.target.value.trim())){ev.preventDefault();const v=ev.target.value.trim();ev.target.value=tool==='rect'?'@'+(mouse.x<pts[0][0]?'-':'')+v+','+(mouse.y<pts[0][1]?'-':''):v+'<';draw();return}if(ev.key==='Escape'){escape();ev.target.blur();draw();return}if(ev.key!=='Enter'&&ev.key!==' ')return;if(ev.key===' '&&!/^[A-Za-z]*$/.test(ev.target.value))return;if(ev.key===' '&&(tool==='text'||tool==='leader')&&stage>=1)return;ev.preventDefault();const raw=ev.target.value.trim();ev.target.value='';if(raw)hist('› '+raw);run(raw)});
 function run(raw){const up=raw.toUpperCase();
  if((tool==='text'&&stage===1)||(tool==='leader'&&stage===2)){if(raw){if(tool==='text')addE({t:'text',x:pts[0][0],y:pts[0][1],h:opt.h||5,s:raw,rot:0,layer:'Text'});else addE({t:'leader',x1:pts[0][0],y1:pts[0][1],x2:pts[1][0],y2:pts[1][1],s:raw,layer:'Text'})}pts=[];stage=0;prompt2();draw();return}
  if(!raw){if(tool==='pline'){finishPline();stage=0}else if(TOOLS[tool].sel&&stage===0&&sel.size){stage=1}else if(tool==='line'||tool==='copy'){pts=[];stage=TOOLS[tool].sel?0:0;if(tool==='copy')setTool('select')}else if(tool==='select'&&lastCmd){setTool(lastCmd)}prompt2();draw();return}
@@ -558,7 +570,7 @@ addEventListener('keydown',e=>{if($('ws3').style.display!=='none'&&$('ws3').styl
  else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='a'){e.preventDefault();ents.forEach(q=>{const L=layer(q.layer);if(L.on&&!L.lock)sel.add(q.id)});draw()}
  else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='c'){clip=selEnts().map(clone);toast(clip.length+' copied')}
  else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='v'&&clip.length){push();sel.clear();const b=bboxOf(clip[0])||[0,0];const dx=mouse.x-b[0],dy=mouse.y-b[1];for(const q of clip){const n=xform(clone(q),xfMove(dx,dy));n.id=nid++;ents.push(n);sel.add(n.id)}draw()}
- else if(/^[a-z]$/i.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey)$('cmd').focus()});
+ else if((/^[a-z]$/i.test(e.key)||(pts.length&&/^[0-9.,@<\-]$/.test(e.key)))&&!e.ctrlKey&&!e.metaKey&&!e.altKey)$('cmd').focus()});
 addEventListener('keyup',e=>{if(e.key===' ')spaceDown=false});
 
 /* ---------- side panel ---------- */
