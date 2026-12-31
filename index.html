@@ -150,6 +150,7 @@ body.light #board circle[fill="#0d1626"],body.light #board rect[fill="#0d1626"]{
 }
 #wbar{position:absolute;left:8px;right:8px;bottom:8px;display:none;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}
 #instB{background:#16a34a!important;border-color:#16a34a!important;color:#fff!important;font-weight:700}@media(max-width:820px){#instB{display:none}}
+#kbHelp{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 60px #0008;padding:12px 16px;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 40px);overflow:auto}#kbHelp[hidden]{display:none}#kbHelp table{width:100%;border-collapse:collapse;font-size:13px}#kbHelp td{padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:top}#kbHelp kbd{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 7px;font:600 12px ui-monospace,monospace;white-space:nowrap}
 #mbar{position:absolute;right:8px;top:8px;display:none;gap:6px;align-items:center;z-index:3}#mbar.show{display:flex}#mbar span{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-size:12.5px;font-weight:700}#mbar button{min-height:36px;padding:4px 11px;font-size:13px;background:var(--panel);box-shadow:0 2px 8px #0002}#mbar button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 #wbar.show{display:flex}#wbar span{background:#111b2cee;border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-size:12.5px}
 #wbar button{min-height:38px;padding:5px 12px;font-size:13px}
@@ -354,7 +355,8 @@ body.light .tsw{background:#fff4e6}
   <div class="plist" id="projList"></div>
 </div></div>
 <div id="printArea"></div>
-<div id="layPop" hidden><div class="lph"><b>Layout</b><button id="layX" aria-label="Close">✕</button></div>
+<div id="kbHelp" hidden><div class="lph"><b>⌨ Keyboard shortcuts</b><button id="kbX" aria-label="Close">✕</button></div><table><tr><td><kbd>V or S</kbd></td><td>Select tool</td></tr><tr><td><kbd>W</kbd></td><td>Wire tool</td></tr><tr><td><kbd>T</kbd></td><td>Tube tool (air)</td></tr><tr><td><kbd>P</kbd></td><td>Probe tool</td></tr><tr><td><kbd>X</kbd></td><td>Delete tool</td></tr><tr><td><kbd>L</kbd></td><td>Library</td></tr><tr><td><kbd>C</kbd></td><td>Circuits</td></tr><tr><td><kbd>Space</kbd></td><td>Run / Stop the simulation</td></tr><tr><td><kbd>Esc</kbd></td><td>Cancel the wire / clear selection / back to Select</td></tr><tr><td><kbd>Backspace</kbd></td><td>While drawing a wire: remove the last bend</td></tr><tr><td><kbd>O</kbd></td><td>While drawing: 90° bends on / off</td></tr><tr><td><kbd>R / Shift+R</kbd></td><td>Rotate the selected device</td></tr><tr><td><kbd>Arrow keys</kbd></td><td>Move the selected device(s) · Shift = bigger steps</td></tr><tr><td><kbd>Delete</kbd></td><td>Delete the selected device or wire</td></tr><tr><td><kbd>Ctrl+C / Ctrl+V</kbd></td><td>Copy / paste devices (with the wires between them)</td></tr><tr><td><kbd>Ctrl+D</kbd></td><td>Duplicate the selected device</td></tr><tr><td><kbd>Ctrl+A</kbd></td><td>Select all</td></tr><tr><td><kbd>Shift + drag</kbd></td><td>Box select</td></tr><tr><td><kbd>Ctrl+Z</kbd></td><td>Undo</td></tr><tr><td><kbd>+ / −</kbd></td><td>Zoom in / out (with a selection: resize it)</td></tr><tr><td><kbd>F</kbd></td><td>Fit the drawing to the screen</td></tr><tr><td><kbd>Ctrl+S</kbd></td><td>Save now</td></tr><tr><td><kbd>?</kbd></td><td>Show this list</td></tr></table></div>
+<div id="layPop" hidden><div class="lph"><b>Layout</b><button id="layX" aria-label="Close">✕</button></div><button id="kbOpen" style="width:100%;margin:2px 0 8px">⌨ Keyboard shortcuts</button>
  <div class="lpl">Toolbar position</div><div class="seg" id="laySide"><button data-v="left">Left</button><button data-v="right">Right</button><button data-v="top">Top</button><button data-v="bottom">Bottom</button></div>
  <div class="lpl">Icon size <span id="layTsV"></span></div><input type="range" id="layTs" min="26" max="84" step="1">
  <label class="lpc"><input type="checkbox" id="layLab"> Show names under icons</label>
@@ -2126,6 +2128,39 @@ addEventListener('keydown',e=>{const el=document.activeElement;if(el&&(/^(INPUT|
 let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('instB').hidden=false});
 addEventListener('appinstalled',()=>{$('instB').hidden=true;instEv=null;toast('Panel Lab installed — open it from the Start menu or desktop')});
 $('instB').onclick=async()=>{if(!instEv)return;instEv.prompt();const r=await instEv.userChoice;if(r.outcome==='accepted')$('instB').hidden=true;instEv=null};
+/* ---- keyboard shortcuts while drawing ---- */
+let CLIP=null,kbMove=null;
+const kbShow=()=>{$('kbHelp').hidden=false};$('kbX').onclick=()=>{$('kbHelp').hidden=true};$('kbOpen').onclick=()=>{$('layPop').hidden=true;kbShow()};
+function kbCopy(){const ids=MSEL.size?[...MSEL]:sel&&sel.kind==='comp'?[sel.id]:[];if(!ids.length)return false;const set=new Set(ids);
+ CLIP={comps:ids.map(byId).filter(Boolean).map(c=>JSON.parse(JSON.stringify({id:c.id,type:c.type,x:c.x,y:c.y,sc:c.sc,rot:c.rot,props:c.props}))),wires:wires.filter(w=>set.has(w.a[0])&&set.has(w.b[0])).map(w=>JSON.parse(JSON.stringify({a:w.a,b:w.b,color:w.color,size:w.size,dy:w.dy,pts:w.pts,fd:w.fd}))),n:0};toast(ids.length+' copied');return true}
+function kbPaste(){if(!CLIP||!CLIP.comps.length)return;pushUndo();CLIP.n++;const off=30*CLIP.n,map={};MSEL.clear();
+ for(const c of CLIP.comps){const n={id:nextId++,type:c.type,x:c.x+off,y:c.y+off,sc:c.sc,rot:c.rot,tag:newTag(c.type),props:JSON.parse(JSON.stringify(c.props||{})),st:{}};map[c.id]=n.id;comps.push(n);MSEL.add(n.id)}
+ for(const w of CLIP.wires)wires.push({id:nextId++,a:[map[w.a[0]],w.a[1]],b:[map[w.b[0]],w.b[1]],color:w.color,size:w.size,dy:w.dy||0,pts:w.pts?w.pts.map(q=>[q[0]+off,q[1]+off]):null,fd:w.fd});
+ if(MSEL.size===1){sel={kind:'comp',id:[...MSEL][0]};MSEL.clear()}else sel=null;commit();renderProps();toast('Pasted — drag to place')}
+addEventListener('keydown',e=>{const el=document.activeElement;if(el&&(/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)||el.isContentEditable))return;
+ if(document.querySelector('#cadOv[style*="block"],#elecOv[style*="block"],#liveOv[style*="block"]'))return;
+ const k=e.key,ctrl=e.ctrlKey||e.metaKey,K=k.length===1?k.toLowerCase():k;
+ if(k==='Escape'){if(!$('kbHelp').hidden){$('kbHelp').hidden=true;return}if(document.querySelector('.sheet.show')){closeSh();return}if(mode==='wire'&&pend){pend=null;pendPts=[];render();return}if(MSEL.size)return;if(sel){sel=null;renderProps();render();return}if(mode!=='move'&&!running){setMode('move')}return}
+ if(k==='?'){e.preventDefault();$('kbHelp').hidden?kbShow():$('kbHelp').hidden=true;return}
+ if(document.querySelector('.sheet.show')||!$('kbHelp').hidden)return;
+ if(ctrl&&K==='z'){e.preventDefault();$('undo').click();return}
+ if(ctrl&&K==='s'){e.preventDefault();save();toast('Saved');return}
+ if(ctrl&&K==='c'){if(!running&&kbCopy())e.preventDefault();return}
+ if(ctrl&&K==='v'){if(!running){e.preventDefault();if(mode!=='move')setMode('move');kbPaste()}return}
+ if(ctrl&&K==='d'){e.preventDefault();if(!running&&sel&&sel.kind==='comp'&&$('pDup'))$('pDup').click();return}
+ if(ctrl||e.altKey)return;
+ if(k===' '){e.preventDefault();$('run').click();return}
+ if(mode==='wire'&&pend){if(k==='Backspace'){e.preventDefault();pendPts.pop();render();return}if(K==='o'){ortho=!ortho;render();return}}
+ if((k==='Delete'||k==='Backspace')&&!MSEL.size&&sel&&!running&&$('pDel')){e.preventDefault();$('pDel').click();return}
+ if(k.startsWith('Arrow')&&!running&&(MSEL.size||(sel&&sel.kind==='comp'))){e.preventDefault();const st=e.shiftKey?20:5,dx=k==='ArrowLeft'?-st:k==='ArrowRight'?st:0,dy=k==='ArrowUp'?-st:k==='ArrowDown'?st:0;
+  if(!kbMove)pushUndo();clearTimeout(kbMove);kbMove=setTimeout(()=>{kbMove=null;commit()},600);const ids=MSEL.size?[...MSEL]:[sel.id],set=new Set(ids);
+  for(const id of ids){const c=byId(id);if(c){c.x+=dx;c.y+=dy}}for(const w of wires)if(w.pts&&set.has(w.a[0])&&set.has(w.b[0]))w.pts=w.pts.map(q=>[q[0]+dx,q[1]+dy]);render();return}
+ if((k==='+'||k==='='||k==='-'||k==='_')&&!MSEL.size){const r=svg.getBoundingClientRect();zoomAt(k==='-'||k==='_'?1/1.2:1.2,r.width/2,r.height/2);return}
+ const tool={v:'move',s:'move',w:'wire',t:'tube',p:'probe',x:'delete'}[K];
+ if(tool){if(running&&tool!=='move'&&tool!=='probe'){toast('Stop the simulation to change wiring');return}setMode(tool);return}
+ if(K==='f'){$('fit').click();return}if(K==='l'){$('tLib').click();return}if(K==='c'){$('tCirc').click();return}
+});
+if(!TOUCH)try{if(!localStorage.getItem('pl_kbtip')){localStorage.setItem('pl_kbtip','1');setTimeout(()=>toast('Tip: press ? to see the keyboard shortcuts'),2500)}}catch(e){}
 /* ===================== Troubleshoot mode ===================== */
 const TSP=['mcb3','mcb1','mpcb','fuse3','fuse1','fuse','rcd','overload','fuseDC','mcbDC'];
 const tsIsProt=t=>TSP.includes(t)||/^(mcb|mpcb|fuse|rcd)/.test(t);
