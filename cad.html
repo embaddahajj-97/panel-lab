@@ -87,6 +87,10 @@ header{display:flex;align-items:center;gap:8px;padding:5px 10px;background:var(-
 @media(max-width:820px){.dlgb{flex-direction:column}.plset{width:100%}.ovl{padding:0}.dlg{border-radius:0;height:100%}}
 @media print{header,.ribbon,.bar,#hist,.side,#ws3,#toast{display:none!important}html,body,#app,#ws,.view,#sheet{height:auto!important;overflow:visible!important;background:#fff!important}#sv{position:static;width:100%;height:auto}#sv .gridl{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.plsel{display:inline-flex;align-items:center;gap:3px;margin-left:8px;font-size:11px;color:var(--muted)}.plsel button{padding:3px 8px;min-height:0;font-size:11px}.plsel button.on{background:var(--acc,#1f6feb);color:#fff;border-color:var(--acc,#1f6feb)}
+#bPv{margin-left:8px}#bPv.on{background:var(--acc,#1f6feb);color:#fff}
+#sheet{position:relative}#pv3{position:absolute;right:10px;bottom:10px;width:340px;height:260px;min-width:200px;min-height:150px;max-width:90%;max-height:90%;resize:both;overflow:hidden;background:var(--panel,#fff);border:1px solid var(--line,#ccd);border-radius:12px;box-shadow:0 10px 30px #0003;display:flex;flex-direction:column;z-index:5}#pv3[hidden]{display:none}
+.pvh{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;font-size:12px;border-bottom:1px solid var(--line,#ccd)}.pvh b{flex:1}.pvh span{color:var(--muted);font-size:11px}.pvh button{padding:2px 8px;min-height:0;font-size:11px}#pvC{flex:1;position:relative;min-height:0}#pvC canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
 </style></head><body>
 <div id="app">
 <header>
@@ -101,11 +105,14 @@ header{display:flex;align-items:center;gap:8px;padding:5px 10px;background:var(-
 
 <div id="ws">
  <div class="view" id="v2">
-  <div id="sheet"><svg id="sv"></svg></div>
+  <div id="sheet"><svg id="sv"></svg><div id="pv3" hidden><div class="pvh"><b>3D preview</b><span id="pvInfo"></span><button id="pvFit" title="Fit">Fit</button><button id="pvX" title="Close">✕</button></div><div id="pvC"></div></div></div>
   <div id="hist"></div>
   <div class="bar"><span id="prompt">Command:</span><input id="cmd" placeholder="Command: L PL REC C A EL POL H T DIM M CO RO SC MI O TR F AR X E DI AA Z — or length, x,y, @dx,dy, d<angle" autocomplete="off" spellcheck="false"></div>
   <div class="bar"><span id="coords">X 0.0  Y 0.0</span>
    <button id="bSnap" class="on" title="Grid snap (F9)">SNAP</button><button id="bOrtho" title="Ortho (F8)">ORTHO</button><button id="bOsnap" class="on" title="Object snap (F3)">OSNAP</button><button id="bGrid" class="on" title="Grid (F7)">GRID</button>
+   <span class="plsel" title="Sketch plane: what you draw goes on this plane">Plane<button data-pl="Top" class="on">Top</button><button data-pl="Front">Front</button><button data-pl="Right">Right</button></span>
+   <span class="plsel" title="Rotate the 2D view"><button id="bRotL" title="Rotate view left 15°">⟲</button><button id="rotTxt" title="Reset rotation">0°</button><button id="bRotR" title="Rotate view right 15°">⟳</button></span>
+   <button id="bPv" title="Live 3D preview beside your 2D drawing">3D preview</button>
    <span style="margin-left:auto" id="unitsTxt">mm</span><button id="bSide2">Panel</button>
   </div>
  </div>
@@ -191,7 +198,10 @@ const sv=$('sv');
 const W2S=(x,y)=>[x*view.s+view.x,view.y-y*view.s],S2W=(X,Y)=>[(X-view.x)/view.s,(view.y-Y)/view.s];
 const layer=n=>layers.find(l=>l.n===n)||layers[0];
 const push=()=>{undo.push(JSON.stringify({ents,layers}));if(undo.length>80)undo.shift();redo=[];persist()};
-const addE=(e,noPush)=>{if(!noPush)push();e.id=nid++;e.layer=e.layer||curL;ents.push(e);return e};
+let curPlane='Top',vrot=0;const PL3=e=>e.pl||'Top',onPl=e=>PL3(e)===curPlane;
+const UR=(X,Y,dir)=>{if(!vrot)return[X,Y];const R=sv.getBoundingClientRect(),cx=R.width/2,cy=R.height/2,a=(dir||-1)*vrot*D2R,dx=X-cx,dy=Y-cy;return[cx+dx*Math.cos(a)-dy*Math.sin(a),cy+dx*Math.sin(a)+dy*Math.cos(a)]};
+const OX=e=>UR(e.offsetX,e.offsetY)[0],OY=e=>UR(e.offsetX,e.offsetY)[1];
+const addE=(e,noPush)=>{if(!noPush)push();e.id=nid++;e.pl=e.pl||curPlane;e.layer=e.layer||curL;ents.push(e);return e};
 const byId=id=>ents.find(e=>e.id===id);
 const selEnts=()=>ents.filter(e=>sel.has(e.id));
 
@@ -239,8 +249,8 @@ function ints(e,o){// intersections of entity e (line/arc/circle segments) with 
 
 // ---------- snapping ----------
 function snapPt(x,y,base){let best=null,bd=10/view.s;
- if(osnap){for(const e of ents){if(!layer(e.layer).on)continue;for(const[p,q,k]of keyPts(e)){const d=Math.hypot(p-x,q-y);if(d<bd){bd=d;best=[p,q,k]}}}
-  if(!best){const near=ents.filter(e=>layer(e.layer).on&&hitD(e,x,y)<14/view.s);for(let i=0;i<near.length;i++)for(let j=i+1;j<near.length;j++)for(const p of ints(near[i],near[j])){const d=Math.hypot(p[0]-x,p[1]-y);if(d<bd){bd=d;best=[p[0],p[1],'int']}}}}
+ if(osnap){for(const e of ents){if(!layer(e.layer).on||!onPl(e))continue;for(const[p,q,k]of keyPts(e)){const d=Math.hypot(p-x,q-y);if(d<bd){bd=d;best=[p,q,k]}}}
+  if(!best){const near=ents.filter(e=>layer(e.layer).on&&onPl(e)&&hitD(e,x,y)<14/view.s);for(let i=0;i<near.length;i++)for(let j=i+1;j<near.length;j++)for(const p of ints(near[i],near[j])){const d=Math.hypot(p[0]-x,p[1]-y);if(d<bd){bd=d;best=[p[0],p[1],'int']}}}}
  if(best){hover=best;return[best[0],best[1]]}hover=null;
  if(base&&ortho){if(Math.abs(x-base[0])>Math.abs(y-base[1]))y=base[1];else x=base[0]}
  if(snapOn){const g=gridStep();x=Math.round(x/g)*g;y=Math.round(y/g)*g}
@@ -272,9 +282,9 @@ function entSvg(e,pre){const L=layer(e.layer);if(!L.on&&!pre)return'';const sl=s
   if(e.pat==='Solid')o=`<path d="${d}" fill="${c}" opacity=".35"/>`;else{const sp=Math.max(3,(e.sp||3)*view.s);o=`<pattern id="${id}" width="${sp}" height="${sp}" patternUnits="userSpaceOnUse" patternTransform="rotate(${-(e.ang??45)})"><line x1="0" y1="0" x2="0" y2="${sp}" stroke="${c}" stroke-width="0.9"/>${e.pat==='Cross'?`<line x1="0" y1="0" x2="${sp}" y2="0" stroke="${c}" stroke-width="0.9"/>`:''}</pattern><path d="${d}" fill="url(#${id})"/>`}break}}
  return o}
 
-function grid(){if(!gridOn)return'';const R=sv.getBoundingClientRect(),step=gridStep(),big=step*5,[x0,y1]=S2W(0,0),[x1,y0]=S2W(R.width,R.height);let o='<g class="gridl">';
- for(let x=Math.floor(x0/step)*step;x<=x1;x+=step){const X=W2S(x,0)[0];o+=`<line x1="${X}" y1="0" x2="${X}" y2="${R.height}" stroke="var(${Math.round(x/step)%5===0?'--grid2':'--grid'})"/>`}
- for(let y=Math.floor(y0/step)*step;y<=y1;y+=step){const Y=W2S(0,y)[1];o+=`<line x1="0" y1="${Y}" x2="${R.width}" y2="${Y}" stroke="var(${Math.round(y/step)%5===0?'--grid2':'--grid'})"/>`}
+function grid(){if(!gridOn)return'';const R=sv.getBoundingClientRect(),step=gridStep(),big=step*5,C=[[0,0],[R.width,0],[0,R.height],[R.width,R.height]].map(q=>S2W(...UR(q[0],q[1]))),x0=Math.min(...C.map(q=>q[0])),x1=Math.max(...C.map(q=>q[0])),y0=Math.min(...C.map(q=>q[1])),y1=Math.max(...C.map(q=>q[1])),D=vrot?Math.hypot(R.width,R.height):0;let o='<g class="gridl">';
+ for(let x=Math.floor(x0/step)*step;x<=x1;x+=step){const X=W2S(x,0)[0];o+=`<line x1="${X}" y1="${-D}" x2="${X}" y2="${R.height+D}" stroke="var(${Math.round(x/step)%5===0?'--grid2':'--grid'})"/>`}
+ for(let y=Math.floor(y0/step)*step;y<=y1;y+=step){const Y=W2S(0,y)[1];o+=`<line x1="${-D}" y1="${Y}" x2="${R.width+D}" y2="${Y}" stroke="var(${Math.round(y/step)%5===0?'--grid2':'--grid'})"/>`}
  const[ox,oy]=W2S(0,0);return o+`<path d="M${ox},${oy}h28M${ox},${oy}v-28" stroke="#d9480f" stroke-width="1.5"/><text x="${ox+31}" y="${oy+4}" font-size="10" fill="#d9480f">X</text><text x="${ox-3}" y="${oy-32}" font-size="10" fill="#2b8a3e">Y</text></g>`}
 
 /* ---------- tools ---------- */
@@ -343,16 +353,16 @@ function dynTip(){if(!DYN.has(tool)||!pts.length)return'';if((tool==='move'||too
  if(tool==='rect'){lab1='W';v1=Math.abs(mouse.x-c[0]);lab2='H';v2=Math.abs(mouse.y-c[1])}
  else if(tool==='circle'||tool==='polygon'){lab1='R';v1=Math.hypot(mouse.x-c[0],mouse.y-c[1]);lab2=null}
  else{lab1='L';v1=Math.hypot(dx,dy);let a=Math.atan2(dy,dx)/D2R;if(a<0)a+=360;lab2='∠';v2=a}
- const[X,Y]=W2S(mouse.x,mouse.y),x=X+18,y=Y+24,bx=(t,w,hl)=>`<rect x="${t}" y="${y-14}" width="${w}" height="20" rx="4" fill="${hl?'#1f6feb':'#ffffffee'}" stroke="${hl?'#1f6feb':'#868e96'}"/>`;
+ const[X,Y]=UR(...W2S(mouse.x,mouse.y),1),x=X+18,y=Y+24,bx=(t,w,hl)=>`<rect x="${t}" y="${y-14}" width="${w}" height="20" rx="4" fill="${hl?'#1f6feb':'#ffffffee'}" stroke="${hl?'#1f6feb':'#868e96'}"/>`;
  const t1=typed?typed+'▏':v1.toFixed(2),t2=lab2?(lab2==='∠'?v2.toFixed(1)+'°':v2.toFixed(2)):'';
  const w1=Math.max(58,t1.length*7.2+26),w2=lab2?Math.max(52,t2.length*7.2+24):0;let o=bx(x,w1,!!typed)+`<text x="${x+6}" y="${y}" font-size="12" font-family="ui-monospace,monospace" fill="${typed?'#fff':'#212529'}"><tspan font-weight="700">${lab1} </tspan>${t1.replace(/</g,'&lt;')}</text>`;
  if(lab2&&!typed)o+=bx(x+w1+4,w2,false)+`<text x="${x+w1+10}" y="${y}" font-size="12" font-family="ui-monospace,monospace" fill="#212529"><tspan font-weight="700">${lab2} </tspan>${t2}</text>`;
  o+=`<text x="${x}" y="${y+20}" font-size="10" fill="#868e96">${typed?'Enter = apply · Esc = cancel':'type a '+(tool==='rect'?'width · Tab · height':tool==='circle'||tool==='polygon'?'radius':'length · Tab · angle')+' · Enter'}</text>`;return o}
-function draw(){let o=grid()+ents.filter(e=>e.t==='hatch').map(e=>entSvg(e)).join('')+ents.filter(e=>e.t!=='hatch').map(e=>entSvg(e)).join('')+preview();
+function draw(){const ON=ents.filter(onPl),OFF=ents.filter(e=>!onPl(e));let o=grid()+(OFF.length?`<g opacity=".18" pointer-events="none">${OFF.map(e=>entSvg(e)).join('')}</g>`:'')+ON.filter(e=>e.t==='hatch').map(e=>entSvg(e)).join('')+ON.filter(e=>e.t!=='hatch').map(e=>entSvg(e)).join('')+preview();
  if(box){const a=W2S(box.x0,box.y0),b=W2S(mouse.rx,mouse.ry),cross=mouse.rx<box.x0;o+=`<rect x="${Math.min(a[0],b[0])}" y="${Math.min(a[1],b[1])}" width="${Math.abs(b[0]-a[0])}" height="${Math.abs(b[1]-a[1])}" fill="${cross?'#2b8a3e22':'#1f6feb22'}" stroke="${cross?'#2b8a3e':'#1f6feb'}" ${cross?'stroke-dasharray="5 3"':''}/>`}
  if(hover){const[a,b]=W2S(hover[0],hover[1]),k=hover[2];o+=k==='cen'?`<circle cx="${a}" cy="${b}" r="6" fill="none" stroke="#f08c00" stroke-width="2"/>`:k==='mid'?`<path d="M${a},${b-7}l7,12h-14z" fill="none" stroke="#f08c00" stroke-width="2"/>`:k==='int'?`<path d="M${a-6},${b-6}l12,12M${a+6},${b-6}l-12,12" stroke="#f08c00" stroke-width="2"/>`:k==='qua'?`<path d="M${a},${b-7}l7,7l-7,7l-7,-7z" fill="none" stroke="#f08c00" stroke-width="2"/>`:`<rect x="${a-6}" y="${b-6}" width="12" height="12" fill="none" stroke="#f08c00" stroke-width="2"/>`}
  if(tool!=='select'&&tool!=='pan'){const[a,b]=W2S(mouse.x,mouse.y);o+=`<path d="M${a-16},${b}h32M${a},${b-16}v32" stroke="var(--ink)" stroke-width="0.8"/><rect x="${a-4}" y="${b-4}" width="8" height="8" fill="none" stroke="var(--ink)" stroke-width="0.8"/>`}
- o+=dynTip();sv.innerHTML=o;$('coords').textContent=`X ${mouse.x.toFixed(2)}  Y ${mouse.y.toFixed(2)}`;renderProps2()}
+ {const R=sv.getBoundingClientRect();if(vrot)o=`<g transform="rotate(${vrot} ${R.width/2} ${R.height/2})">${o}</g>`;o+=`<text x="10" y="18" font-size="12" font-weight="700" fill="${curPlane==='Top'?'#1c7ed6':curPlane==='Front'?'#2f9e44':'#e03131'}">Sketch plane: ${curPlane}${vrot?' · view '+vrot+'°':''}</text>`}o+=dynTip();sv.innerHTML=o;pvQueue();$('coords').textContent=`X ${mouse.x.toFixed(2)}  Y ${mouse.y.toFixed(2)}`;renderProps2()}
 
 /* ---------- transforms ---------- */
 const clone=e=>JSON.parse(JSON.stringify(e));
@@ -391,10 +401,10 @@ function hitD(e,x,y){switch(e.t){
  case'point':return Math.hypot(x-e.x,y-e.y);
  case'text':{const w=e.s.length*e.h*0.56;return(x>=e.x-1&&x<=e.x+w&&y>=e.y-1&&y<=e.y+e.h)?0:1e9}
  case'hatch':{const r=byId(e.ref),p=r&&closedPts(r);return p&&inPoly([x,y],p)?3/view.s+0.01:1e9}}return 1e9}
-function hit(x,y,filter){const tol=7/view.s;let best=null,bd=tol;for(const e of ents){const L=layer(e.layer);if(!L.on||L.lock)continue;if(filter&&!filter(e))continue;const d=hitD(e,x,y);if(d<bd){bd=d;best=e}}return best}
+function hit(x,y,filter){const tol=7/view.s;let best=null,bd=tol;for(const e of ents){const L=layer(e.layer);if(!L.on||L.lock||!onPl(e))continue;if(filter&&!filter(e))continue;const d=hitD(e,x,y);if(d<bd){bd=d;best=e}}return best}
 function bboxOf(e){const P=[];for(const k of keyPts(e))P.push([k[0],k[1]]);if(e.t==='circle'||e.t==='rdim')P.push([e.cx-e.r,e.cy-e.r],[e.cx+e.r,e.cy+e.r]);if(e.t==='ellipse')P.push(...ellPts(e,16));if(e.t==='text')P.push([e.x+e.s.length*e.h*.56,e.y+e.h]);if(e.t==='hatch'){const r=byId(e.ref);if(r)return bboxOf(r)}
  if(!P.length)return null;return[Math.min(...P.map(p=>p[0])),Math.min(...P.map(p=>p[1])),Math.max(...P.map(p=>p[0])),Math.max(...P.map(p=>p[1]))]}
-function smallestClosedAt(x,y){let best=null,ba=1e18;for(const e of ents){if(!layer(e.layer).on)continue;const p=closedPts(e);if(p&&inPoly([x,y],p)){const a=polyArea(p);if(a<ba){ba=a;best=e}}}return best}
+function smallestClosedAt(x,y){let best=null,ba=1e18;for(const e of ents){if(!layer(e.layer).on||!onPl(e))continue;const p=closedPts(e);if(p&&inPoly([x,y],p)){const a=polyArea(p);if(a<ba){ba=a;best=e}}}return best}
 
 /* ---------- modify operations ---------- */
 function trimAt(e,x,y){const others=ents.filter(o=>o!==e&&layer(o.layer).on&&['line','rect','pline','circle','arc','ellipse'].includes(o.t));let P=[];for(const o of others)P=P.concat(ints(e,o));
@@ -537,38 +547,74 @@ function doUndo(){if(!undo.length){toast('Nothing to undo');return}redo.push(JSO
 function doRedo(){if(!redo.length)return;undo.push(JSON.stringify({ents,layers}));const s=JSON.parse(redo.pop());ents=s.ents;layers=s.layers;sel.clear();renderLayers();draw();persist()}
 function zoomAll(){const R=sv.getBoundingClientRect();let b=[1e9,1e9,-1e9,-1e9];for(const e of ents){if(!layer(e.layer).on)continue;const q=bboxOf(e);if(!q)continue;b=[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[2]),Math.max(b[3],q[3])]}
  if(b[0]>b[2])b=[0,0,200,120];const w=b[2]-b[0]+40,h=b[3]-b[1]+40;view.s=Math.max(0.05,Math.min(R.width/w,R.height/h));view.x=R.width/2-(b[0]+b[2])/2*view.s;view.y=R.height/2+(b[1]+b[3])/2*view.s;draw()}
+
+/* ---------- sketch planes, view rotation, live 3D preview ---------- */
+function setPlane(p){curPlane=p;sel.clear();pts=[];stage=0;document.querySelectorAll('[data-pl]').forEach(b=>b.classList.toggle('on',b.dataset.pl===p));toast('Drawing on the '+p+' plane'+(p==='Top'?' (X–Y)':p==='Front'?' (X–Z)':' (Y–Z)'));prompt2();draw()}
+document.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>setPlane(b.dataset.pl));
+const setRot=v=>{vrot=((Math.round(v)%360)+360)%360;if(vrot>180)vrot-=360;$('rotTxt').textContent=vrot+'°';draw()};
+$('bRotL').onclick=()=>setRot(vrot-15);$('bRotR').onclick=()=>setRot(vrot+15);$('rotTxt').onclick=()=>setRot(0);
+var PV=null,pvT=null,pvSig='',pvFitDone=false;
+function pvQueue(){if(!PV||$('pv3').hidden)return;clearTimeout(pvT);pvT=setTimeout(pvBuild,350)}
+function pvInit(){if(PV)return true;if(!window.THREE){$('pvInfo').textContent='3D engine not loaded (needs internet once)';return false}
+ const host=$('pvC'),r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(2,devicePixelRatio));host.appendChild(r.domElement);
+ const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,0.5,50000);cam.up.set(0,0,1);cam.position.set(260,-320,240);
+ sc.add(new THREE.HemisphereLight(0xffffff,0x8899aa,0.9));const dl=new THREE.DirectionalLight(0xffffff,0.6);dl.position.set(300,-400,600);sc.add(dl);
+ const gh=new THREE.GridHelper(400,20,0xb8c2d0,0xe1e6ee);gh.rotateX(Math.PI/2);sc.add(gh);sc.add(new THREE.AxesHelper(40));
+ const ctl=THREE.OrbitControls?new THREE.OrbitControls(cam,r.domElement):null;if(ctl){ctl.enableDamping=true;ctl.dampingFactor=0.15}
+ const grp=new THREE.Group();sc.add(grp);PV={r,sc,cam,ctl,grp,host};
+ const size=()=>{const b=host.getBoundingClientRect();r.setSize(Math.max(1,b.width),Math.max(1,b.height),false);cam.aspect=b.width/Math.max(1,b.height);cam.updateProjectionMatrix()};new ResizeObserver(size).observe(host);size();
+ (function loop(){requestAnimationFrame(loop);if($('pv3').hidden)return;ctl&&ctl.update();r.render(sc,cam)})();return true}
+const PLN={Top:{u:[1,0,0],v:[0,1,0],n:[0,0,1],c:0x1c7ed6},Front:{u:[1,0,0],v:[0,0,1],n:[0,-1,0],c:0x2f9e44},Right:{u:[0,1,0],v:[0,0,1],n:[1,0,0],c:0xe03131}};
+const to3=(P,q)=>[P.u[0]*q[0]+P.v[0]*q[1],P.u[1]*q[0]+P.v[1]*q[1],P.u[2]*q[0]+P.v[2]*q[1]];
+function entPolys(e){switch(e.t){case'line':return[[[e.x1,e.y1],[e.x2,e.y2]]];case'pline':return[e.closed?e.p.concat([e.p[0]]):e.p];case'arc':{let d=angN(e.a2-e.a1);const n=Math.max(8,Math.round(d*12));return[Array.from({length:n+1},(_,i)=>[e.cx+e.r*Math.cos(e.a1+d*i/n),e.cy+e.r*Math.sin(e.a1+d*i/n)])]}
+ default:{const c=closedPts(e);return c?[c.concat([c[0]])]:[]}}}
+function pvBuild(){if(!pvInit())return;const sig=JSON.stringify([ents.map(e=>[e.t,e.x1,e.y1,e.x2,e.y2,e.cx,e.cy,e.r,e.p,e.pl,e.layer,e.closed]),feats,curPlane,layers.map(l=>l.on)]);if(sig===pvSig)return;pvSig=sig;
+ const{grp}=PV;while(grp.children.length){const m=grp.children.pop();m.geometry&&m.geometry.dispose()}
+ const draw3=ents.filter(e=>layer(e.layer).on&&!NOSK.has(e.layer)&&!['dim','rdim','dimh','text','leader','hatch','point'].includes(e.t));
+ let tris=[],info='';try{const K=window.CADK;if(feats.length){tris=evaluate().b.triangles();info='your 3D part'}
+  else if(K){let s=null;for(const P of ['Top','Front','Right']){const L=draw3.filter(e=>PL3(e)===P),prof=profilesFrom(L.concat(loopsFrom(L)));if(prof.length){const t=K.extrude(prof,10,{plane:P,offset:0});s=s?s.union(t):t}}if(s){tris=s.triangles();info='preview · 10 mm'}}}catch(e){info='preview error'}
+ if(tris.length){const pos=new Float32Array(tris.length*9);tris.forEach((t,i)=>{for(let k=0;k<3;k++){pos[i*9+k*3]=t[k][0];pos[i*9+k*3+1]=t[k][1];pos[i*9+k*3+2]=t[k][2]}});const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.computeVertexNormals();
+  grp.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x8fb8e8,metalness:.2,roughness:.55,transparent:true,opacity:feats.length?1:.75,side:THREE.DoubleSide})))}
+ for(const e of draw3){const P=PLN[PL3(e)];for(const pl of entPolys(e)){if(pl.length<2)continue;const g=new THREE.BufferGeometry().setFromPoints(pl.map(q=>new THREE.Vector3(...to3(P,q))));grp.add(new THREE.Line(g,new THREE.LineBasicMaterial({color:P.c,transparent:true,opacity:PL3(e)===curPlane?1:.55})))}}
+ {const P=PLN[curPlane],S=200,q=[[-S,-S],[S,-S],[S,S],[-S,S]].map(v=>new THREE.Vector3(...to3(P,v))),g=new THREE.BufferGeometry().setFromPoints([q[0],q[1],q[2],q[0],q[2],q[3]]);g.computeVertexNormals();grp.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:P.c,transparent:true,opacity:.06,side:THREE.DoubleSide,depthWrite:false})))}
+ $('pvInfo').textContent=info||(draw3.length?'lines only — close a shape to see a solid':'empty');if(!pvFitDone){pvFit();pvFitDone=true}}
+function pvFit(){if(!PV)return;const b=new THREE.Box3();PV.grp.children.forEach(m=>{if(m.geometry){m.geometry.computeBoundingBox();if(m.material&&m.material.opacity!==.06)b.union(m.geometry.boundingBox)}});if(b.isEmpty())b.set(new THREE.Vector3(-50,-50,0),new THREE.Vector3(50,50,20));
+ const c=b.getCenter(new THREE.Vector3()),r=Math.max(20,b.getSize(new THREE.Vector3()).length());PV.cam.position.set(c.x+r*.9,c.y-r*1.1,c.z+r*.8);PV.cam.lookAt(c);if(PV.ctl){PV.ctl.target.copy(c);PV.ctl.update()}}
+$('bPv').onclick=()=>{const h=!$('pv3').hidden;$('pv3').hidden=h;$('bPv').classList.toggle('on',!h);if(!h){pvSig='';pvFitDone=false;setTimeout(pvBuild,30)}};
+$('pvX').onclick=()=>{$('pv3').hidden=true;$('bPv').classList.remove('on')};$('pvFit').onclick=pvFit;
+
 function clear3D(){feats=[];fsel=null;body=null;toolCache.clear();if(R3){try{rebuild()}catch(e){}try{renderTree()}catch(e){}}}
 function newDrawing(){push();ents=[];sel.clear();clear3D();draw();try{saveNow()}catch(e){}toast('New empty drawing and 3D part — Undo brings the 2D drawing back')}
 function printIt(){openPlot()}
 
 /* ---------- pointer / keys ---------- */
 const ptrs=new Map();let pan=null,pinch=null,downAt=null,box=null,spaceDown=false;
-sv.addEventListener('pointerdown',e=>{sv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.offsetX,e.offsetY]);
+sv.addEventListener('pointerdown',e=>{sv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[OX(e),OY(e)]);
  if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),s:view.s,cx:(a[0]+b[0])/2,cy:(a[1]+b[1])/2,vx:view.x,vy:view.y};pan=null;downAt=null;box=null;return}
- downAt=[e.offsetX,e.offsetY,e];
- if(e.button===1||e.button===2||tool==='pan'||spaceDown)pan={x:e.offsetX,y:e.offsetY,vx:view.x,vy:view.y,moved:false};
- else if(tool==='select'||(TOOLS[tool].sel&&stage===0)){const[wx,wy]=S2W(e.offsetX,e.offsetY);if(!hit(wx,wy))box={x0:wx,y0:wy,sx:e.offsetX,sy:e.offsetY,on:false}}});
-sv.addEventListener('pointermove',e=>{ptrs.set(e.pointerId,[e.offsetX,e.offsetY]);
+ downAt=[OX(e),OY(e),e];
+ if(e.button===1||e.button===2||tool==='pan'||spaceDown)pan={x:OX(e),y:OY(e),vx:view.x,vy:view.y,moved:false};
+ else if(tool==='select'||(TOOLS[tool].sel&&stage===0)){const[wx,wy]=S2W(OX(e),OY(e));if(!hit(wx,wy))box={x0:wx,y0:wy,sx:OX(e),sy:OY(e),on:false}}});
+sv.addEventListener('pointermove',e=>{ptrs.set(e.pointerId,[OX(e),OY(e)]);
  if(pinch&&ptrs.size===2){const[a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),cx=(a[0]+b[0])/2,cy=(a[1]+b[1])/2;view.s=Math.max(0.05,Math.min(80,pinch.s*d/pinch.d));view.x=cx-(pinch.cx-pinch.vx)*view.s/pinch.s;view.y=cy-(pinch.cy-pinch.vy)*view.s/pinch.s;draw();return}
- if(pan&&downAt&&Math.hypot(e.offsetX-downAt[0],e.offsetY-downAt[1])>3){pan.moved=true;view.x=pan.vx+e.offsetX-pan.x;view.y=pan.vy+e.offsetY-pan.y}
- const[wx,wy]=S2W(e.offsetX,e.offsetY);mouse.rx=wx;mouse.ry=wy;
- if(box&&Math.hypot(e.offsetX-box.sx,e.offsetY-box.sy)>4)box.on=true;
+ if(pan&&downAt&&Math.hypot(OX(e)-downAt[0],OY(e)-downAt[1])>3){pan.moved=true;view.x=pan.vx+OX(e)-pan.x;view.y=pan.vy+OY(e)-pan.y}
+ const[wx,wy]=S2W(OX(e),OY(e));mouse.rx=wx;mouse.ry=wy;
+ if(box&&Math.hypot(OX(e)-box.sx,OY(e)-box.sy)>4)box.on=true;
  if(!box||!box.on){const s=tool==='select'||tool==='pan'?[wx,wy]:snapPt(wx,wy,pts[pts.length-1]);mouse.x=s[0];mouse.y=s[1]}draw()});
 sv.addEventListener('pointerup',e=>{ptrs.delete(e.pointerId);if(pinch){if(ptrs.size<2)pinch=null;return}
  if(box&&box.on){const[x1,y1]=[Math.min(box.x0,mouse.rx),Math.min(box.y0,mouse.ry)],[x2,y2]=[Math.max(box.x0,mouse.rx),Math.max(box.y0,mouse.ry)],cross=mouse.rx<box.x0;if(!e.shiftKey)sel.clear();
-  for(const q of ents){const L=layer(q.layer);if(!L.on||L.lock)continue;const b=bboxOf(q);if(!b)continue;const inside=b[0]>=x1&&b[2]<=x2&&b[1]>=y1&&b[3]<=y2,touch=!(b[2]<x1||b[0]>x2||b[3]<y1||b[1]>y2);if(inside||(cross&&touch))sel.add(q.id)}
+  for(const q of ents){const L=layer(q.layer);if(!L.on||L.lock||!onPl(q))continue;const b=bboxOf(q);if(!b)continue;const inside=b[0]>=x1&&b[2]<=x2&&b[1]>=y1&&b[3]<=y2,touch=!(b[2]<x1||b[0]>x2||b[3]<y1||b[1]>y2);if(inside||(cross&&touch))sel.add(q.id)}
   box=null;pan=null;downAt=null;prompt2();draw();return}box=null;
- const moved=pan&&pan.moved;lastPanMoved=!!moved;if(downAt&&!moved&&e.button===0&&tool!=='pan'&&!spaceDown){const[wx,wy]=S2W(e.offsetX,e.offsetY);const s=tool==='select'||tool==='erase'||tool==='trim'||tool==='extend'||tool==='explode'||tool==='hatch'||tool==='area'||tool==='rdim'||(TOOLS[tool].sel&&stage===0)||tool==='offset'&&stage===0||tool==='fillet'||tool==='chamfer'?[wx,wy]:snapPt(wx,wy,pts[pts.length-1]);clickPt(s[0],s[1],e)}pan=null;downAt=null});
+ const moved=pan&&pan.moved;lastPanMoved=!!moved;if(downAt&&!moved&&e.button===0&&tool!=='pan'&&!spaceDown){const[wx,wy]=S2W(OX(e),OY(e));const s=tool==='select'||tool==='erase'||tool==='trim'||tool==='extend'||tool==='explode'||tool==='hatch'||tool==='area'||tool==='rdim'||(TOOLS[tool].sel&&stage===0)||tool==='offset'&&stage===0||tool==='fillet'||tool==='chamfer'?[wx,wy]:snapPt(wx,wy,pts[pts.length-1]);clickPt(s[0],s[1],e)}pan=null;downAt=null});
 let lastPanMoved=false;sv.addEventListener('contextmenu',e=>{e.preventDefault();if(!lastPanMoved)run('');lastPanMoved=false});
 sv.addEventListener('dblclick',()=>{if(tool==='select')zoomAll()});
-sv.addEventListener('wheel',e=>{e.preventDefault();const k=e.deltaY<0?1.15:1/1.15,ns=Math.max(0.05,Math.min(80,view.s*k));view.x=e.offsetX-(e.offsetX-view.x)*ns/view.s;view.y=e.offsetY-(e.offsetY-view.y)*ns/view.s;view.s=ns;draw()},{passive:false});
+sv.addEventListener('wheel',e=>{e.preventDefault();const k=e.deltaY<0?1.15:1/1.15,ns=Math.max(0.05,Math.min(80,view.s*k));view.x=OX(e)-(OX(e)-view.x)*ns/view.s;view.y=OY(e)-(OY(e)-view.y)*ns/view.s;view.s=ns;draw()},{passive:false});
 addEventListener('keydown',e=>{if($('ws3').style.display!=='none'&&$('ws3').style.display!=='')return;const inField=e.target.tagName==='INPUT'||e.target.tagName==='SELECT';
  if(e.key===' '&&!inField){spaceDown=true;e.preventDefault();return}
  if(e.key==='F8'){e.preventDefault();$('bOrtho').click()}else if(e.key==='F9'){e.preventDefault();$('bSnap').click()}else if(e.key==='F3'){e.preventDefault();$('bOsnap').click()}else if(e.key==='F7'){e.preventDefault();$('bGrid').click()}
  else if(inField)return;else if(e.key==='Escape')escape();else if(e.key==='Enter')run('');
  else if((e.key==='Delete'||e.key==='Backspace')&&sel.size){push();const ids=new Set(sel);ents=ents.filter(q=>!ids.has(q.id)&&!(q.t==='hatch'&&ids.has(q.ref)));sel.clear();draw()}
  else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?doRedo():doUndo()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();doRedo()}
- else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='a'){e.preventDefault();ents.forEach(q=>{const L=layer(q.layer);if(L.on&&!L.lock)sel.add(q.id)});draw()}
+ else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='a'){e.preventDefault();ents.forEach(q=>{const L=layer(q.layer);if(L.on&&!L.lock&&onPl(q))sel.add(q.id)});draw()}
  else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='c'){clip=selEnts().map(clone);toast(clip.length+' copied')}
  else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='v'&&clip.length){push();sel.clear();const b=bboxOf(clip[0])||[0,0];const dx=mouse.x-b[0],dy=mouse.y-b[1];for(const q of clip){const n=xform(clone(q),xfMove(dx,dy));n.id=nid++;ents.push(n);sel.add(n.id)}draw()}
  else if((/^[a-z]$/i.test(e.key)||(pts.length&&/^[0-9.,@<\-]$/.test(e.key)))&&!e.ctrlKey&&!e.metaKey&&!e.altKey)$('cmd').focus()});
@@ -673,7 +719,7 @@ function loopsFrom(list){// join separate lines / open polylines / arcs whose en
   if(ch.length>3&&same(ch[0],ch[ch.length-1]))loops.push(ch.slice(0,-1))}
  return loops.map(p=>({t:'pline',closed:true,p,layer:'Outline'}))}
 const NOSK=new Set(['Dimension','Text','Hatch','Center','Frame','Views']);
-function sketchNow(){const vis=x=>x.filter(e=>layer(e.layer).on),mk=src=>profilesFrom(src.concat(loopsFrom(src)));
+function sketchNow(){const vis=x=>x.filter(e=>layer(e.layer).on&&onPl(e)),mk=src=>profilesFrom(src.concat(loopsFrom(src)));
  let p=sel.size?mk(vis(selEnts())):[];if(p.length)return p;
  p=mk(vis(ents.filter(e=>e.layer==='Outline'||e.layer==='0')));if(p.length)return p;
  return mk(vis(ents.filter(e=>!NOSK.has(e.layer)&&!['dim','rdim','dimh','text','leader','hatch','point'].includes(e.t))))}
@@ -767,8 +813,8 @@ const IC3={newp:'<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M12 10v7M8.5 13.5
  lin:'<rect x="3" y="9" width="5" height="6"/><rect x="10" y="9" width="5" height="6"/><rect x="17" y="9" width="4" height="6"/>',cir:'<circle cx="12" cy="12" r="8" stroke-dasharray="2 2"/><circle cx="12" cy="4" r="2"/><circle cx="20" cy="12" r="2"/><circle cx="12" cy="20" r="2"/><circle cx="4" cy="12" r="2"/>',mir:'<path d="M12 3v18" stroke-dasharray="2 2"/><path d="M9 6 3 18h6zM15 6l6 12h-6z"/>',shell:'<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M7 9.5l5-2.5 5 2.5v5l-5 2.5-5-2.5z"/>',
  drw:'<rect x="3" y="4" width="18" height="16"/><rect x="6" y="7" width="5" height="4"/><rect x="13" y="7" width="5" height="4"/><rect x="6" y="13" width="5" height="4"/>',stl:'<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',print:'<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2"/><rect x="6" y="14" width="12" height="7"/>'};
 $('rib3').innerHTML=RIB3.map(([g,items])=>`<div class="grp"><div class="bt">${items.map(([k,l])=>`<button class="rb" data-f3="${k}" title="${l}"><svg viewBox="0 0 24 24">${IC3[k]}</svg>${l}</button>`).join('')}</div><small>${g}</small></div>`).join('');
-const F3={newp:()=>{if(feats.length&&!confirm('Start a new empty 3D part? The current 3D part will be removed.'))return;clear3D();const p=sketchNow();if(p.length)newFeat('extrude',{prof:p,depth:10,plane:'Top',offset:0,mid:'no',flip:'no'});renderTree();toast(p.length?'New part from your 2D drawing':'New empty part — draw in 2D, then Extruded Boss')},ext:()=>{const p=sketchNow();if(!p.length){toast('No closed shape found in 2D — draw a Rectangle or Circle, or lines whose ends meet (turn SNAP / OSNAP on)');return}newFeat('extrude',{prof:p,depth:10,plane:'Top',offset:0,mid:'no',flip:'no'})},
- cut:()=>{const p=sketchNow();if(!p.length){toast('Draw the cut shape in 2D first (select it before pressing Cut)');return}newFeat('cutExtrude',{prof:p,depth:10,plane:'Top',offset:topZ(),mid:'no',flip:'yes',through:'no'})},
+const F3={newp:()=>{if(feats.length&&!confirm('Start a new empty 3D part? The current 3D part will be removed.'))return;clear3D();const p=sketchNow();if(p.length)newFeat('extrude',{prof:p,depth:10,plane:curPlane,offset:0,mid:'no',flip:'no'});renderTree();toast(p.length?'New part from your 2D drawing':'New empty part — draw in 2D, then Extruded Boss')},ext:()=>{const p=sketchNow();if(!p.length){toast('No closed shape found in 2D — draw a Rectangle or Circle, or lines whose ends meet (turn SNAP / OSNAP on)');return}newFeat('extrude',{prof:p,depth:10,plane:curPlane,offset:0,mid:'no',flip:'no'})},
+ cut:()=>{const p=sketchNow();if(!p.length){toast('Draw the cut shape in 2D first (select it before pressing Cut)');return}newFeat('cutExtrude',{prof:p,depth:10,plane:curPlane,offset:(curPlane==='Top'?topZ():0),mid:'no',flip:'yes',through:'no'})},
  rev:()=>newFeat('revolve',{prof:revolveProfileNow(),angle:360,plane:'Front',offset:0}),
  rcut:()=>newFeat('cutRevolve',{prof:revolveProfileNow(),angle:360,plane:'Front',offset:0}),
  hole:()=>newFeat('hole',{dia:10,depth:topZ()+1,x:20,y:20,z:topZ(),cbd:0,cbh:3}),
@@ -883,7 +929,7 @@ addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()===
 function tab(n){const two=n===2;$('tab2').classList.toggle('on',two);$('tab3').classList.toggle('on',!two);
  $('rib2').style.display=two?'':'none';$('v2').style.display=two?'':'none';$('side2').style.display=two?'':'none';
  $('rib3').style.display=two?'none':'';$('ws3').style.display=two?'none':'flex';$('side3').style.display=two?'none':'';
- if(!two){if(!init3())return;if(feats.length&&!sketchNow().length&&confirm('The 2D drawing has no shapes.\nStart a new empty 3D part? (The old 3D part will be removed.)')){clear3D()}if(!feats.length){const p=sketchNow();if(p.length)newFeat('extrude',{prof:p,depth:10,plane:'Top',offset:0,mid:'no',flip:'no'});else rebuild()}else if(!body)rebuild();else showBody();renderTree();setTimeout(()=>setView('iso'),60)}else draw()}
+ if(!two){if(!init3())return;if(feats.length&&!sketchNow().length&&confirm('The 2D drawing has no shapes.\nStart a new empty 3D part? (The old 3D part will be removed.)')){clear3D()}if(!feats.length){const p=sketchNow();if(p.length)newFeat('extrude',{prof:p,depth:10,plane:curPlane,offset:0,mid:'no',flip:'no'});else rebuild()}else if(!body)rebuild();else showBody();renderTree();setTimeout(()=>setView('iso'),60)}else draw()}
 $('tab2').onclick=()=>tab(2);$('tab3').onclick=()=>tab(3);
 $('bSide2').onclick=()=>$('side2').classList.toggle('show');$('bSide3').onclick=()=>$('side3').classList.toggle('show');
 {const st=PL&&PL.get();if(st&&Array.isArray(st.ents)){ents=st.ents;feats=st.feats||[];nid=st.nid||ents.reduce((a,e)=>Math.max(a,e.id||0),0)+1;fid=st.fid||feats.reduce((a,f)=>Math.max(a,f.id||0),0)+1;if(Array.isArray(st.layers)&&st.layers.length)layers=st.layers;else for(const e of ents)if(!layers.some(l=>l.n===e.layer))layers.push({n:e.layer,c:'',lt:'Continuous',w:1.2,on:1,lock:0});if(st.pcol)$('pcol').value=st.pcol;if(st.plot)plotCfg=Object.assign(plotCfg,st.plot,{tb:Object.assign(plotCfg.tb,st.plot.tb||{})});if(st.mat)$('mat').value=st.mat;
