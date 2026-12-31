@@ -2003,7 +2003,7 @@ async function initFirebase(cfg){
   const ref=F.doc(fs,'access',user.uid);let done=false;
   unsubAcc=F.onSnapshot(ref,async d=>{if(!d.exists()){try{await F.setDoc(ref,{email:user.email,status:'pending',requested:Date.now()})}catch(e){}showWait('pending',user);return}
    const st=d.data().status;showWait(st,user);if(st==='approved'&&!done){done=true;res('approved')}
-   if(st!=='approved'&&done){if(running)setRun(false);toast('Your access was removed')}},
+   if(st!=='approved'&&done){window.__plOK=false;try{localStorage.removeItem('pl_ok')}catch(e){}if(running)setRun(false);toast('Your access was removed')}},
    async err=>{if(done)return;// Firestore access rules not active yet: use the approved list in approved.js (always fetched fresh)
     const em=String(user.email||'').toLowerCase();
     const check=async()=>{let list=(window.PANEL_APPROVED||[]).map(x=>String(x).trim().toLowerCase());try{const r=await fetch('approved.js?t='+Date.now(),{cache:'no-store'});if(r.ok){const tx=(await r.text()).split('\n').filter(l=>!l.trim().startsWith('//')).join('\n');list=(tx.match(/['"]([^'"\s]+@[^'"\s]+)['"]/g)||[]).map(x=>x.slice(1,-1).trim().toLowerCase());window.PANEL_APPROVED=list}}catch(e){}return list.includes(em)};
@@ -2023,7 +2023,7 @@ async function initFirebase(cfg){
   const em=$('aEmail').value.trim(),pw=$('aPass').value;
   try{if(signup)await Au.createUserWithEmailAndPassword(auth,em,pw);else await Au.signInWithEmailAndPassword(auth,em,pw)}catch(err){$('aErr').textContent=msg(err.code)}finally{$('aGo').disabled=false}};
  setMode();
- Au.onAuthStateChanged(auth,async user=>{if(user){$('auth').classList.remove('show');const g=await gate(user);Admin.mode=g;Store=make(user);await afterLogin()}else{if(unsubAcc){unsubAcc();unsubAcc=null}$('wait').classList.remove('show');const was=!!Store;Store=null;curProj=null;if(was){if(running)setRun(false);try{localStorage.removeItem('panellab_v1')}catch(e){}undoStack=[];load({comps:[],wires:[]},true)}$('auth').classList.add('show');updAcct()}})}
+ Au.onAuthStateChanged(auth,async user=>{if(user){$('auth').classList.remove('show');const g=await gate(user);Admin.mode=g;window.__plOK=true;try{localStorage.setItem('pl_ok',String(Date.now()))}catch(e){}Store=make(user);await afterLogin()}else{window.__plOK=false;try{localStorage.removeItem('pl_ok')}catch(e){}if(unsubAcc){unsubAcc();unsubAcc=null}$('wait').classList.remove('show');const was=!!Store;Store=null;curProj=null;if(was){if(running)setRun(false);try{localStorage.removeItem('panellab_v1')}catch(e){}undoStack=[];load({comps:[],wires:[]},true)}$('auth').classList.add('show');updAcct()}})}
 
 function openUsers(){if(!Admin||!Admin.isAdmin())return;document.querySelectorAll('.sheet').forEach(x=>x.classList.remove('show'));$('shUsers').classList.add('show');renderUsers()}
 async function renderUsers(){const L=$('usrList'),N=$('usrNote');L.innerHTML='<p style="color:var(--muted)">Loading…</p>';
