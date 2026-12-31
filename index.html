@@ -2078,7 +2078,7 @@ async function renderProjects(){const L=$('projList');
   L.innerHTML=projCache.length?projCache.map(p=>`<div class="pitem ${curProj&&curProj.id===p.id?'cur':''}"><div class="pi"><b>${esc(p.name||'Untitled')}</b><span>${esc(new Date(+p.updated||0).toLocaleString())} · ${+p.devices||0} devices, ${+p.wires||0} wires</span></div><button data-po="${esc(p.id)}" class="btn-acc">Open</button><button data-pd="${esc(p.id)}" class="btn-bad" aria-label="Delete project">Delete</button></div>`).join(''):'<p style="color:var(--muted)">No projects yet. Name this board above and tap Save.</p>';
   L.querySelectorAll('[data-po]').forEach(b=>b.onclick=()=>{const p=projCache.find(x=>x.id===b.dataset.po);if(p){openProject(p);closeSh();toast('Opened “'+(p.name||'Untitled')+'”')}});
   L.querySelectorAll('[data-pd]').forEach(b=>b.onclick=async()=>{if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Confirm';setTimeout(()=>{b.dataset.armed='';b.textContent='Delete'},3000);return}
-   try{await Store.del(b.dataset.pd);if(curProj&&curProj.id===b.dataset.pd){curProj=null;try{localStorage.removeItem(curKey())}catch(e){}queueCloud()}renderProjects()}catch(e){toast('Could not delete — try again')}})}
+   try{await Store.del(b.dataset.pd);if(curProj&&curProj.id===b.dataset.pd){clearTimeout(cloudTimer);dirtyCloud=false;curProj=null;try{localStorage.removeItem(curKey());localStorage.removeItem('panellab_v1')}catch(e){}if(running)setRun(false);undoStack=[];MSEL.clear();sel=null;load({comps:[],wires:[]},true);renderProps();setSaved('Project deleted — empty board','#8ea3bd');renderProjHead&&renderProjHead()}renderProjects()}catch(e){toast('Could not delete — try again')}})}
  catch(e){clearTimeout(t);L.innerHTML='<p style="color:#ff8a8c">Your projects can’t be loaded right now.</p>'}}
 async function saveAs(name){curProj={id:newPid(),name:name||'Untitled'};try{localStorage.setItem(curKey(),curProj.id)}catch(e){}dirtyCloud=true;await flushCloud();renderProjects()}
 $('projSave').onclick=async()=>{const n=$('projName').value.trim()||'Untitled';if(curProj){curProj.name=n;dirtyCloud=true;await flushCloud();renderProjects()}else{await saveAs(n);toast('Saved “'+n+'” to your account')}};
@@ -2093,7 +2093,8 @@ else initClaudeStore().then(st=>{if(st){Store=st;afterLogin()}else updAcct()}).c
 /* ---------- start ---------- */
 new ResizeObserver(()=>render()).observe(svg);
 let saved=null;try{saved=localStorage.getItem('panellab_v1')}catch(e){}
-try{const d=saved&&JSON.parse(saved);if(d&&d.comps&&d.comps.length)load(d,true);else load(CIRC[0][2](),true)}catch(e){load(CIRC[0][2](),true)}
+if(window.PANEL_FIREBASE_CONFIG)load({comps:[],wires:[]},true);/* account build: the signed-in project opens after login, never an old local copy */
+else try{const d=saved&&JSON.parse(saved);if(d&&d.comps&&d.comps.length)load(d,true);else load(CIRC[0][2](),true)}catch(e){load(CIRC[0][2](),true)}
 requestAnimationFrame(fitView);
 
 
