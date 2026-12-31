@@ -43,6 +43,9 @@ header{position:relative;display:flex;align-items:center;gap:10px;padding:6px 10
 .tools .sep{display:block;height:1px;background:var(--line);margin:5px 8px;flex:none}
 .wset{display:none;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
 body[data-mode=wire] .wset{display:flex}
+.tset{display:none;gap:6px;align-items:center;font-size:12px;color:var(--muted)}.tset select{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:6px 6px;font-size:14px;color:var(--ink)}.tset button{min-height:34px;padding:4px 12px;font-weight:700}
+body[data-mode=wire][data-tube='1'] .wset{display:none}body[data-mode=wire][data-tube='1'] .tset{display:flex}
+.tool[data-mode=tube] .ic{--c1:#4fc3f7;--c2:#0277bd}
 .wset select{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:6px 6px;font-size:14px;color:var(--ink);max-width:150px}
 #stage{position:relative;flex:1;overflow:hidden;touch-action:none;background:#0a111c}
 #board{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -142,7 +145,7 @@ body.light #board circle[fill="#0d1626"],body.light #board rect[fill="#0d1626"]{
  .tool{flex:1 0 56px;padding:6px 2px;font-size:10.5px}
  .tool.on{box-shadow:inset 0 3px 0 var(--acc)}
  .tools .sep{width:1px;height:auto;margin:8px 2px}
- header .wset{position:absolute;top:58px;left:8px;z-index:3;background:#0e1521ee;border:1px solid var(--line);border-radius:10px;padding:5px 8px}
+ header .wset,header .tset{position:absolute;top:58px;left:8px;z-index:3;background:#0e1521ee;border:1px solid var(--line);border-radius:10px;padding:5px 8px}
  .hide-m{display:none}
 }
 #wbar{position:absolute;left:8px;right:8px;bottom:8px;display:none;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}
@@ -304,6 +307,7 @@ body.light .tsw{background:#fff4e6}
 <header>
   <div class="brand"><div class="logo"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div><div class="ttl"><b>Panel Lab</b><span id="pname">Control panel &amp; PLC simulation</span></div></div>
   <div class="wset"><span class="hide-m">Cable</span><select id="wSize" aria-label="Cable size"></select><span class="hide-m">Colour</span><select id="wCol" aria-label="Wire colour"></select></div>
+  <div class="tset"><span class="hide-m">Tube</span><select id="tSize" aria-label="Tube size"></select><button id="tUnit" title="Switch between millimetre and inch tube sizes">mm</button></div>
   <div class="hact">
    <button id="bLayout" class="ib" title="Layout: move and resize the toolbar and panels" aria-label="Layout"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M9 9h12"/></svg></button>
    <button id="theme" class="ib" title="Light / dark theme" aria-label="Theme"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
@@ -321,6 +325,7 @@ body.light .tsw{background:#fff4e6}
   <i class="sep"></i><b class="grp">EDIT</b>
   <button class="tool on" data-mode="move" title="Select and move"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 3l14 7-6 2-2 6z"/></svg></span>Select</button>
   <button class="tool" data-mode="wire" title="Draw wires"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 21c5 0 4-8 9-8s4-8 9-8"/><circle cx="3" cy="21" r="1.5"/><circle cx="21" cy="5" r="1.5"/></svg></span>Wire</button>
+  <button class="tool" data-mode="tube" title="Connect pneumatic air tubes"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 18h6a4 4 0 0 0 4-4V10a4 4 0 0 1 4-4h4" stroke-width="3.2"/><path d="M3 18h6a4 4 0 0 0 4-4V10a4 4 0 0 1 4-4h4" stroke="#0277bd" stroke-width="1.2"/></svg></span>Tube</button>
   <button class="tool" data-mode="probe" title="Measure voltage"><span class="ic"><svg viewBox="0 0 24 24"><path d="M14 4l6 6-9 9H5v-6z"/><path d="M5 19l-2 2"/></svg></span>Probe</button>
   <button class="tool" id="tTs" title="Troubleshoot a real fault step by step"><span class="ic"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span>Fault finder</button>
   <button class="tool" data-mode="delete" title="Delete"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span>Delete</button>
@@ -632,7 +637,7 @@ function save(){try{localStorage.setItem('panellab_v1',snap())}catch(e){}queueCl
 function defProg(c){const io=plcIO(c);return[{br:[[{a:io.ins[0]?io.ins[0][0]:'M0',n:0}]],out:{t:'OUT',a:io.outs[0]?io.outs[0][0]:'M0',p:5}}]}
 function load(d,fit){const map={};MSEL.clear();BOXM=false;cadState=d.cad||null;elecState=d.elec||null;liveState=d.live||null;TSLOG=Array.isArray(d.faults)?d.faults:[];comps=(d.comps||[]).filter(c=>DEF[c.type]).map(c=>{const id=nextId++;map[c.id]=id;return{id,type:c.type,x:+c.x||0,y:+c.y||0,sc:+c.sc||1,rot:[90,180,270].includes(+c.rot)?+c.rot:0,tag:c.tag||DEF[c.type].tag,props:Object.assign(JSON.parse(JSON.stringify(DEF[c.type].p)),c.props||{}),st:{}}});
  comps.forEach(c=>{if(isPLC(c)&&!Array.isArray(c.props.prog))c.props.prog=defProg(c)});
- wires=(d.wires||[]).filter(w=>map[w.a[0]]&&map[w.b[0]]).map(w=>({id:nextId++,a:[map[w.a[0]],w.a[1]],b:[map[w.b[0]],w.b[1]],color:WC[w.color]?w.color:'red',size:AMP[w.size]?w.size:'1.5',dy:+w.dy||0,pts:Array.isArray(w.pts)&&w.pts.length?w.pts.map(q=>[+q[0],+q[1]]):null,fd:w.fd===1||w.fd===-1?w.fd:undefined}));
+ wires=(d.wires||[]).filter(w=>map[w.a[0]]&&map[w.b[0]]).map(w=>({id:nextId++,a:[map[w.a[0]],w.a[1]],b:[map[w.b[0]],w.b[1]],color:WC[w.color]?w.color:'red',size:w.color==='air'?tubeK(w.size):AMP[w.size]?w.size:'1.5',dy:+w.dy||0,pts:Array.isArray(w.pts)&&w.pts.length?w.pts.map(q=>[+q[0],+q[1]]):null,fd:w.fd===1||w.fd===-1?w.fd:undefined}));
  sel=null;pend=null;probeA=null;probeTxt='';save();if(fit)fitView();render();renderProps()}
 function commit(){save();render();renderProps()}
 function rotHandle(c){const d=DEF[c.type],z=SC(c),k=1/z/Math.max(.35,view.s),r=(TOUCH?13:8)*k*1.5,x0=d.w+10,y0=-14,x=x0+26*k,y=y0-26*k,a=r*.5;return`<line x1="${x0}" y1="${y0}" x2="${x}" y2="${y}" stroke="#2f8cff" stroke-width="${2*k}"/><circle cx="${x}" cy="${y}" r="${r}" fill="#2f8cff" stroke="#fff" stroke-width="${2*k}"/><path d="M${x+a},${y} A${a},${a} 0 1 1 ${x},${y-a}" fill="none" stroke="#fff" stroke-width="${2.2*k}" stroke-linecap="round"/><path d="M${x-a*.5},${y-a*1.5} L${x+a*.1},${y-a} L${x-a*.5},${y-a*.45}" fill="none" stroke="#fff" stroke-width="${2.2*k}" stroke-linecap="round" stroke-linejoin="round"/>`}
@@ -932,6 +937,12 @@ function setRun(on){running=on;$('run').textContent=on?'Stop':'Run';$('run').cla
  render();renderProps();if(edPLC&&$('shPlc').classList.contains('show'))renderPLC()}
 
 /* ---------- drawing ---------- */
+const TUBES={mm4:['Ø4 mm',4],mm6:['Ø6 mm',6],mm8:['Ø8 mm',8],mm10:['Ø10 mm',10],mm12:['Ø12 mm',12],mm16:['Ø16 mm',16],'in1/8':['1/8″',3.18],'in5/32':['5/32″',3.97],'in1/4':['1/4″',6.35],'in5/16':['5/16″',7.94],'in3/8':['3/8″',9.53],'in1/2':['1/2″',12.7],'in5/8':['5/8″',15.88]};
+const tubeK=k=>TUBES[k]?k:'mm6',tubeLbl=k=>TUBES[tubeK(k)][0],tubeOD=k=>TUBES[tubeK(k)][1];
+const TUBE_EQ={mm4:'in5/32',mm6:'in1/4',mm8:'in5/16',mm10:'in3/8',mm12:'in1/2',mm16:'in5/8'},TUBE_EQR=Object.fromEntries(Object.entries(TUBE_EQ).map(([a,b])=>[b,a]));
+let TUBE=false,TUNIT='mm',TSIZE='mm6';try{const t=JSON.parse(localStorage.getItem('pl_tube')||'{}');if(t.u==='in'||t.u==='mm')TUNIT=t.u;if(TUBES[t.s])TSIZE=t.s}catch(e){}
+function tubeOpts(unit,cur){return Object.keys(TUBES).filter(k=>k.startsWith(unit==='in'?'in':'mm')).map(k=>`<option value="${k}" ${k===cur?'selected':''}>${TUBES[k][0]}</option>`).join('')}
+function tubeSet(){const sel=$('tSize');if(!sel)return;if(!TSIZE.startsWith(TUNIT==='in'?'in':'mm'))TSIZE=(TUNIT==='in'?TUBE_EQ[TSIZE]:TUBE_EQR[TSIZE])||(TUNIT==='in'?'in1/4':'mm6');sel.innerHTML=tubeOpts(TUNIT,TSIZE);$('tUnit').textContent=TUNIT==='in'?'inch':'mm';try{localStorage.setItem('pl_tube',JSON.stringify({u:TUNIT,s:TSIZE}))}catch(e){}}
 const TGS=c=>Math.max(.3,Math.min(6,(+(c.props&&c.props.tagSz)||100)/100));const TOUCH=matchMedia('(pointer:coarse)').matches;const SC=c=>c.type==='frame'?1:(+c.sc||1);const ROT=c=>c.type==='frame'?0:(((+c.rot||0)%360)+360)%360;const RD=c=>{const d=DEF[c.type];return ROT(c)%180?[d.h,d.w]:[d.w,d.h]};const RDo=c=>{const[w,h]=RD(c);return{w,h}};const RO=(c,lx,ly)=>{const d=DEF[c.type],r=ROT(c);return r===90?[d.h-ly,lx]:r===180?[d.w-lx,d.h-ly]:r===270?[ly,d.w-lx]:[lx,ly]};const LP=(c,lx,ly)=>{const z=SC(c),[u,v]=RO(c,lx,ly);return[c.x+u*z,c.y+v*z]};const ROTT=c=>{const d=DEF[c.type],r=ROT(c);return r===90?` translate(${d.h},0) rotate(90)`:r===180?` translate(${d.w},${d.h}) rotate(180)`:r===270?` translate(0,${d.w}) rotate(270)`:''};const UPR=(c,x,y)=>ROT(c)?` transform="rotate(${-ROT(c)} ${x} ${y})"`:'';const TR=c=>`translate(${c.x},${c.y})${SC(c)!==1?` scale(${SC(c)})`:''}${ROTT(c)}`;
 function tpos(c,k){const t=DEF[c.type].t.find(q=>q[0]===k);if(!t)return[c.x,c.y,1,0];const[x,y]=LP(c,t[1],t[2]),r=ROT(c),s=t[2]===0?-1:1;return r===90?[x,y,0,-s]:r===180?[x,y,-s,0]:r===270?[x,y,0,s]:[x,y,s,0]}
 function wpts(w){const ca=byId(w.a[0]),cb=byId(w.b[0]);if(!ca||!cb)return null;const[ax,ay,da,ha]=tpos(ca,w.a[1]),[bx,by,db,hb]=tpos(cb,w.b[1]);
@@ -1173,7 +1184,7 @@ function wireSvg(w,live){const p=wpts(w);if(!p)return'';const d=pstr(p);
   o+=`<path d="${d}" fill="none" stroke="#05090f" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#8d969f" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#c4cbd2" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity=".55" transform="translate(-1.5,-1.5)"/>`;
   if(fl)o+=`<path d="${d}" fill="none" stroke="${w._col||'#e8c26a'}" stroke-width="5" stroke-dasharray="4 7" stroke-dashoffset="${-anim*30}" stroke-linecap="round"/>`;return o}
  if(w.color==='air'){const pr=live&&S&&S.air?airPrevR(tk(...w.a)):0,on=pr>0.2;let o='';if(sel&&sel.kind==='wire'&&sel.id===w.id)o+=`<path d="${d}" fill="none" stroke="#ffb020" stroke-width="11" opacity=".45" stroke-linejoin="round"/>`;
-  o+=`<path d="${d}" fill="none" stroke="#06101c" stroke-width="7.5" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${on?'#29b6f6':'#2b5876'}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" opacity="${live&&!on?0.7:1}"/>`;
+  const tw=Math.max(3,Math.min(9,2+tubeOD(w.size)*0.5));o+=`<path d="${d}" fill="none" stroke="#06101c" stroke-width="${tw+2.5}" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${on?'#29b6f6':'#2b5876'}" stroke-width="${tw}" stroke-linejoin="round" stroke-linecap="round" opacity="${live&&!on?0.7:1}"/>`;
   const fdr=airDir(w);if(on)o+=`<path d="${d}" fill="none" stroke="#e1f5fe" stroke-width="1.6" stroke-dasharray="1 9" stroke-dashoffset="${-anim*14*fdr}" stroke-linecap="round" opacity=".8"/>`;o+=airArrow(w,fdr);return o}const colKey=w.color,col=(WC[colKey]||WC.red)[1];
  const dead=live&&S&&!potR(S.N,S.N.find(tk(...w.a)));const op=dead?0.45:1,hot=live&&w._hot>2;
  let o='';if(sel&&sel.kind==='wire'&&sel.id===w.id)o+=`<path d="${d}" fill="none" stroke="#ffb020" stroke-width="10" opacity=".45" stroke-linejoin="round"/>`;
@@ -1216,7 +1227,7 @@ function renderProps(){const P=$('props');if(!sel){P.classList.remove('show');P.
  if(sel.kind==='wire'){const w=wires.find(x=>x.id===sel.id);if(!w){sel=null;return renderProps()}
   const a=byId(w.a[0]),b=byId(w.b[0]);
   if(w.color==='pipe'){P.innerHTML=`<div class="prow"><span class="pn">Product pipe / chute<small>${esc(a.tag+':'+w.a[1]+' → '+b.tag+':'+w.b[1])}</small></span><button id="pwR">Auto route</button><button id="pDel" class="btn-bad">Delete</button><button id="pDone">Done</button></div>${running?`<div class="read">Flow <b>${f1((w._f||0)/1000*3600)} t/h</b></div>`:`<div class="read">Drag the orange dots to move bends · tap <b>+</b> to add a bend</div>`}`;P.classList.add('show');$('pwR').onclick=()=>{pushUndo();w.dy=0;w.pts=null;commit()};bindCommon();return}
-  if(w.color==='air'){P.innerHTML=`<div class="prow"><span class="pn">Air tube Ø6 mm<small>${esc(a.tag+':'+w.a[1]+' → '+b.tag+':'+w.b[1])}</small></span><button id="pwR">Auto route</button><button id="pDel" class="btn-bad">Delete</button><button id="pDone">Done</button></div>${running?'':`<div class="read">Drag the orange dots to move bends · tap <b>+</b> to add a bend · tap a dot to remove it</div>`}${running?`<div class="read">Pressure <b>${airPrevR(tk(...w.a)).toFixed(1)} bar</b></div>`:''}<div class="prow" style="gap:6px;flex-wrap:wrap"><span class="pn" style="min-width:auto">Air flow<small>${airDir(w)>0?esc(a.tag+' → '+b.tag):esc(b.tag+' → '+a.tag)}</small></span><button id="pfRev">⇄ Reverse direction</button><button id="pfAuto" class="${w.fd?'':'on'}" title="From the compressor / outlet ports automatically">Auto</button></div>`;P.classList.add('show');$('pwR').onclick=()=>{pushUndo();w.dy=0;w.pts=null;commit()};$('pfRev').onclick=()=>{pushUndo();w.fd=-airDir(w);commit();renderProps()};$('pfAuto').onclick=()=>{pushUndo();delete w.fd;commit();renderProps()};bindCommon();return}
+  if(w.color==='air'){P.innerHTML=`<div class="prow"><span class="pn">Air tube ${esc(tubeLbl(w.size))}<small>${esc(a.tag+':'+w.a[1]+' → '+b.tag+':'+w.b[1])}</small></span><button id="pwR">Auto route</button><button id="pDel" class="btn-bad">Delete</button><button id="pDone">Done</button></div>${running?'':`<div class="read">Drag the orange dots to move bends · tap <b>+</b> to add a bend · tap a dot to remove it</div>`}${running?`<div class="read">Pressure <b>${airPrevR(tk(...w.a)).toFixed(1)} bar</b></div>`:''}<div class="prow" style="gap:6px;flex-wrap:wrap"><span class="pn" style="min-width:auto">Air flow<small>${airDir(w)>0?esc(a.tag+' → '+b.tag):esc(b.tag+' → '+a.tag)}</small></span><button id="pfRev">⇄ Reverse direction</button><label class="fld" style="min-width:auto">Tube size<span style="display:flex;gap:6px"><select id="pTs2">${tubeOpts(tubeK(w.size).startsWith('in')?'in':'mm',tubeK(w.size))}</select><button id="pTu2">${tubeK(w.size).startsWith('in')?'inch':'mm'}</button></span></label><button id="pfAuto" class="${w.fd?'':'on'}" title="From the compressor / outlet ports automatically">Auto</button></div>`;P.classList.add('show');$('pwR').onclick=()=>{pushUndo();w.dy=0;w.pts=null;commit()};$('pfRev').onclick=()=>{pushUndo();w.fd=-airDir(w);commit();renderProps()};$('pTs2').onchange=e=>{pushUndo();w.size=e.target.value;commit();renderProps()};$('pTu2').onclick=()=>{pushUndo();const k=tubeK(w.size);w.size=k.startsWith('in')?(TUBE_EQR[k]||'mm6'):(TUBE_EQ[k]||'in1/4');commit();renderProps()};$('pfAuto').onclick=()=>{pushUndo();delete w.fd;commit();renderProps()};bindCommon();return}
   const hint=`<div class="read">Drag the orange dots to move bends · tap <b>+</b> to add a bend · tap a dot to remove it</div>`;
   P.innerHTML=`<div class="prow"><span class="pn">Wire<small>${esc(a.tag+':'+w.a[1]+' → '+b.tag+':'+w.b[1])}</small></span>
   <label class="fld">Cable<select id="pwS">${Object.keys(AMP).map(k=>`<option value="${k}" ${w.size===k?'selected':''}>${k} mm² (${AMP[k]}A)</option>`).join('')}</select></label>
@@ -1543,8 +1554,8 @@ function orthoPt(prev,x,y){if(!ortho)return[x,y];return Math.abs(x-prev[0])>=Mat
 function pendLast(){if(pendPts.length)return pendPts[pendPts.length-1];const c=byId(pend[0]);const p=tpos(c,pend[1]);return[p[0],p[1]]}
 function addPendPt(w){pendPts.push(orthoPt(pendLast(),snap5(w.x),snap5(w.y)))}
 function finishPts(b){const pts=pendPts.slice();if(ortho&&pts.length){const c=byId(b[0]),[bx,by]=tpos(c,b[1]),L=pts[pts.length-1];if(L[0]!==bx&&L[1]!==by)pts.push([bx,L[1]])}return pts}
-function makeWire(a,b,pts){if(a[0]===b[0]&&a[1]===b[1])return;const aa=isAir(byId(a[0]),a[1]),ab=isAir(byId(b[0]),b[1]);if(aa!==ab){toast('Air ports connect only to other air ports');return}const ma=isMat(byId(a[0]),a[1]),mb=isMat(byId(b[0]),b[1]);if(ma!==mb){toast('Product ports connect only to other product ports (pipes / chutes)');return}if(wires.some(w=>(w.a+''===a+''&&w.b+''===b+'')||(w.a+''===b+''&&w.b+''===a+''))){toast('Already connected');return}
- pushUndo();wires.push({id:nextId++,a,b,color:aa?'air':ma?'pipe':autoColor(a,b),size:$('wSize').value,dy:0,pts:pts&&pts.length?pts:null});save()}
+function makeWire(a,b,pts){if(a[0]===b[0]&&a[1]===b[1])return;const aa=isAir(byId(a[0]),a[1]),ab=isAir(byId(b[0]),b[1]);if(aa!==ab){toast('Air ports connect only to other air ports');return}if(TUBE&&!aa){toast('The Tube tool connects air ports only — use Wire for electrical terminals');return}if(!TUBE&&aa){toast('Air ports connect with the Tube tool');setMode('tube');return}const ma=isMat(byId(a[0]),a[1]),mb=isMat(byId(b[0]),b[1]);if(ma!==mb){toast('Product ports connect only to other product ports (pipes / chutes)');return}if(wires.some(w=>(w.a+''===a+''&&w.b+''===b+'')||(w.a+''===b+''&&w.b+''===a+''))){toast('Already connected');return}
+ pushUndo();wires.push({id:nextId++,a,b,color:aa?'air':ma?'pipe':autoColor(a,b),size:aa?TSIZE:$('wSize').value,dy:0,pts:pts&&pts.length?pts:null});save()}
 const potName=p=>p==='Z'?'N / PE (0 V)':p==='ZM'?'0 V / N':p==='P'?'+24 V DC':p==='M'?'0 V DC':p+' (220 V to N)';
 function probeTap(t){if(!running||!S){probeTxt='Press Run first to measure voltages';return}
  const c=byId(t[0]),nm=c.tag+':'+t[1];if(isAir(c,t[1])){probeA=null;probeTxt=nm+' → '+airPrevR(tk(...t)).toFixed(1)+' bar (air)';return}if(isMat(c,t[1])){probeA=null;probeTxt=nm+' → product port · '+f1((c.st.flow||0))+' t/h through '+c.tag;return}
@@ -1579,6 +1590,7 @@ svg.addEventListener('pointerdown',e=>{try{svg.setPointerCapture(e.pointerId)}ca
  const t=hitTerm(w);
  if(mode==='probe'){if(t){probeTap(t);render()}else gesture={type:'pan',sx,sy,tx:view.tx,ty:view.ty,moved:false};return}
  if(mode==='delete'){const tw=hitWire(w),c=tw?null:hitComp(w);if(tw||c){pushUndo();if(tw)wires=wires.filter(x=>x!==tw);else{wires=wires.filter(x=>x.a[0]!==c.id&&x.b[0]!==c.id);comps=comps.filter(x=>x!==c)}sel=null;commit()}return}
+ if(mode==='wire'&&t&&!pend){const ia=isAir(byId(t[0]),t[1]);if(TUBE&&!ia){toast('Tap an air port (blue square) to start a tube');return}if(!TUBE&&ia){setMode('tube');toast('Tube tool selected for air ports')}}
  if(mode==='wire'){if(t)gesture={type:'wdrag',from:t,sx,sy,moved:false,wx:w.x,wy:w.y};else gesture={type:'pan',sx,sy,tx:view.tx,ty:view.ty,moved:false,addPt:!!pend,wpt:w};return}
  if(sel&&sel.kind==='wire'&&!running){const wr=wires.find(x=>x.id===sel.id);if(wr){const H=wireHandles(wr),R=Math.max(10,16/view.s);
   for(let i=0;i<H.pts.length;i++){const q=H.pts[i];if(Math.hypot(w.x-q[0],w.y-q[1])<R){gesture={type:'wpt',wr,i,sx,sy,moved:false};return}}
@@ -1643,9 +1655,9 @@ svg.addEventListener('pointerup',endPtr);svg.addEventListener('pointercancel',en
 svg.addEventListener('wheel',e=>{e.preventDefault();if(e.altKey&&MSEL.size&&!running){if(!svg._ws||Date.now()-svg._wt>600){pushUndo();svg._ws=1}svg._wt=Date.now();mselScale(mselSnap(),e.deltaY<0?1.05:1/1.05);clearTimeout(svg._wto);svg._wto=setTimeout(()=>{svg._ws=0;commit()},500);return}const[sx,sy]=sxy(e);zoomAt(e.deltaY<0?1.12:1/1.12,sx,sy)},{passive:false});
 
 /* ---------- UI ---------- */
-function setMode(m){mode=m;document.body.dataset.mode=m;if(m!=='place')placeType=null;if(m!=='wire'){pend=null;pendPts=[]}if(m!=='probe'){probeA=null;probeTxt=''}
- document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m||(m==='place'&&b.dataset.mode==='move')));render()}
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{const m=b.dataset.mode;if(running&&(m==='wire'||m==='delete')){toast('Stop the simulation to change wiring');return}setMode(m)});
+function setMode(m){if(m==='tube'){TUBE=true;m='wire'}else if(m==='wire'||m!==mode)TUBE=m==='wire'?false:TUBE&&m==='wire';document.body.dataset.tube=TUBE?'1':'';mode=m;document.body.dataset.mode=m;if(m!=='place')placeType=null;if(m!=='wire'){pend=null;pendPts=[]}if(m!=='probe'){probeA=null;probeTxt=''}
+ document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===(m==='wire'&&TUBE?'tube':m)||(m==='place'&&b.dataset.mode==='move')));render()}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{const m=b.dataset.mode;if(running&&(m==='wire'||m==='tube'||m==='delete')){toast('Stop the simulation to change wiring');return}setMode(m)});
 const openSh=id=>$(id).classList.add('show'),closeSh=()=>document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('show'));
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSh);
 document.querySelectorAll('.sheet').forEach(s=>s.onclick=e=>{if(e.target===s)closeSh()});
@@ -1658,6 +1670,7 @@ function renderLib(){const q=$('libQ').value.trim().toLowerCase();let h='';
  document.querySelectorAll('[data-lib]').forEach(b=>b.onclick=()=>{placeType=b.dataset.lib;closeSh();sel=null;renderProps();setMode('place')})}
 $('libQ').oninput=renderLib;renderLib();
 $('wSize').innerHTML=Object.keys(AMP).map(k=>`<option value="${k}" ${k==='1.5'?'selected':''}>${k}mm² ${AMP[k]}A</option>`).join('');
+tubeSet();$('tSize').onchange=e=>{TSIZE=e.target.value;tubeSet()};$('tUnit').onclick=()=>{TUNIT=TUNIT==='in'?'mm':'in';tubeSet()};
 $('wCol').innerHTML=Object.keys(WC).filter(k=>k!=='air'&&k!=='pipe').map(k=>`<option value="${k}">${WC[k][0]}</option>`).join('');
 $('run').onclick=()=>setRun(!running);$('projUsers').onclick=openUsers;
 window.PL_LIVE={get:()=>liveState,set:st=>{liveState=st;save()},close:()=>{$('liveOv').style.display='none';$('liveFr').src='about:blank';render()},name:()=>curProj?curProj.name:'Untitled project',theme:()=>document.body.classList.contains('light')?'light':'dark'};
@@ -1941,7 +1954,7 @@ function reportBody(live){const name=curProj?curProj.name:'Untitled project',who
  let h=`<div class="rp"><div class="tb"><div><h1>${esc(name)}</h1><div>Panel Lab · control panel drawing${live?' · simulation snapshot':''}</div></div><div style="text-align:right">${who?'Drawn by '+esc(who)+'<br>':''}${esc(now.toLocaleDateString())} ${esc(now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}))}<br>${comps.length} devices · ${wires.length} connections</div></div>`;
  h+=`<div class="dw">${drawingSvg(live)}</div>`;
  h+=`<h2 class="pg">Bill of materials</h2><table><tr><th>Tag</th><th>Device</th><th>Description</th><th>Settings</th></tr>${[...comps].filter(c=>!DEF[c.type].noTag).sort((a,b)=>a.tag.localeCompare(b.tag,undefined,{numeric:true})).map(c=>`<tr><td><b>${esc(c.tag)}</b></td><td>${esc(DEF[c.type].n)}</td><td>${esc(DEF[c.type].d)}</td><td>${esc(fieldText(c))}</td></tr>`).join('')}</table>`;
- h+=`<h2>Wiring list</h2><table><tr><th>#</th><th>From</th><th>To</th><th>Conductor</th></tr>${wires.map((w,i)=>{const a=byId(w.a[0]),b=byId(w.b[0]);return`<tr><td>${i+1}</td><td>${esc(a.tag+' : '+w.a[1])}</td><td>${esc(b.tag+' : '+w.b[1])}</td><td>${esc(w.color==='air'?'Air tube Ø6 mm':(WC[w.color]||WC.red)[0].split(' — ')[0]+' · '+w.size+' mm²')}</td></tr>`}).join('')}</table>`;
+ h+=`<h2>Wiring list</h2><table><tr><th>#</th><th>From</th><th>To</th><th>Conductor</th></tr>${wires.map((w,i)=>{const a=byId(w.a[0]),b=byId(w.b[0]);return`<tr><td>${i+1}</td><td>${esc(a.tag+' : '+w.a[1])}</td><td>${esc(b.tag+' : '+w.b[1])}</td><td>${esc(w.color==='air'?'Air tube '+tubeLbl(w.size):(WC[w.color]||WC.red)[0].split(' — ')[0]+' · '+w.size+' mm²')}</td></tr>`}).join('')}</table>`;
  for(const c of plcs){const io=plcIO(c);h+=`<h2 class="pg">PLC program — ${esc(c.tag)} (${esc(DEF[c.type].n)})</h2><p style="margin:0 0 6px">Inputs: ${esc(io.ins.map(q=>q[0]).join(', '))} · Outputs: ${esc(io.outs.map(q=>q[0]).join(', '))} · “·” = series (AND), “OR” = parallel branch, “/” = normally closed contact</p><table><tr><th>Rung</th><th>Conditions</th><th>Instruction</th></tr>${ladderText(c)}</table>`}
  return h+`<p style="margin-top:14px;color:#666;font-size:10px">Generated by Panel Lab simulation workshop.</p></div>`}
 let DL=null;
