@@ -1,0 +1,35 @@
+name: Build Windows installer
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['desktop/**', '.github/workflows/desktop.yml']
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Bundle the app files (offline fallback)
+        run: |
+          mkdir -p desktop/app/icons
+          cp index.html cad.html cad-kernel.js electronics.html elec-sim.js elec-examples.js live.html admins.js approved.js manifest.webmanifest desktop/app/
+          cp icons/* desktop/app/icons/
+      - name: Build installer
+        working-directory: desktop
+        run: |
+          npm install --no-audit --no-fund
+          npx electron-builder --win nsis --publish never
+      - name: Publish to Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete desktop-latest --yes --cleanup-tag || true
+          gh release create desktop-latest desktop/dist/Panel-Lab-Setup.exe --title "Panel Lab for Windows" --notes "Download Panel-Lab-Setup.exe and run it to install Panel Lab on your PC (Start menu + desktop shortcut). The app updates itself from the website and works offline after the first start."

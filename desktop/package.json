@@ -1,0 +1,34 @@
+{
+  "name": "panel-lab",
+  "productName": "Panel Lab",
+  "version": "1.0.0",
+  "description": "Control panels, PLC simulation, pneumatics, electronics and CAD",
+  "author": "Bado",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "io.github.embaddahajj97.panellab",
+    "productName": "Panel Lab",
+    "directories": { "output": "dist" },
+    "files": ["main.js", "app/**/*", "build/icon.png"],
+    "win": { "target": "nsis", "icon": "build/icon.ico" },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Panel Lab",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "artifactName": "Panel-Lab-Setup.${ext}"
+    }
+  }
+}

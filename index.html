@@ -3,6 +3,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Panel Lab</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1d4ed8"><link rel="icon" type="image/png" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a technician's bench — dark panel, precise, no decoration.
@@ -144,6 +146,7 @@ body.light #board circle[fill="#0d1626"],body.light #board rect[fill="#0d1626"]{
  .hide-m{display:none}
 }
 #wbar{position:absolute;left:8px;right:8px;bottom:8px;display:none;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}
+#instB{background:#16a34a!important;border-color:#16a34a!important;color:#fff!important;font-weight:700}@media(max-width:820px){#instB{display:none}}
 #mbar{position:absolute;right:8px;top:8px;display:none;gap:6px;align-items:center;z-index:3}#mbar.show{display:flex}#mbar span{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-size:12.5px;font-weight:700}#mbar button{min-height:36px;padding:4px 11px;font-size:13px;background:var(--panel);box-shadow:0 2px 8px #0002}#mbar button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 #wbar.show{display:flex}#wbar span{background:#111b2cee;border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-size:12.5px}
 #wbar button{min-height:38px;padding:5px 12px;font-size:13px}
@@ -307,6 +310,7 @@ body.light .tsw{background:#fff4e6}
    <button id="fit" class="ib" title="Fit drawing to screen" aria-label="Fit"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
    <button id="undo" class="ib" title="Undo" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
    <button id="acct" aria-label="Account and projects">…</button>
+   <button id="instB" hidden title="Install Panel Lab on this computer like a normal program">⬇ Install</button>
    <button id="run">Run</button>
   </div>
 </header>
@@ -2099,6 +2103,10 @@ addEventListener('keydown',e=>{const el=document.activeElement;if(el&&(/^(INPUT|
  else if(e.key==='Escape'&&(MSEL.size||BOXM)){MSEL.clear();BOXM=false;render()}
  else if((e.key==='+'||e.key==='='||e.key==='-')&&MSEL.size&&!e.ctrlKey&&!e.metaKey){e.preventDefault();pushUndo();mselScale(mselSnap(),e.key==='-'?1/1.1:1.1);commit()}
  else if((e.key==='Delete'||e.key==='Backspace')&&MSEL.size){e.preventDefault();mselDel()}});
+/* ---- install as a desktop app ---- */
+let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('instB').hidden=false});
+addEventListener('appinstalled',()=>{$('instB').hidden=true;instEv=null;toast('Panel Lab installed — open it from the Start menu or desktop')});
+$('instB').onclick=async()=>{if(!instEv)return;instEv.prompt();const r=await instEv.userChoice;if(r.outcome==='accepted')$('instB').hidden=true;instEv=null};
 /* ===================== Troubleshoot mode ===================== */
 const TSP=['mcb3','mcb1','mpcb','fuse3','fuse1','fuse','rcd','overload','fuseDC','mcbDC'];
 const tsIsProt=t=>TSP.includes(t)||/^(mcb|mpcb|fuse|rcd)/.test(t);
